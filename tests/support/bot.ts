@@ -93,13 +93,23 @@ export class Bot {
     const { live } = this, mine = live.driving.vehicle;
     if (!mine) throw new Error('Nothing to drive');
     const car = new PatrolCar(mine, live.life.lanes, live.town.map, live.physics);
-    let done = false;
+    let done = false, turning = false, wedged = 0, pushing = 0;
     live.run(limit, () => {
       const p = mine.current.position, q = friend.current.position, v = friend.velocity, h = friend.heading, far = (o: Vehicle): number => Math.hypot(o.current.position.x - p.x, o.current.position.z - p.z);
       const foe = foes().filter((o) => far(o) < 24 && far(friend) < 40 && Math.hypot(o.current.position.x - q.x, o.current.position.z - q.z) < 20).sort((a, b) => far(a) - far(b))[0], ahead = (p.x - q.x) * Math.sin(h) + (p.z - q.z) * Math.cos(h);
       const discs: Disc[] = [];
       for (const o of live.vehicles) if (o !== mine && far(o) < 45) addVehicle(discs, o, 'vehicle');
+      // Knocked round, it turns round, as anybody would. A patrol car goes round the block instead.
+      const behind = Math.abs(wrapAngle(Math.atan2(q.x - p.x, q.z - p.z) - mine.heading));
+      turning = far(friend) > 16 && behind > (turning ? 0.7 : 1.7);
+      // Hemmed in by wrecks, it shoves its way out.
+      wedged = mine.speed < 0.7 && far(friend) > 16 ? wedged + DT : 0;
+      pushing = wedged > 2 ? 3 : pushing - DT;
       if (foe) live.controls = this.lunge(mine, foe);
+      else if (turning || pushing > 0) {
+        car.reset();
+        live.controls = this.lunge(mine, friend);
+      }
       else if (ahead > -4 && far(friend) < 60) live.controls = mine.speed > 3 ? { ...NO_CONTROLS, brake: 0.7 } : HOLD;
       else {
         car.drive({ x: q.x, z: q.z, vx: v.x, vz: v.z, hold: 9, top: 22, quarry: null, ram: false }, discs, DT);

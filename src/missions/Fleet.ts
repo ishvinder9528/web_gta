@@ -8,7 +8,7 @@ import { PatrolBoat } from '../police/PatrolBoat';
 import { PatrolCar } from '../police/PatrolCar';
 import { createVehicle } from '../vehicles/Boat';
 import type { Damage } from '../vehicles/Damage';
-import { AS_BUILT, type Vehicle, type VehicleControls, type VehicleSurroundings } from '../vehicles/Vehicle';
+import { AS_BUILT, NO_CONTROLS, type Vehicle, type VehicleControls, type VehicleSurroundings } from '../vehicles/Vehicle';
 import { vehicleSpec, type Tuning, type VehicleSpec } from '../vehicles/VehicleData';
 import type { Pair } from '../world/Kit';
 import type { GroundMap } from '../world/town/GroundMap';
@@ -156,7 +156,9 @@ export class Fleet {
 
   controlsFor(vehicle: Vehicle): VehicleControls | null {
     const hand = this.of(vehicle);
-    return hand?.order ? (hand.car ?? hand.boat)?.controls ?? null : null;
+    if (hand?.order) return (hand.car ?? hand.boat)?.controls ?? null;
+    // A beaten one is left out of gear. With its brakes on it would wall off the road.
+    return hand?.foe ? NO_CONTROLS : null;
   }
 
   driverOf(vehicle: Vehicle): number | null {

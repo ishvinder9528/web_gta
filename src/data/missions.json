@@ -6,7 +6,7 @@
     "ramFloor": 24,
     "pushHurt": 2.5,
     "awaySeconds": 9,
-    "escortSeconds": 20,
+    "escortSeconds": 30, "axleWear": 0.045, "patchUp": 0.012,
     "shoveSeconds": 1.5,
     "fallBackSeconds": 2.6
   },

@@ -31,7 +31,7 @@ const PICK_UP = 1.5;
 const ALONGSIDE = 1.5;
 /** Old Pim's truck is stronger than it looks. */
 const TRUCK_PULL = 0.5, LURCH = 5;
-const SLOWS_BEYOND = 30, WAITS_BEYOND = 56;
+const SLOWS_BEYOND = 30, WAITS_BEYOND = 45, GONE_BEYOND = 75;
 /** A little slower than her boat, so a clean line loses them and a clumsy one does not. */
 const LAUNCH_TOP = 14.8;
 
@@ -267,6 +267,8 @@ class Defend implements Task {
   private load = 1;
   private apart = 0;
   private still = 0;
+  /** How far off she was a step ago. */
+  private away = 0;
 
   constructor(private readonly s: DefendStep, private readonly stage: Stage) {
     const order = { kind: 'route' as const, points: s.route, next: 0, top: s.top, loop: false, bold: 0.8, done: false, pushy: true };
@@ -295,7 +297,12 @@ class Defend implements Task {
     const away = stage.away(p.x, p.z);
     // Pim cannot hear trouble, but he does look in the mirror.
     this.order.top = away > WAITS_BEYOND ? 0 : this.s.top * (away > SLOWS_BEYOND ? 0.5 : 1);
-    this.apart = away > WAITS_BEYOND ? this.apart + dt : 0;
+    // On her way back is not leaving, however long the way is.
+    const far = away > WAITS_BEYOND, back = away < this.away - dt * 2;
+    this.away = away;
+    if (!far) this.apart = 0;
+    // Held up just out of reach is half as bad as gone.
+    else if (!back) this.apart += away > GONE_BEYOND ? dt : dt / 2;
     this.free(dt);
     if (this.apart > RULES.escortSeconds) return { failed: 'You left the truck on its own. Dace did not.' };
     const wave = this.waves[0];
@@ -305,7 +312,9 @@ class Defend implements Task {
     }
     let shoving = 0;
     for (const { id, vehicle, order } of fleet.hands) if (id.startsWith('jeep') && order && fleet.awake(id) && gapBetween(vehicle, v) < 0.8) shoving++;
-    this.load -= shoving * 0.052 * dt;
+    // While he waits for her they only pester him: she could do nothing about it. Left in peace, he patches it up.
+    if (shoving === 0) this.load = Math.min(1, this.load + RULES.patchUp * dt);
+    else if (!far) this.load -= shoving * RULES.axleWear * dt;
     return this.load <= 0 ? { failed: 'The jeeps broke the truck\'s axle.' } : null;
   }
 
@@ -323,7 +332,7 @@ class Defend implements Task {
   private sendJeep(target: Vehicle): void {
     const { fleet, world: { life, rng } } = this.stage, p = target.current.position, h = target.heading, eye = this.stage.here;
     const free = fleet.hands.find((o) => o.id.startsWith('jeep') && (!o.out || ((!o.order || !fleet.awake(o.id)) && Math.hypot(o.vehicle.current.position.x - eye.x, o.vehicle.current.position.z - eye.z) > 50)));
-    const spots = life.lanes.spotsNear(p.x, p.z, 84).filter((s) => !s.lane.rule.narrow && Math.hypot(s.x - eye.x, s.z - eye.z) > 48);
+    const spots = life.lanes.spotsNear(p.x, p.z, 84).filter((s) => !s.lane.rule.narrow && Math.hypot(s.x - eye.x, s.z - eye.z) > 48 && Math.hypot(s.x - p.x, s.z - p.z) > 18);
     const behind = spots.filter((s) => (s.x - p.x) * Math.sin(h) + (s.z - p.z) * Math.cos(h) < 0), list = behind.length > 0 ? behind : spots;
     if (!free || list.length === 0) return;
     const { lane, s } = rng.pick(list), at = lane.path.at(s, { x: 0, y: 0, z: 0, tx: 0, tz: 1 });
@@ -346,7 +355,7 @@ class Defend implements Task {
   }
 
   note(): string {
-    return this.apart > 1 ? 'Stay with the truck' : '';
+    return this.apart > 1 ? `Back to the truck! ${Math.ceil(RULES.escortSeconds - this.apart)}` : '';
   }
 }
 
