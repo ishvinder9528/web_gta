@@ -199,7 +199,7 @@ export class PixelPipeline {
 
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
     this.page = { cssWidth, cssHeight, devicePixelRatio };
-    const ratio = Math.min(devicePixelRatio, this.plain ? 1 : cfg.maxDevicePixelRatio);
+    const ratio = this.plain ? plainRatio(cssWidth, devicePixelRatio) : Math.min(devicePixelRatio, cfg.maxDevicePixelRatio);
     const width = Math.max(1, Math.round(cssWidth * ratio)), height = Math.max(1, Math.round(cssHeight * ratio));
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(width, height, false);
@@ -399,6 +399,15 @@ export class PixelPipeline {
     });
     set(this.shared, 'uLampCount', near.length);
   }
+}
+
+/**
+ * Output pixels for each page pixel with light graphics: one, or more on a small page, where that is
+ * still little work. Always a whole share of the screen's own pixels, so that none comes out wider.
+ */
+export function plainRatio(cssWidth: number, devicePixelRatio: number): number {
+  const most = Math.max(1, cfg.plainWidth / cssWidth);
+  return Math.max(1, devicePixelRatio / Math.ceil(devicePixelRatio / most - 1e-6));
 }
 
 /** Further than this from the middle of the view a lamp lights nothing on screen. */

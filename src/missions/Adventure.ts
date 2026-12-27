@@ -13,6 +13,7 @@ import { Fleet } from './Fleet';
 import { Guide } from './Guide';
 import { Lanterns } from './Lanterns';
 import type { Menu } from './Menu';
+import { Lessons } from './Lessons';
 import { castMember, type ItemKind } from './MissionData';
 import { Missions } from './Missions';
 import { RACES, Races } from './Races';
@@ -41,6 +42,7 @@ export class Adventure implements Guests {
   readonly races: Races;
   readonly lanterns: Lanterns;
   readonly shops: Shops;
+  readonly lessons: Lessons;
   /** Open over the game, which stands still meanwhile. */
   menu: Menu | null = null;
   /** A place she marked on the map herself. */
@@ -70,6 +72,7 @@ export class Adventure implements Guests {
     this.races = new Races(this.stage);
     this.shops = new Shops(this.stage, (v) => painter.colorOf(v), (v, color) => painter.repaint(v, color));
     this.lanterns = new Lanterns(this.stage, (id) => this.shops.coats.add(id));
+    this.lessons = new Lessons(this.stage);
     events.on('mission:failed', () => { this.menu = null; });
     for (const worth of ['mission:passed', 'mission:step', 'cash:earned', 'cash:spent', 'player:coat', 'player:released'] as const) events.on(worth, () => { this.saveIn = Math.min(this.saveIn, 0.2); });
     zoya.coat = Math.max(0, zoya.coat);
@@ -109,6 +112,7 @@ export class Adventure implements Guests {
       this.pin = null;
       this.stage.news('Here you are');
     }
+    this.lessons.step(dt, missions.running !== null || races.running !== null || fares.fare !== null, this.pin !== null);
     this.lead(dt);
     // Not before she has come round, or the choice would hide what happened to her.
     if (missions.failed && !zoya.fate && !this.menu) this.menu = this.afterFailure();
@@ -245,7 +249,7 @@ export class Adventure implements Guests {
       version: VERSION, cash: zoya.cash, coat: COATS[zoya.coat]?.id ?? 'mustard', coats: [...shops.coats], at: [at.x, at.y, at.z], hour: sky.hour, weather: sky.weather,
       tools: life.combat.arsenal.contents, missions: [...missions.done], checkpoint: missions.running?.checkpoint ?? missions.failed?.checkpoint ?? null,
       lanterns: [...this.lanterns.found], houses: [...shops.houses], kept: shops.kept, upgrades: structuredClone(shops.upgrades) as Record<string, Record<string, number>>,
-      races: structuredClone(this.races.best), fares: this.fares.carried, pin: this.pin,
+      races: structuredClone(this.races.best), fares: this.fares.carried, pin: this.pin, taught: [...this.lessons.taught],
     };
   }
 
@@ -269,6 +273,7 @@ export class Adventure implements Guests {
     Object.assign(this.races.best, structuredClone(data.races));
     this.fares.carried = data.fares;
     this.pin = data.pin;
+    for (const l of data.taught) this.lessons.taught.add(l);
     stage.arrive({ x, y: y + 0.03, z }, 0, null);
     if (!data.checkpoint) return;
     const { checkpoint } = data;

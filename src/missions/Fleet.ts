@@ -36,6 +36,8 @@ export interface Hand {
   leaving: boolean;
   /** The player may knock it out of action by ramming it. */
   foe: boolean;
+  /** Given up by its driver, and easily pushed aside. */
+  loose: boolean;
   /** Seconds before another ram counts, and before its driver has his wits back. */
   shielded: number;
   dazed: number;
@@ -80,7 +82,7 @@ export class Fleet {
       const vehicle = pool[i] as Vehicle, land = vehicle.spec.wheels !== null;
       return {
         id, vehicle, outfit: driver ? outfitNamed(driver) : 0, car: land ? new PatrolCar(vehicle, lanes, map, physics) : null, boat: land ? null : new PatrolBoat(vehicle, waterAt, physics),
-        order: null, out: false, leaving: false, foe: false, shielded: 0, dazed: 0, shoving: 0,
+        order: null, out: false, leaving: false, foe: false, loose: false, shielded: 0, dazed: 0, shoving: 0,
       };
     });
     events.on('vehicle:impact', ({ id, force }) => this.rammed(id, force));
@@ -104,7 +106,7 @@ export class Fleet {
     v.place({ x, y: water === null ? 0 : water - 0.5, z }, heading);
     v.wake(true);
     (hand.car ?? hand.boat)?.reset();
-    Object.assign(hand, { order: null, out: true, leaving: false, foe: false, shielded: 0, dazed: 0, shoving: 0 } satisfies Partial<Hand>);
+    Object.assign(hand, { order: null, out: true, leaving: false, foe: false, loose: false, shielded: 0, dazed: 0, shoving: 0 } satisfies Partial<Hand>);
     v.locked = false;
     return hand;
   }
@@ -112,7 +114,7 @@ export class Fleet {
   /** Puts a driver in, who does what he is told until something stops him. */
   send(id: string, order: Order, foe = false): Hand {
     const hand = this.get(id);
-    Object.assign(hand, { order, foe, leaving: false });
+    Object.assign(hand, { order, foe, loose: false, leaving: false });
     hand.vehicle.locked = true;
     if (hand.car) hand.car.bold = order.kind === 'route' ? order.bold : 1;
     return hand;
@@ -157,8 +159,7 @@ export class Fleet {
   controlsFor(vehicle: Vehicle): VehicleControls | null {
     const hand = this.of(vehicle);
     if (hand?.order) return (hand.car ?? hand.boat)?.controls ?? null;
-    // A beaten one is left out of gear. With its brakes on it would wall off the road.
-    return hand?.foe ? NO_CONTROLS : null;
+    return hand?.loose ? NO_CONTROLS : null;
   }
 
   driverOf(vehicle: Vehicle): number | null {
@@ -181,6 +182,8 @@ export class Fleet {
       if (!hand.order || !near.includes(hand.vehicle)) continue;
       if (this.beaten(hand.id)) {
         // The driver has had enough, and leaves it where it is.
+        // A jeep is left out of gear: with its brakes on, two of them would wall off the road.
+        hand.loose = hand.order.kind === 'ram';
         hand.order = null;
         hand.vehicle.locked = false;
       } else if (hand.dazed > 0) hand.car?.halt();

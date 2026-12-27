@@ -4,6 +4,7 @@ import { FLEET, MISSIONS } from '../missions/MissionData';
 import type { Checkpoint } from '../missions/Missions';
 import { RACES } from '../missions/Races';
 import { LANTERNS } from '../missions/Lanterns';
+import { LESSONS } from '../missions/Lessons';
 import { SHOPS, type Kept } from '../missions/Shops';
 import { vehicleSpec } from '../vehicles/VehicleData';
 import { WEATHERS, type WeatherId } from '../world/Sky';
@@ -32,6 +33,8 @@ export interface SaveData {
   fares: number;
   /** A place she marked on the map. */
   pin: [number, number] | null;
+  /** Lessons she has had. */
+  taught: string[];
 }
 
 export type Raw = Record<string, unknown>;
@@ -39,7 +42,8 @@ export type Raw = Record<string, unknown>;
 /** Each entry turns a save of that version into one of the next. Raise VERSION and add an entry whenever the shape changes. */
 export type Migrations = Record<number, (old: Raw) => Raw>;
 const MIGRATIONS: Migrations = {
-  1: (old) => ({ ...old, pin: null }),
+  // Whoever played before there were lessons does not need them.
+  1: (old) => ({ ...old, pin: null, taught: LESSONS.map((l) => l.id) }),
 };
 
 /** Brings an older save up to date, one version at a time. */
@@ -138,6 +142,7 @@ export function read(raw: unknown): SaveData {
     }),
     fares: Math.max(0, number(s['fares'], 0)),
     pin: numbers(s['pin'], 2) as [number, number] | null,
+    taught: list(s['taught']).filter((id): id is string => LESSONS.some((l) => l.id === id)),
   };
 }
 

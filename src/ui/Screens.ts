@@ -10,6 +10,9 @@ export interface Controls {
   /** The job under way, or null. */
   job(): string | null;
   leaveJob(): void;
+  /** Whether the lessons are being given. Null where there are none. */
+  lessons(): boolean | null;
+  teach(on: boolean): void;
   openMap(): void;
   startOver(): void;
   toTitle(): void;
@@ -42,13 +45,14 @@ export class Screens {
   }
 
   pause(): Menu {
-    const job = this.game.job(), menu: Menu = {
+    const job = this.game.job(), lessons = this.game.lessons(), menu: Menu = {
       title: 'Paused', text: 'The rain waits for nobody. It is waiting for you.', back: () => null,
       items: [
         { label: 'Carry on', pick: () => null },
         { label: 'Map', pick: () => { this.game.openMap(); return null; } },
         { label: 'Settings', pick: () => this.options(menu) },
         ...(job ? [{ label: `Leave this job: ${job}`, note: 'Go back to whoever gave it to you to start again.', pick: () => { this.game.leaveJob(); return null; } }] : []),
+        ...(lessons === null ? [] : [{ label: lessons ? 'Skip the lessons' : 'Teach me the basics', pick: () => { this.game.teach(!lessons); return null; } }]),
         { label: 'New game', pick: () => this.sure('New game', 'This wipes the saved game: cash, coats, jobs done and all.', menu) },
         { label: 'Save and go to the title', pick: () => { this.game.toTitle(); return menu; } },
       ],

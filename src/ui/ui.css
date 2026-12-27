@@ -1,7 +1,8 @@
 :root { color-scheme: dark; --ink: #e9efe2; --teal: #0f3d46; --marigold: #eeb02e; --brick: #d8563a; --good: #5fb58a; --bad: #d8563a; --alarm: #ff9a82; --text: 1; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--teal); }
-#view { cursor: none; display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--teal); overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { position: fixed; inset: 0; touch-action: none; }
+#view { cursor: none; display: block; width: 100vw; height: 100vh; height: 100dvh; image-rendering: pixelated; }
 #ui { position: fixed; inset: 0; pointer-events: none; color: var(--ink); font: 600 calc(14px * var(--text))/1.35 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .vitals { position: absolute; left: 24px; bottom: 24px; display: grid; gap: 7px; width: 208px; }
 .corner { position: absolute; right: 24px; bottom: 24px; display: grid; justify-items: end; gap: 10px; }
@@ -145,3 +146,74 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--teal);
 .map footer p { margin: 0; color: var(--marigold); }
 .menu > div > div { min-height: 0; overflow-y: auto; }
 .menu header { flex: none; }
+/* Playing with thumbs. The small map goes up out of their way, and everything else gathers round it. */
+#ui { --left: max(14px, env(safe-area-inset-left)); --right: max(14px, env(safe-area-inset-right)); --top: max(10px, env(safe-area-inset-top)); --bottom: max(12px, env(safe-area-inset-bottom)); }
+.touch { position: absolute; inset: 0; pointer-events: none; touch-action: none; }
+.touch .zone { position: absolute; left: 0; bottom: 0; width: 44%; height: 62%; pointer-events: auto; touch-action: none; }
+.ring { position: absolute; left: -52px; top: -52px; width: 104px; height: 104px; border: 3px solid rgb(233 239 226 / 60%); border-radius: 50%; background: rgb(15 61 70 / 40%); visibility: hidden; }
+.ring.on { visibility: visible; }
+.ring.far { border-color: var(--marigold); }
+.ring i { position: absolute; left: 26px; top: 26px; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); }
+.touch button { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; padding: 4px; border: 3px solid var(--teal); border-radius: 50%; background: rgb(15 61 70 / 74%); color: var(--ink); font: inherit; font-size: 13px; line-height: 1.15; text-align: center; pointer-events: auto; touch-action: none; }
+.touch button.down { background: var(--marigold); color: var(--teal); }
+.touch .main { right: var(--right); bottom: var(--bottom); width: 96px; height: 96px; font-size: 18px; }
+.touch .second { right: calc(var(--right) + 106px); bottom: var(--bottom); width: 74px; height: 74px; font-size: 15px; }
+.touch .third { right: var(--right); bottom: calc(var(--bottom) + 106px); width: 70px; height: 70px; }
+.touch .fourth { right: calc(var(--right) + 80px); bottom: calc(var(--bottom) + 88px); width: 58px; height: 58px; font-size: 12px; }
+.touch .pause { right: var(--right); top: var(--top); height: 44px; border-radius: 0; }
+.touch .top { right: calc(var(--right) + 72px); top: var(--top); height: 44px; border-radius: 0; }
+.touch[data-mode="wheel"] .foot, .touch[data-mode="foot"] .wheel { display: none; }
+.touch .deeds { position: absolute; left: 50%; bottom: calc(var(--bottom) + 84px); display: grid; justify-items: center; gap: 6px; transform: translateX(-50%); }
+.touch .deeds button { position: static; width: auto; max-width: 250px; height: 44px; padding: 0 16px; border-radius: 0; border-color: var(--marigold); background: rgb(15 61 70 / 92%); font-size: 14px; }
+.touch .deeds button.down { background: var(--marigold); }
+#ui[data-touch] :is(.controls, .prompt, .belt) { display: none; }
+#ui[data-touch] .corner { left: var(--left); right: auto; top: var(--top); bottom: auto; }
+#ui[data-touch] .minimap { width: 182px; height: 118px; pointer-events: auto; touch-action: none; }
+#ui[data-touch] .minimap canvas { width: 176px; height: 112px; }
+#ui[data-touch] .minimap p { font-size: 11px; line-height: 1.2; }
+#ui[data-touch] :is(.purse, .earned) { left: calc(var(--left) + 194px); top: var(--top); }
+#ui[data-touch] .vitals { left: calc(var(--left) + 194px); top: calc(var(--top) + 48px * var(--text)); bottom: auto; width: 112px; gap: 4px; font-size: 11px; }
+#ui[data-touch] .vitals > div > span { margin-bottom: 1px; }
+#ui[data-touch] .vitals > div > div { height: 9px; border-width: 2px; }
+#ui[data-touch] .speed b { font-size: 26px; min-width: 2ch; }
+#ui[data-touch] .heat { right: var(--right); top: calc(var(--top) + 54px); gap: 8px; font-size: 12px; }
+#ui[data-touch] .heat p { max-width: 92px; }
+#ui[data-touch] .heat b { font-size: 14px; }
+#ui[data-touch] .heat div { width: 22px; height: 84px; }
+#ui[data-touch] .heat em { width: 9px; height: 2px; }
+#ui[data-touch] .goal { left: calc(var(--left) + 206px + 114px * var(--text)); right: calc(var(--right) + 146px); top: var(--top); width: auto; max-width: 440px; padding: 6px 10px; transform: none; font-size: 13px; }
+#ui[data-touch] .goal .head { font-size: 11px; }
+#ui[data-touch] .countdown { margin-top: 2px; font-size: 14px; }
+#ui[data-touch] .meter { grid-template-columns: 78px 1fr; margin-top: 3px; font-size: 11px; }
+#ui[data-touch] .line { left: calc(var(--left) + 176px); right: calc(var(--right) + 196px); bottom: var(--bottom); width: auto; min-width: 0; padding: 6px 12px 8px; transform: none; }
+#ui[data-touch] .line.shown { pointer-events: auto; }
+#ui[data-touch] .line p { font-size: 14px; line-height: 1.3; }
+#ui[data-touch] .hold { bottom: 46%; }
+#ui[data-touch] .notice { top: 38%; width: max-content; max-width: 60vw; }
+#ui[data-touch] .laps { top: calc(var(--top) + 90px); }
+#ui[data-touch] .place { top: 34%; }
+@media (max-width: 720px) { .touch .deeds { bottom: calc(var(--bottom) + 102px); } #ui[data-touch] .line p { font-size: 13px; } }
+.menu, .map { touch-action: none; }
+.menu > div > div { touch-action: pan-y; }
+.turn { display: none; position: fixed; inset: 0; z-index: 2; margin: 0; padding: 12vw; place-content: center; background: var(--teal); color: var(--ink); font: 600 20px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-align: center; }
+@media (orientation: portrait) and (pointer: coarse) and (max-width: 620px) { .turn { display: grid; } }
+/* Phones on their side: short, whatever the width. */
+@media (max-height: 520px) {
+  .menu > div { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); padding: 10px 18px; }
+  .menu h2 { font-size: calc(20px * var(--text)); }
+  .menu p { margin: 4px 0 8px; font-size: 13px; }
+  .menu button { padding: 9px 12px; font-size: calc(14px * var(--text)); }
+  .menu small { font-size: 12px; }
+  .menu.title { padding-left: calc(var(--left) + 24px); }
+  .menu.title.first h2 { font-size: 46px; }
+  .menu.title.first p { margin: 10px 0 12px; font-size: 14px; }
+  .menu.title.first button { font-size: 18px; }
+  .map { gap: 6px; padding: var(--top) var(--right) var(--bottom) var(--left); }
+  .map ul, .map h2 { display: none; }
+  .map .tally, .map footer p { font-size: 11px; }
+  .map .buttons { right: calc(var(--right) + 8px); top: calc(var(--top) + 8px); }
+  .banner { top: 34%; }
+  .banner h1 { font-size: 36px; }
+  .banner p { font-size: 15px; }
+  .end h1 { font-size: 38px; }
+}

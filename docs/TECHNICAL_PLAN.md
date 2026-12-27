@@ -173,6 +173,22 @@ The five missions are lists of steps in `missions.json`; the cast is in `cast.js
 - **Police** show with their true range and cone, straight from `Police.watchers`, so night, storms and a change of coat shrink them.
 - **The whole map** (M) is north up. Names are left out where there is no room.
 
+The large map redraws the town as shapes at every zoom, so it stays sharp. A click or a tap marks a place; `Guide` finds the way
+there along the lane graph and both maps draw it. Her own mark comes before the job's. Lanterns are counted by district, and once
+half are found each of the rest gets a circle that contains it, off centre.
+
+## Lessons
+
+`Lessons` gives a new player six small things to do, one at a time, in `lessons.json`. Each is done once and saved. The text names
+actions in braces, which `Input.fill` turns into the key, button or thumb that does them now. They wait while a job is under way.
+
+## Touch
+
+`TouchPad` lies over the view on a touch screen: a stick wherever the left thumb lands, buttons under the right one, and a button that
+names whatever there is to do here. It feeds `Input.touch`, which `Input` reads along with keys and gamepads, so nothing else knows
+about it. `Input.device` follows whatever was used last. The style sheet moves the display round the thumbs under `data-touch`.
+Phones start with light graphics, pause when held upright, and get help with aiming. `npm run phone` serves the build to the local network.
+
 ## Menus and settings
 
 `Screens` describes the title, the pause menu and the settings as plain lists, and `MenuView` shows them for keyboard, mouse and gamepad.
@@ -183,6 +199,9 @@ The five missions are lists of steps in `missions.json`; the cast is in `cast.js
 - **Aim assist** only helps against people who are after Zoya, within 16 degrees and with nothing solid between.
 - **Light graphics** leaves out reflections and halves the shadow map, the rain and the output resolution on dense screens.
 - The town goes on behind the title, and nobody can hurt Zoya there. Everywhere else a menu stops the game.
+
+Graphics are automatic unless chosen: `Pace` watches the middle frame time in play, turns the picture down once if it is slow, and
+turns it back up if that did not help. Clicking another window pauses, as leaving the tab does.
 
 ## Sound
 
@@ -206,7 +225,7 @@ src/
     town/      Town, RoadGraph, RoadPainter, GroundMap, PlotPlanner, Landmarks, Clutter
   characters/  PlayerController, Zoya (health, cash, coat, arrests), Health, VaultProbe, Stamina, PlayerSprite, ZoyaArt, PeopleArt, Pose
   ui/          Hud, StoryHud (objective, dialogue, arrow), Screens (title, pause, settings), MenuView,
-               MiniMap, MapView, MapArt, DebugPanel, TuningPanel
+               MiniMap, MapView, MapArt, TouchPad, DebugPanel, TuningPanel
   data/        render, camera, player, bindings, palette, vehicles, tuningRanges, testTrack, testYard, town, districts,
                traffic, people, outfits, uniforms, coats, police, weapons, pickups, sky,
                missions, cast, sideJobs, shops, sounds, radio
@@ -217,6 +236,7 @@ src/
   police/      Heat, officers, patrol cars and boats, roadblocks, bridge gates, cover
   combat/      Arsenal (belt and ammunition), Combat (Zoya's side), Shots, Smoke, Pickups, WeaponArt, CombatView
   missions/    Adventure (ties it together), Missions, Tasks, Stage, Fleet, Talk, Cast, Fares, Races, Lanterns, Shops, Menu,
+               Guide (way on the maps), Lessons,
                AdventureView, ItemArt, MarkColors
   save/        Save (schema, migrations, checks), Settings
   audio/       Mixer, Engine, Radio, Soundscape (events and town to sound)
@@ -245,7 +265,8 @@ npm run dev         play at http://localhost:5173, or add ?level=track or ?level
 npm run typecheck
 npm test
 npm run build
+npm run phone       builds, then serves the game to phones on the same network
 npm run verify      browser checks against the build; needs Google Chrome; screenshots go to .verify/
-                    (node tools/verify.mjs town runs one section: yard, track, fleet, town, streets, police, combat, sky, story, menus, sound,
-                    page; a scripted run, ?test, takes &save to let it save, &title for the title and &sound for sound)
+                    (node tools/verify.mjs town runs one section: yard, track, fleet, town, streets, police, combat, sky, story, menus, maps,
+                    touch, sound, page; a scripted run, ?test, takes &save to let it save, &title for the title and &sound for sound)
 ```

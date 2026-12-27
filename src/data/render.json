@@ -10,6 +10,7 @@
   "shadowMapSize": 2048,
   "shadowExtentMetres": 76,
   "maxDevicePixelRatio": 2,
+  "plainWidth": 1400,
   "maxPointLights": 8,
   "maxFadedOccluders": 8,
   "fadedOccluderOpacity": 0.2,

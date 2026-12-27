@@ -1,0 +1,14 @@
+[
+  { "id": "walk", "text": "{move} to walk about", "touch": "Drag your left thumb to walk about",
+    "say": [{ "who": "biju", "text": "Zoya! Biju here, on your radio. Please check that your legs still work." }] },
+  { "id": "run", "text": "Hold {sprint} while you walk, to run", "touch": "Drag your left thumb further, to run",
+    "say": [{ "who": "biju", "text": "Now faster. Pretend you owe me money. You do, so this should be easy." }] },
+  { "id": "ride", "text": "Stand beside a vehicle and press {enter}", "touch": "Stand beside a vehicle and press the button that names it",
+    "say": [{ "who": "biju", "text": "Find something with wheels and borrow it. Say borrow quietly, it carries." }] },
+  { "id": "drive", "text": "{accelerate} goes, {brake} stops, {steer} turns. Take it round a corner", "touch": "Go and Brake on the right, steer with your left thumb. Take it round a corner",
+    "say": [{ "who": "biju", "text": "Traffic keeps left here. The potholes keep wherever they like." }] },
+  { "id": "map", "text": "Open the map with {map}, and mark a place on it", "touch": "Press the small map, and mark a place on the large one",
+    "say": [{ "who": "biju", "text": "Look at the map. I drew it from memory, and I have a good memory for shops." }] },
+  { "id": "work", "text": "Follow the yellow arrow to someone with work, and press {interact}", "touch": "Follow the yellow arrow to someone with work, on foot",
+    "say": [{ "who": "biju", "text": "Madam Oriel has work for you. She calls it a favour, because favours are cheaper." }] }
+]

@@ -9,6 +9,7 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "phone": "npm run build && vite preview --host",
     "verify": "node tools/verify.mjs"
   },
   "dependencies": {

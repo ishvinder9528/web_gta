@@ -18,7 +18,7 @@ const KEY = 'monsoon-mile.save';
 const SOME: SaveData = {
   version: VERSION, cash: 420, coat: 'plum', coats: ['mustard', 'plum'], at: [-200, 0.2, 340], hour: 13.5, weather: 'storm', tools: { pistol: [8, 16] }, missions: ['low-tide'],
   checkpoint: { mission: 'hot-chai', step: 2, at: [-360, 0.2, 88], heading: 1, ride: 'urns', clock: { name: 'Tea goes cold', left: 120 }, cargo: 80, fleet: [{ id: 'urns', at: [-360, 88], heading: 1 }] },
-  lanterns: [0, 7], houses: ['loft'], kept: { loft: { model: 'coupe', color: '#c9503c' } }, upgrades: { coupe: { engine: 2 } }, races: { kettle: { place: 1, seconds: 61.2 } }, fares: 3, pin: [-100, 300],
+  lanterns: [0, 7], houses: ['loft'], kept: { loft: { model: 'coupe', color: '#c9503c' } }, upgrades: { coupe: { engine: 2 } }, races: { kettle: { place: 1, seconds: 61.2 } }, fares: 3, pin: [-100, 300], taught: ['walk', 'run'],
 };
 
 describe('the save file', () => {
@@ -86,7 +86,7 @@ describe('a saved game', () => {
     const again = play.open(), car = again.live.vehicles.find((v) => v.spec.id === 'coupe') ?? again.live.vehicles[0];
     again.game.restore({ ...written, kept: SOME.kept }, () => car ?? null);
     expect(bay).toBeDefined();
-    for (const key of ['cash', 'coat', 'coats', 'weather', 'missions', 'lanterns', 'houses', 'upgrades', 'races', 'fares', 'pin'] as const) expect(again.game.snapshot()[key], key).toEqual(SOME[key]);
+    for (const key of ['cash', 'coat', 'coats', 'weather', 'missions', 'lanterns', 'houses', 'upgrades', 'races', 'fares', 'pin', 'taught'] as const) expect(again.game.snapshot()[key], key).toEqual(SOME[key]);
     expect(again.game.snapshot().tools).toMatchObject(SOME.tools);
     expect(Object.keys(again.game.snapshot().kept)).toEqual(['loft']);
     expect(again.live.here.x).toBeCloseTo(-200, 0);

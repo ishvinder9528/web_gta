@@ -2,13 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f3d46" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>Monsoon Mile</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%230f3d46' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23e9a52c' d='M3 1h2v2h1v3H5v1H3V6H2V3h1z'/%3E%3C/svg%3E" />
+    <style>
+      .loading { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 18px; margin: 0; background: #0f3d46; color: #e9efe2; font: 600 16px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      .loading b { color: #eeb02e; font-size: 34px; line-height: 1; }
+      .loading i { width: 180px; height: 8px; overflow: hidden; background: #082229; }
+      /* Moved by transform alone, so that it keeps going while the town is being built. */
+      .loading i::after { content: ""; display: block; width: 60px; height: 100%; background: #5fc7bc; animation: rain 1.4s linear infinite; }
+      @keyframes rain { from { transform: translateX(-60px); } to { transform: translateX(180px); } }
+    </style>
   </head>
   <body>
     <canvas id="view" aria-label="Game view"></canvas>
     <div id="ui"></div>
+    <div class="loading" role="status"><b>Monsoon Mile</b>Filling the river<i></i></div>
+    <p class="turn">Turn your phone on its side. The river is much wider than it is tall.</p>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

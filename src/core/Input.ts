@@ -1,19 +1,28 @@
 import { ALL_ACTIONS, keyName, padName, standardBindings, type Action, type Binding, type Bindings, type Press } from './Bindings';
+import { Touch } from './Touch';
 
 const DEAD_ZONE = 0.22;
 /** How far the stick has to go to count as a step through a menu, and to come back before the next one. */
 const STEP = 0.6, REST = 0.35;
 
-/** Keyboard and gamepad mapped to named actions. Bindings are plain data, so they can be rebound and saved. */
+/** What the buttons on the screen say. */
+const TOUCH_NAMES: Partial<Record<Action, string>> = {
+  accelerate: 'Go', brake: 'Brake', handbrake: 'Drift', horn: 'Horn', radio: 'Radio', attack: 'Hit', roll: 'Roll', nextTool: 'Tool', reload: 'Reload', pause: 'Pause', map: 'the small map',
+};
+
+/** Keyboard, gamepad and touch mapped to named actions. Bindings are plain data, so they can be rebound and saved. */
 export class Input {
   bindings: Bindings = standardBindings();
   /** What was touched last, which decides how keys are named on screen. */
-  device: 'keys' | 'pad' = 'keys';
+  device: 'keys' | 'pad' | 'touch' = 'keys';
   /** Set while the next press is wanted as itself and not for what it does. */
   private capture: ((press: Press | null) => void) | null = null;
   private stepped = false;
   private readonly heldKeys = new Set<string>();
   private readonly pressed = new Set<Action>();
+  readonly touch = new Touch(this.pressed);
+  /** Direction a thumb is aiming in. */
+  private touchLook: { x: number; y: number } | null = null;
   private padButtons: boolean[] = [];
   private padValues: number[] = [];
   private stick = { x: 0, y: 0 };
@@ -25,7 +34,15 @@ export class Input {
 
   /** Mouse buttons count as keys, but only over the game itself and not over a panel. */
   private attachMouse(target: Window, over: Element): void {
-    target.addEventListener('mousemove', (e) => { this.pointer = { x: e.clientX, y: e.clientY }; });
+    target.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.pointer = { x: e.clientX, y: e.clientY }; });
+    target.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') {
+        if (this.device === 'touch') this.device = 'keys';
+        return;
+      }
+      this.device = 'touch';
+      this.pointer = null;
+    }, { capture: true });
     target.addEventListener('mousedown', (e) => {
       if (this.taken({ key: `Mouse${e.button}` })) {
         e.preventDefault();
@@ -72,6 +89,8 @@ export class Input {
   releaseAll(): void {
     this.heldKeys.clear();
     this.pressed.clear();
+    this.touch.clear();
+    this.aim(null);
   }
 
   rebind(action: Action, binding: Partial<Binding>): void {
@@ -82,6 +101,11 @@ export class Input {
   listen(then: (press: Press | null) => void): void {
     this.capture = then;
     this.releaseAll();
+  }
+
+  /** Aims with a thumb, or stops. */
+  aim(at: { x: number; y: number } | null): void {
+    this.look = this.touchLook = at;
   }
 
   get listening(): boolean {
@@ -98,9 +122,20 @@ export class Input {
 
   /** What to press for an action, on whichever device is in use. */
   label(action: Action): string {
+    if (this.device === 'touch') return TOUCH_NAMES[action] ?? 'button';
     const { keys, pad } = this.bindings[action], button = pad[0], key = keys[0];
     if (this.device === 'pad' && button !== undefined) return padName(button);
     return key === undefined ? (button === undefined ? 'Not set' : padName(button)) : keyName(key);
+  }
+
+  /** Fills in a sentence: names in braces are actions, or `move` and `steer` for all the directions at once. */
+  fill(text: string): string {
+    return text.replace(/\{(\w+)\}/g, (_, name: string) => {
+      const all = name === 'move' ? (['moveUp', 'moveLeft', 'moveDown', 'moveRight'] as const) : name === 'steer' ? (['steerLeft', 'steerRight'] as const) : null;
+      if (!all) return this.label(name as Action);
+      if (this.device !== 'keys') return this.device === 'pad' ? 'Left stick' : 'Left thumb';
+      return all.map((a) => this.label(a)).join(' ');
+    });
   }
 
   /** Call once per rendered frame, before simulation. */
@@ -110,7 +145,7 @@ export class Input {
       this.padButtons = [];
       this.padValues = [];
       this.stick = { x: 0, y: 0 };
-      this.look = null;
+      this.look = this.touchLook;
       return;
     }
     const now = pad.buttons.map((b) => b.pressed);
@@ -142,7 +177,7 @@ export class Input {
 
   held(action: Action): boolean {
     const b = this.bindings[action];
-    return b.keys.some((k) => this.heldKeys.has(k)) || b.pad.some((i) => this.padButtons[i] === true);
+    return this.touch.held.has(action) || b.keys.some((k) => this.heldKeys.has(k)) || b.pad.some((i) => this.padButtons[i] === true);
   }
 
   /** True once per press. Reading it consumes the press, so a fixed step never sees it twice. */
@@ -158,19 +193,19 @@ export class Input {
   /** 0..1: fully on for a key, or how far a trigger is pulled. */
   value(action: Action): number {
     const b = this.bindings[action];
-    if (b.keys.some((k) => this.heldKeys.has(k))) return 1;
+    if (this.touch.held.has(action) || b.keys.some((k) => this.heldKeys.has(k))) return 1;
     return Math.min(1, Math.max(0, ...b.pad.map((i) => this.padValues[i] ?? 0)));
   }
 
   /** -1 full left to 1 full right. */
   steer(): number {
-    return Math.max(-1, Math.min(1, this.stick.x + this.axis('steerLeft', 'steerRight')));
+    return Math.max(-1, Math.min(1, this.stick.x + this.touch.stick.x + this.axis('steerLeft', 'steerRight')));
   }
 
   /** Screen-space move vector: +x right, +y up, length at most 1. */
   move(): { x: number; y: number } {
-    let x = this.stick.x + this.axis('moveLeft', 'moveRight');
-    let y = this.stick.y + this.axis('moveDown', 'moveUp');
+    let x = this.stick.x + this.touch.stick.x + this.axis('moveLeft', 'moveRight');
+    let y = this.stick.y + this.touch.stick.y + this.axis('moveDown', 'moveUp');
     const size = Math.hypot(x, y);
     if (size > 1) {
       x /= size;

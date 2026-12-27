@@ -1,5 +1,7 @@
+import type { Input } from '../core/Input';
 import type { Vec3 } from '../core/math';
 import type { Adventure } from '../missions/Adventure';
+import { LESSONS } from '../missions/Lessons';
 import { MARK_COLORS, type MarkColors } from '../missions/MarkColors';
 import { castMember } from '../missions/MissionData';
 import type { Meter } from '../missions/Stage';
@@ -15,6 +17,7 @@ const write = (e: HTMLElement, text: string): void => { if (e.textContent !== te
 const EDGE = { side: 70, top: 120, bottom: 170 };
 /** In the middle it also has to stay clear of the objective and of whoever is talking. */
 const MIDDLE = { half: 350, top: 230, bottom: 290 };
+const SMALL_EDGE = { side: 48, top: 60, bottom: 60 }, SMALL_MIDDLE = { half: 200, top: 96, bottom: 155 };
 const MOST_METERS = 4;
 
 /** What to do now, who is talking, and which way to go. */
@@ -42,12 +45,14 @@ export class StoryHud {
   private readonly bannerTitle = make('h1', '');
   private readonly bannerText = make('p', '');
 
-  constructor(root: HTMLElement, private readonly adventure: Adventure, private readonly pipeline: PixelPipeline) {
+  constructor(root: HTMLElement, private readonly adventure: Adventure, private readonly pipeline: PixelPipeline, private readonly input: Input) {
     const head = make('p', 'head');
     head.append(this.title, this.note);
     this.goal.append(head, this.text, this.clock, ...this.meters.map((m) => m.root));
     this.line.setAttribute('aria-live', 'polite');
     this.line.append(this.speaker, this.words);
+    // With thumbs there is no key for it, so the words themselves are the button.
+    this.line.addEventListener('pointerup', () => { if (input.device === 'touch') adventure.talk.skip(); });
     this.arrow.append(this.point, this.far);
     this.banner.append(this.bannerTitle, this.bannerText);
     root.prepend(this.arrow, this.goal, this.line, this.banner);
@@ -58,7 +63,8 @@ export class StoryHud {
   }
 
   update(subject: Vec3): void {
-    const { adventure } = this, { objective, clock, meters } = adventure, { current } = adventure.talk;
+    const { adventure, input } = this, { clock, meters } = adventure, { current } = adventure.talk, lesson = adventure.objective ? null : adventure.lessons.current;
+    const objective = lesson ? { title: 'Getting started', text: input.fill(input.device === 'touch' ? lesson.touch : lesson.text), note: `${LESSONS.indexOf(lesson) + 1} of ${LESSONS.length}` } : adventure.objective;
     this.goal.hidden = objective === null;
     if (objective) {
       write(this.title, objective.title);
@@ -96,8 +102,10 @@ export class StoryHud {
     this.arrow.hidden = !mark || !at || seen === true;
     if (!mark || !at || seen) return;
     const dx = at.x - w / 2, dy = at.y - h / 2;
-    const reach = (edge: { top: number; bottom: number }): number => Math.min((w / 2 - EDGE.side) / Math.max(1, Math.abs(dx)), (h / 2 - (dy < 0 ? edge.top : edge.bottom)) / Math.max(1, Math.abs(dy)));
-    const wide = reach(EDGE), k = Math.abs(dx * wide) < MIDDLE.half ? reach(MIDDLE) : wide;
+    // On a small page the same room would leave nowhere to put it.
+    const small = h < 520, { side, top, bottom } = small ? SMALL_EDGE : EDGE, middle = small ? SMALL_MIDDLE : MIDDLE;
+    const reach = (edge: { top: number; bottom: number }): number => Math.min((w / 2 - side) / Math.max(1, Math.abs(dx)), (h / 2 - (dy < 0 ? edge.top : edge.bottom)) / Math.max(1, Math.abs(dy)));
+    const wide = reach({ top, bottom }), k = Math.abs(dx * wide) < middle.half ? reach(middle) : wide;
     this.arrow.style.transform = `translate(${(w / 2 + dx * k).toFixed(1)}px, ${(h / 2 + dy * k).toFixed(1)}px)`;
     this.arrow.style.color = this.colors[mark.kind];
     this.point.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;

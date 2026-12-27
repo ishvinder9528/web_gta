@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const SECTIONS = ['yard', 'track', 'fleet', 'town', 'streets', 'police', 'combat', 'sky', 'story', 'menus', 'sound', 'page'];
+const SECTIONS = ['yard', 'track', 'fleet', 'town', 'streets', 'police', 'combat', 'sky', 'story', 'menus', 'maps', 'touch', 'sound', 'page'];
 const asked = process.argv.slice(2), sections = asked.length > 0 ? asked : SECTIONS;
 if (sections.some((s) => !SECTIONS.includes(s))) throw new Error(`Sections are ${SECTIONS.join(', ')}`);
 const wanted = (name) => sections.includes(name);
@@ -1198,6 +1198,185 @@ try {
     check('Light graphics cost no more', light < full * 1.1, `${light.toFixed(1)} ms against ${full.toFixed(1)} ms`);
   }
 
+  if (wanted('maps')) {
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await page.goto(`${url}?test&lessons`);
+    await page.waitForFunction(() => window.monsoon?.adventure, null, { timeout: 20000 });
+    const press = async (key) => { await page.keyboard.press(key); await run(2); };
+    const pin = () => page.evaluate(() => window.monsoon.adventure.pin);
+    const lesson = () => page.locator('.goal').innerText();
+    await run(90);
+    check('A new player is told how to walk, in the keys that do it', /1 of 6/.test(await lesson()) && /W A S D to walk/.test(await lesson()), (await lesson()).replace(/\n+/g, ', '));
+    await page.screenshot({ path: `${OUT}/maps-lesson.png` });
+    await page.keyboard.down('d');
+    await run(180);
+    await page.keyboard.up('d');
+    check('And then how to run', /2 of 6/.test(await lesson()) && /Shift/.test(await lesson()));
+    await press('Escape');
+    await page.locator('.menu button', { hasText: 'Skip the lessons' }).click();
+    await run(3);
+    check('Lessons can be skipped', !(await page.locator('.goal').isVisible()));
+
+    await press('m');
+    await page.locator('.map > canvas').click({ position: { x: 500, y: 250 } });
+    await run(2);
+    const first = await pin(), way = await page.evaluate(() => window.monsoon.adventure.guide.line.length);
+    check('A click marks a place, with a way to it', first !== null && way > 20, `${way} points`);
+    await page.screenshot({ path: `${OUT}/maps-pin.png` });
+    await page.mouse.move(700, 400);
+    // The first notch leaves the whole town, which sits in the middle whatever the pointer does.
+    await page.mouse.wheel(0, -600);
+    await run(2);
+    const under = () => page.evaluate(() => window.monsoon.mapView.frame.under(676, 380));
+    const was = await under();
+    await page.mouse.wheel(0, -600);
+    await run(2);
+    const now = await under(), scale = await page.evaluate(() => { const f = window.monsoon.mapView.frame; return f.scale / f.least; });
+    check('The wheel zooms to the pointer', scale > 1.3 && Math.hypot(now[0] - was[0], now[1] - was[1]) < 1, `${scale.toFixed(1)} times`);
+    await page.mouse.down();
+    await page.mouse.move(560, 330, { steps: 5 });
+    await page.mouse.up();
+    await run(2);
+    const moved = await under(), still = await pin();
+    check('Dragging moves the sheet and leaves the mark alone', Math.hypot(moved[0] - now[0], moved[1] - now[1]) > 20 && still[0] === first[0]);
+    await page.screenshot({ path: `${OUT}/maps-zoom.png` });
+    await page.locator('.map button', { hasText: 'Clear mark' }).click();
+    await run(2);
+    check('The mark can be cleared', (await pin()) === null);
+    await page.keyboard.down('a');
+    await run(25);
+    await page.keyboard.up('a');
+    await press('Enter');
+    check('Keys alone can mark a place too', (await pin()) !== null);
+    await press('m');
+    check('M still puts the map away', !(await page.locator('.map').isVisible()));
+    await run(20);
+    check('The way shows on the small map', await page.evaluate(() => {
+      const from = document.querySelector('.minimap canvas'), c = Object.assign(document.createElement('canvas'), { width: from.width, height: from.height }).getContext('2d', { willReadFrequently: true });
+      c.drawImage(from, 0, 0);
+      const d = c.getImageData(0, 0, from.width, from.height).data;
+      let pink = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] === 245 && d[i + 1] === 143 && d[i + 2] === 208) pink++;
+      return pink > 100;
+    }));
+    await page.evaluate(() => { for (let i = 0; i < 12; i++) window.monsoon.adventure.lanterns.found.add(i); });
+    await press('m');
+    check('Lanterns are counted, and the rest circled', /Lanterns 12 of 20/.test(await page.locator('.map .tally').innerText()) && /A lantern is in here/.test(await page.locator('.map ul').innerText()));
+    await page.screenshot({ path: `${OUT}/maps-lanterns.png` });
+    await press('m');
+  }
+
+  if (wanted('touch')) {
+    const phone = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+    const p = await phone.newPage(), cdp = await phone.newCDPSession(p), at = (list) => list.map(([x, y, id]) => ({ x, y, id }));
+    p.setDefaultTimeout(8000);
+    p.on('pageerror', (e) => problems.push(e.message));
+    const fingers = (type, list = []) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at(list) });
+    const frames = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) window.monsoon.frame(1 / 60); }, n);
+    const middle = async (selector) => { const b = await p.locator(selector).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    await p.goto(`${url}?test&title&lessons`);
+    await p.waitForFunction(() => window.monsoon?.adventure, null, { timeout: 20000 });
+    await frames(5);
+    await p.locator('.menu button', { hasText: 'Start' }).tap();
+    await frames(80);
+    check('A tap starts the game, with thumb controls and no key list', (await p.locator('.touch .main').first().isHidden()) !== (await p.locator('.touch .main').nth(1).isHidden()) && !(await p.locator('.controls').isVisible()));
+    check('A phone starts with light graphics', await p.evaluate(() => !window.monsoon.pipeline.options.reflections));
+    check('Lessons speak of thumbs', /left thumb/.test(await p.locator('.goal').innerText()));
+    const pace = async (reach) => {
+      await fingers('touchStart', [[120, 280, 1]]);
+      await fingers('touchMove', [[120 + reach, 280, 1]]);
+      await frames(40);
+      const speed = await p.evaluate(() => window.monsoon.player.speed);
+      await fingers('touchEnd');
+      await frames(30);
+      return { speed, after: await p.evaluate(() => window.monsoon.player.speed) };
+    };
+    const walk = await pace(-45), run = await pace(90);
+    check('The stick walks, runs when pushed further, and stops when let go', walk.speed > 1 && run.speed > walk.speed * 1.3 && walk.after < 0.2 && run.after < 0.2, `${walk.speed.toFixed(1)}, then ${run.speed.toFixed(1)} m/s`);
+    await p.screenshot({ path: `${OUT}/touch-foot.png` });
+
+    // At the wheel, with both thumbs at once.
+    await p.evaluate(() => { const g = window.monsoon, v = g.vehicles.find((c) => c.spec.id === 'coupe'), { x, z } = v.current.position; g.player.teleport({ x: x + 1.6, y: 0.1, z }); g.rig.cut({ x, y: 0.8, z }); });
+    await frames(10);
+    const deed = await p.locator('.deeds button').first().innerText();
+    await p.locator('.deeds button').first().tap();
+    await frames(5);
+    check('A button names the car and gets her in', /^Drive the/.test(deed) && (await p.evaluate(() => window.monsoon.driving.vehicle !== null)), deed);
+    await p.evaluate(() => { const g = window.monsoon; g.street.traffic.clear(); g.driving.vehicle.place({ x: -60, y: 0.1, z: 303 }, -1.5708); });
+    await frames(5);
+    const go = await middle('.touch .wheel.main'), brake = await middle('.touch .wheel.second'), drift = await middle('.touch .wheel.third');
+    await fingers('touchStart', [[...go, 1]]);
+    await frames(60);
+    await fingers('touchStart', [[...go, 1], [120, 280, 2]]);
+    await fingers('touchMove', [[...go, 1], [94, 280, 2]]);
+    await frames(2);
+    const both = await p.evaluate(() => { const { input, driving } = window.monsoon; return { go: input.value('accelerate'), steer: input.steer(), speed: driving.vehicle.speed }; });
+    check('Go and the stick work together, and steering is gradual', both.go === 1 && Math.abs(both.steer + 0.5) < 0.05 && both.speed > 5, JSON.stringify(both));
+    await p.screenshot({ path: `${OUT}/touch-drive.png` });
+    await fingers('touchMove', [[...brake, 1], [94, 280, 2]]);
+    const slid = await p.evaluate(() => { const { input } = window.monsoon; return [input.value('accelerate'), input.value('brake')]; });
+    check('A thumb slides from Go to Brake', slid[0] === 0 && slid[1] === 1, slid.join(', '));
+    await fingers('touchEnd');
+    await fingers('touchStart', [[...drift, 3]]);
+    check('Drift pulls the handbrake', await p.evaluate(() => window.monsoon.input.held('handbrake')));
+    await fingers('touchEnd');
+    check('Letting go lets go of everything', await p.evaluate(() => { const { input } = window.monsoon; return !input.held('handbrake') && input.value('brake') === 0 && input.steer() === 0; }));
+
+    // The map, by touch.
+    await p.locator('.minimap').tap();
+    await frames(2);
+    check('The small map opens the large one', await p.locator('.map').isVisible());
+    await fingers('touchStart', [[380, 180, 1]]);
+    await fingers('touchEnd');
+    await frames(2);
+    const put = await p.evaluate(() => ({ pin: window.monsoon.adventure.pin, scale: window.monsoon.mapView.frame.scale }));
+    await fingers('touchStart', [[360, 180, 1], [440, 180, 2]]);
+    await fingers('touchMove', [[300, 180, 1], [500, 180, 2]]);
+    await fingers('touchEnd');
+    await frames(2);
+    const pinched = await p.evaluate(() => ({ pin: window.monsoon.adventure.pin, scale: window.monsoon.mapView.frame.scale }));
+    check('A tap marks a place, and two fingers zoom without marking another', put.pin !== null && pinched.scale > put.scale * 1.5 && pinched.pin[0] === put.pin[0], `${(pinched.scale / put.scale).toFixed(1)} times`);
+    await p.screenshot({ path: `${OUT}/touch-map.png` });
+    await p.locator('.map button', { hasText: 'Close' }).tap();
+    await frames(2);
+
+    // Nothing in the way of anything else, from the smallest phone to a tablet.
+    await p.evaluate(() => { const g = window.monsoon; g.adventure.setPin(null); g.adventure.lessons.skip(); g.adventure.missions.done.add('low-tide'); g.street.police.heat.report('officerHurt', 0, 0); g.adventure.missions.start('low-tide'); });
+    for (const [width, height, text] of [[667, 375, 'normal'], [740, 360, 'normal'], [844, 390, 'largest'], [932, 430, 'normal'], [1180, 820, 'normal']]) for (const riding of [true, false]) {
+      await p.setViewportSize({ width, height });
+      await p.evaluate(([text, riding]) => { const g = window.monsoon; g.settings.change((d) => { d.text = text; }); if (!riding && g.driving.vehicle) g.driving.eject(); if (riding && !g.driving.vehicle) g.driving.enter(g.vehicles.find((c) => c.spec.id === 'coupe')); if (g.adventure.talk.quiet) g.adventure.talk.say([{ who: 'dace', text: 'Mechanic. That truck is my evidence. Kindly fall in the river.' }]); }, [text, riding]);
+      await p.waitForTimeout(150);
+      await frames(12);
+      const { clash, out } = await p.evaluate(([w, h]) => {
+        const list = ['.goal', '.line', '.heat', '.minimap', '.purse', '.vitals', '.touch button', '.deeds button'].flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).map((e) => [e.textContent.slice(0, 14) || s, e.getBoundingClientRect()])).filter(([, r]) => r.width > 0);
+        // Round buttons do not reach into their own corners.
+        const near = (a, b) => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3, round = (r) => r.width === r.height && r.width > 50;
+        const hit = (a, b) => (round(a) && round(b) ? Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) < (a.width + b.width) / 2 : near(a, b));
+        return { clash: list.flatMap(([n, a], i) => list.slice(i + 1).filter(([m, b]) => a !== b && !(a.left === b.left && a.top === b.top) && hit(a, b)).map(([m]) => `${n} and ${m}`)), out: list.filter(([, r]) => r.left < 0 || r.top < 0 || r.right > w || r.bottom > h).map(([n]) => n) };
+      }, [width, height]);
+      check(`Thumb controls fit at ${width}x${height}, ${text} text, ${riding ? 'driving' : 'on foot'}`, clash.length === 0 && out.length === 0, [...clash, ...out.map((o) => `${o} off the page`)].join('; '));
+      await p.screenshot({ path: `${OUT}/touch-${width}-${riding ? 'drive' : 'foot'}.png` });
+    }
+    await p.setViewportSize({ width: 390, height: 844 });
+    check('Held upright, it asks to be turned', await p.locator('.turn').isVisible());
+    await p.screenshot({ path: `${OUT}/touch-upright.png` });
+    await p.setViewportSize({ width: 844, height: 390 });
+
+    // A processor four times slower than this one, as in an older phone.
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const spent = await p.evaluate(() => {
+      const g = window.monsoon, times = [];
+      g.settings.change((d) => { d.text = 'normal'; });
+      if (!g.driving.vehicle) g.driving.enter(g.vehicles.find((c) => c.spec.id === 'coupe'));
+      g.input.touch.hold('accelerate', true);
+      for (let i = 0; i < 360; i++) { const t = performance.now(); g.frame(1 / 60); times.push(performance.now() - t); }
+      times.sort((a, b) => a - b);
+      return { median: times[180], p95: times[342] };
+    });
+    check('A processor four times slower still keeps up with 30 frames a second', spent.p95 < 33, `median ${spent.median.toFixed(1)} ms, p95 ${spent.p95.toFixed(1)} ms`);
+    await phone.close();
+  }
+
   if (wanted('sound')) {
     await page.goto(`${url}?test&sound&level=yard`);
     await page.waitForFunction(() => window.monsoon, null, { timeout: 20000 });
@@ -1281,7 +1460,10 @@ try {
     // Chrome halves its own rate on a low battery, so judge the game against an empty page.
     await page.goto('about:blank');
     const ceiling = await rate();
-    await page.goto(url);
+    await page.goto(url, { waitUntil: 'commit' });
+    await page.locator('.loading').waitFor();
+    await page.locator('.menu h2').waitFor();
+    check('A loading screen comes before the title, and goes', !(await page.locator('.loading').isVisible()));
     await page.waitForTimeout(1200);
     const fps = await rate();
     check('The page opens on the title', (await page.locator('.menu h2').innerText()) === 'Monsoon Mile');
@@ -1292,6 +1474,11 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(150);
     check('Escape pauses it', (await page.locator('.menu h2').innerText()) === 'Paused');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await page.waitForTimeout(100);
+    check('Clicking another window pauses it', (await page.locator('.menu h2').innerText()) === 'Paused');
     check('Normal page keeps up with the browser', fps > Math.min(60, ceiling) * 0.96, `${fps.toFixed(0)} fps; an empty page gets ${ceiling.toFixed(0)}`);
     if (ceiling < 58) console.log('NOTE  This browser is capped below 60 fps, so 60 fps was not shown here. Plug in and run again.');
     check('Test hook is absent from the normal page', await page.evaluate(() => window.monsoon === undefined));

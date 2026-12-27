@@ -57,6 +57,7 @@ import { MenuView } from '../ui/MenuView';
 import { MiniMap, type MapState } from '../ui/MiniMap';
 import { Screens } from '../ui/Screens';
 import { StoryHud } from '../ui/StoryHud';
+import { TouchPad, type TouchState } from '../ui/TouchPad';
 import { FixedLoop } from './FixedLoop';
 import type { Action } from './Bindings';
 import { Input } from './Input';
@@ -79,10 +80,14 @@ export interface Opening {
   shelf: Shelf | null;
   /** Begin at the title and not in the street. */
   title: boolean;
+  /** Teach the basics to whoever has not had them. */
+  lessons: boolean;
+  /** Called once the player leaves the title, during a press. */
+  begun: () => void;
   /** Makes the sound card available, or null for silence. */
   sound: () => BaseAudioContext | null;
 }
-const QUIET: Opening = { shelf: null, title: false, sound: () => null };
+const QUIET: Opening = { shelf: null, title: false, lessons: false, begun: () => undefined, sound: () => null };
 
 /** Owns every system and the frame order: input, fixed simulation, interpolation, render. */
 export class Game {
@@ -112,6 +117,8 @@ export class Game {
   private readonly screens: Screens;
   private readonly miniMap: MiniMap | null = null;
   readonly mapView: MapView | null = null;
+  private readonly touchPad: TouchPad | null = null;
+  private readonly begin: () => void;
 
   private readonly loop = new FixedLoop(60);
   private readonly wetness: Wetness;
@@ -138,7 +145,7 @@ export class Game {
   private readonly tuning: TuningPanel;
   private readonly shown: Vec3 = { x: 0, y: 0, z: 0 };
 
-  private constructor(readonly physics: PhysicsWorld, build: (physics: PhysicsWorld) => Area, canvas: HTMLCanvasElement, private readonly ui: HTMLElement, { shelf, title, sound }: Opening) {
+  private constructor(readonly physics: PhysicsWorld, build: (physics: PhysicsWorld) => Area, canvas: HTMLCanvasElement, private readonly ui: HTMLElement, { shelf, title, sound, lessons, begun }: Opening) {
     this.area = build(physics);
     this.settings = new Settings(shelf);
     this.sound = new Soundscape(this.events, sound);
@@ -252,11 +259,12 @@ export class Game {
         colorOf: (v) => viewOf(v)?.color ?? '', repaint: (v, color) => viewOf(v)?.repaint(color),
       }, (s) => this.keep(s));
       this.adventureView = new AdventureView(this.adventure, this.views, this.pipeline, this.events);
-      this.storyHud = new StoryHud(ui, this.adventure, this.pipeline);
+      this.storyHud = new StoryHud(ui, this.adventure, this.pipeline, this.input);
       if (saved) this.adventure.restore(saved, (house) => kept.get(house) ?? null);
       const sheet = drawTown(this.area.streets);
       this.miniMap = new MiniMap(sheet);
       this.hud.mount(this.miniMap.root);
+      this.touchPad = new TouchPad(ui, this.input, this.miniMap.root);
       this.mapView = new MapView(ui, this.area.streets);
       this.mapView.onPin = (at) => {
         this.adventure?.setPin(at);
@@ -269,6 +277,8 @@ export class Game {
       saved: saved !== null,
       job: () => this.adventure?.missions.running?.spec.name ?? null,
       leaveJob: () => this.adventure?.missions.abandon(),
+      lessons: () => this.adventure?.lessons.on ?? null,
+      teach: (on) => (on ? this.adventure?.lessons.again() : this.adventure?.lessons.skip()),
       openMap: () => this.openMap(),
       startOver: () => this.startOver(),
       toTitle: () => {
@@ -278,6 +288,11 @@ export class Game {
       sample: (channel) => this.sound.sample(channel),
     });
     this.settings.watch((data) => this.apply(data, ui));
+    this.begin = () => {
+      if (lessons) this.adventure?.lessons.begin();
+    };
+    this.begun = begun;
+    if (!title) this.begin();
     if (title) {
       this.atTitle = this.zoya.health.safe = true;
       this.screen = this.screens.title();
@@ -389,7 +404,11 @@ export class Game {
   private leaveTitle(): void {
     this.atTitle = false;
     this.zoya.health.safe = false;
+    this.begin();
+    this.begun();
   }
+
+  private readonly begun: () => void;
 
   /** Opens the pause menu, unless something is open already. */
   pause(): void {
@@ -404,7 +423,7 @@ export class Game {
     const state = this.mapState();
     if (!this.mapView || !state) return;
     this.input.clearPresses();
-    this.mapView.show(state, this.input.device === 'pad'
+    this.mapView.show(state, this.input.device === 'touch' ? 'Tap to mark a place, drag to move, pinch to zoom' : this.input.device === 'pad'
       ? `Stick moves, ${this.input.label('confirm')} marks a place, ${this.input.label('zoomOut')} and ${this.input.label('zoomIn')} zoom, ${this.input.label('cancel')} closes`
       : `Click to mark a place, drag to move, wheel to zoom, ${this.input.label('map')} to close`);
     this.sound.hush(true);
@@ -433,13 +452,18 @@ export class Game {
     pipeline.setDetail(data.graphics === 'light' || (data.graphics === 'auto' && data.slow));
     hud.hints = data.hints;
     hud.textScale = TEXT_SIZES[data.text];
-    if (this.street) this.street.combat.assist = data.aimAssist;
+    this.helpAim();
     if (storyHud) Object.assign(storyHud, { colors, subtitles: data.subtitles });
     this.adventureView?.recolor(data.safeColors);
     if (miniMap) Object.assign(miniMap, { colors, safe: data.safeColors });
     if (mapView) Object.assign(mapView, { colors, safe: data.safeColors, textScale: TEXT_SIZES[data.text] });
     ui.style.setProperty('--text', String(TEXT_SIZES[data.text]));
     ui.dataset['colors'] = data.safeColors ? 'safe' : 'usual';
+  }
+
+  /** A thumb hides what it points at, so it always gets some help. */
+  private helpAim(): void {
+    if (this.street) this.street.combat.assist = this.settings.data.aimAssist || this.input.device === 'touch';
   }
 
   private mapState(): MapState | null {
@@ -497,6 +521,7 @@ export class Game {
     const here = (driven ? driven.current : this.player).position;
     this.physics.focus(here.x, here.z);
     const able = !driven && !this.zoya.fate;
+    this.helpAim();
     this.street?.fight(step, able ? this.readFight() : NO_FIGHT, able, this.near);
     if (driven) {
       if (this.input.consume('horn') && !driven.wrecked) this.events.emit('vehicle:horn', { id: driven.id, ...driven.current.position });
@@ -577,6 +602,7 @@ export class Game {
     this.pipeline.fx.update(dt, this.rig.focus);
     this.pipeline.render(this.rig.view, subject, this.rig.zoom, shownTime, driven ? 1.7 : 1);
 
+    this.thumbs(driven);
     this.storyHud?.update(subject);
     const map = this.miniMap && this.mapState();
     if (map) this.miniMap?.update(map, dt);
@@ -647,9 +673,33 @@ export class Game {
     if (this.driving.urgent) return `On fire!  ${key('enter')}  Jump out`;
     const near = this.driving.candidate(this.vehicles);
     if (near) return `${key('enter')}  Drive the ${near.spec.name}`;
-    const { line } = this.zoya, deed = this.adventure?.prompt();
-    if (deed) return `${key('interact')}  ${deed}`;
-    return line ? `${key('interact')}  Swap coats: ${line.name}` : '';
+    const deed = this.deedText();
+    return deed ? `${key('interact')}  ${deed}` : '';
+  }
+
+  /** What the interact button would do here. */
+  private deedText(): string {
+    const { line } = this.zoya;
+    return this.adventure?.prompt() || (line ? `Swap coats: ${line.name}` : '');
+  }
+
+  /** What the thumb controls should say. */
+  private thumbs(driven: Vehicle | null): void {
+    const { touchPad, input: { device }, street, zoya } = this;
+    if (!touchPad) return;
+    const on = device === 'touch' && this.marked === null && !this.adventure?.menu, arsenal = street?.combat.arsenal;
+    if ((device === 'touch') !== ('touch' in this.ui.dataset)) this.ui.toggleAttribute('data-touch', device === 'touch');
+    if (!on) {
+      touchPad.update(AWAY);
+      return;
+    }
+    const near = driven || zoya.fate ? null : this.driving.candidate(this.vehicles), tool = arsenal?.tool, left = arsenal && tool?.gun ? ` ${arsenal.loaded(tool.id)}/${arsenal.spare(tool.id)}` : tool?.thrown && arsenal ? ` ${arsenal.spare(tool.id)}` : '';
+    touchPad.update({
+      on, driving: driven !== null, gun: Boolean(tool?.gun),
+      door: driven ? (this.driving.urgent ? 'On fire! Jump out' : 'Get out') : near ? `Drive the ${near.spec.name}` : null,
+      // Tapping the words themselves skips them.
+      deed: zoya.fate || this.adventure?.prompt() === 'Skip' ? null : this.deedText(), tool: tool ? `${tool.name}${left}` : 'Fists',
+    });
   }
 
   private useDoor(): void {
@@ -778,5 +828,6 @@ const STILL: PlayerIntent = { x: 0, z: 0, sprint: false, roll: false };
 /** What the town hears as each tier begins. */
 const TIER_NEWS = ['You lost them', 'Constables are looking for you', 'Patrol jeeps are on their way', 'Roadblocks up, and they are armed', 'River patrol is out, and jeeps will ram', 'Lockdown. The bridges are closed'];
 
+const AWAY: TouchState = { on: false, driving: false, door: null, deed: null, tool: '', gun: false };
 /** Parked cars hold still on the handbrake. */
 const PARKED: VehicleControls = { ...NO_CONTROLS, handbrake: true };

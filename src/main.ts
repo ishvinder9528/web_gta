@@ -35,6 +35,12 @@ function soundCard(): AudioContext | null {
   }
 }
 
+/** Puts the browser's own bars away, where it allows that. The game goes on either way. */
+function fillScreen(): void {
+  const { orientation } = screen as { orientation?: { lock?: (to: string) => Promise<void> } };
+  document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => orientation?.lock?.('landscape')).catch(() => undefined);
+}
+
 async function start(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#view');
   const ui = document.querySelector<HTMLElement>('#ui');
@@ -43,11 +49,25 @@ async function start(): Promise<void> {
   const level = LEVELS[query.get('level') ?? 'town'] ?? buildTown;
   const manual = query.has('test');
   // Scripted runs always begin the same way, unless they ask for the saved game.
+  // A phone or a tablet, with nothing to point with but fingers.
+  const phone = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  // Building the town keeps the page busy, so the loading screen has to be up before it begins.
+  if (!manual) await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
   const game = await Game.create(level, canvas, ui, {
     shelf: !manual || query.has('save') ? shelf() : null,
     title: manual ? query.has('title') : level === buildTown,
+    lessons: !manual || query.has('lessons'),
+    begun: () => { if (game.input.device === 'touch') fillScreen(); },
     sound: () => (manual && !query.has('sound') ? null : soundCard()),
   });
+  if (phone) {
+    game.input.device = 'touch';
+    // Small screens lose little by it, and batteries gain a lot.
+    if (game.settings.data.graphics === 'auto' && !game.settings.data.slow) game.settings.change((d) => { d.slow = true; });
+    const upright = matchMedia('(orientation: portrait)');
+    upright.addEventListener('change', () => { if (upright.matches) game.pause(); });
+  }
+  document.querySelector('.loading')?.remove();
   addEventListener('pagehide', () => game.saveNow());
   if (import.meta.env.DEV || manual) window.monsoon = game;
 
@@ -56,10 +76,11 @@ async function start(): Promise<void> {
   resize();
   game.input.attach(window, canvas);
   // Browsers allow no sound before the player has touched something.
-  for (const touch of ['keydown', 'pointerdown'] as const) addEventListener(touch, () => game.sound.wake(), { capture: true });
+  // Phones count a touch only once the finger is up again.
+  for (const touch of ['keydown', 'pointerdown', 'pointerup', 'touchend'] as const) addEventListener(touch, () => game.sound.wake(), { capture: true });
   // Clicking another window leaves this one in view but without its keys.
   if (!manual) {
-    addEventListener('blur', () => game.pause());
+    if (!phone) addEventListener('blur', () => game.pause());
     game.watchPace();
   }
   document.addEventListener('visibilitychange', () => {
@@ -82,6 +103,7 @@ async function start(): Promise<void> {
 
 start().catch((error: unknown) => {
   console.error(error);
+  document.querySelector('.loading')?.remove();
   const box = document.createElement('div');
   box.className = 'failure';
   box.textContent = 'Monsoon Mile could not start. It needs a browser with WebGL 2 and hardware acceleration turned on.';
