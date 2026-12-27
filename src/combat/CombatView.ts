@@ -57,9 +57,11 @@ export class CombatView {
 
   /** `at` is where Zoya is drawn, or null while she is in a vehicle. Call after the street view, which starts the list of glints afresh. */
   update(at: Vec3 | null, dt: number, focus: Vec3, time: number, fx: FxLayer): void {
-    const { shots, smoke, combat, pickups } = this.life, glow = (p: Vec3, color: string, size: number, opacity: number): void => { fx.glints.push({ p, color: hexToRgb(color), size, opacity }); };
+    const { shots, smoke, combat, pickups } = this.life, { player } = combat, glow = (p: Vec3, color: string, size: number, opacity: number): void => { fx.glints.push({ p, color: hexToRgb(color), size, opacity }); };
     this.lights.length = 0;
     this.hold(at, time);
+    // A thumb has no pointer on the street, so a few dots show the way she is about to shoot.
+    if (at && combat.thumbs && combat.aiming && player.aim !== null) for (let d = 1.6; d < 8; d += 1.3) glow({ x: at.x + Math.sin(combat.heading) * d, y: at.y + 1, z: at.z + Math.cos(combat.heading) * d }, PALE, 5, 0.55);
 
     if (this.flash) {
       glow(this.flash.at, BRASS, 34, 1);

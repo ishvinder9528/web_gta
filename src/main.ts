@@ -49,8 +49,8 @@ async function start(): Promise<void> {
   const level = LEVELS[query.get('level') ?? 'town'] ?? buildTown;
   const manual = query.has('test');
   // Scripted runs always begin the same way, unless they ask for the saved game.
-  // A phone or a tablet, with nothing to point with but fingers.
-  const phone = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+  // A phone or a tablet. Some come with a pen as well, so only the main way of pointing counts.
+  const phone = matchMedia('(pointer: coarse)').matches;
   // Building the town keeps the page busy, so the loading screen has to be up before it begins.
   if (!manual) await new Promise((done) => requestAnimationFrame(() => setTimeout(done)));
   const game = await Game.create(level, canvas, ui, {

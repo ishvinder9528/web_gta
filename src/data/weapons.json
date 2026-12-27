@@ -1,5 +1,6 @@
 {
   "assist": { "degrees": 16, "reach": 24 },
+  "thumbs": { "degrees": 24, "facing": 28, "reach": 20, "arm": 2.4 },
   "aimHeight": 1.12,
   "comboSeconds": 0.55,
   "bufferSeconds": 0.18,

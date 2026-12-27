@@ -4,10 +4,12 @@ import { Touch } from './Touch';
 const DEAD_ZONE = 0.22;
 /** How far the stick has to go to count as a step through a menu, and to come back before the next one. */
 const STEP = 0.6, REST = 0.35;
+/** Browsers follow a tap with a pretend mouse, up to this many milliseconds later. */
+const ECHO = 1200;
 
 /** What the buttons on the screen say. */
 const TOUCH_NAMES: Partial<Record<Action, string>> = {
-  accelerate: 'Go', brake: 'Brake', handbrake: 'Drift', horn: 'Horn', radio: 'Radio', attack: 'Hit', roll: 'Roll', nextTool: 'Tool', reload: 'Reload', pause: 'Pause', map: 'the small map',
+  accelerate: 'Go', brake: 'Brake', handbrake: 'Drift', horn: 'Horn', radio: 'Radio', attack: 'Hit', roll: 'Roll', nextTool: 'Tools', reload: 'Reload', pause: 'Pause', enter: 'Exit', map: 'the small map',
 };
 
 /** Keyboard, gamepad and touch mapped to named actions. Bindings are plain data, so they can be rebound and saved. */
@@ -34,16 +36,22 @@ export class Input {
 
   /** Mouse buttons count as keys, but only over the game itself and not over a panel. */
   private attachMouse(target: Window, over: Element): void {
-    target.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') this.pointer = { x: e.clientX, y: e.clientY }; });
+    let touched = -Infinity;
+    const echo = (): boolean => performance.now() - touched < ECHO;
+    for (const type of ['touchstart', 'touchend', 'touchcancel'] as const) target.addEventListener(type, () => { touched = performance.now(); }, { capture: true, passive: true });
+    // Taps on the street itself are not clicks on it.
+    over.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    target.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !echo()) this.pointer = { x: e.clientX, y: e.clientY }; });
     target.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') {
-        if (this.device === 'touch') this.device = 'keys';
+        if (this.device === 'touch' && !echo()) this.device = 'keys';
         return;
       }
       this.device = 'touch';
       this.pointer = null;
     }, { capture: true });
     target.addEventListener('mousedown', (e) => {
+      if (echo()) return;
       if (this.taken({ key: `Mouse${e.button}` })) {
         e.preventDefault();
         // The click that follows is part of the same press, not a choice from the menu.
@@ -78,7 +86,8 @@ export class Input {
       const actions = this.actionsForKey(e.code);
       if (actions.length > 0 && !e.metaKey && !e.ctrlKey) e.preventDefault();
       if (e.repeat || e.metaKey || e.ctrlKey) return;
-      this.device = 'keys';
+      // Volume and back buttons on a phone arrive as keys too, and mean nothing here.
+      if (this.device !== 'touch' || actions.length > 0) this.device = 'keys';
       this.heldKeys.add(e.code);
       for (const action of actions) this.pressed.add(action);
     });

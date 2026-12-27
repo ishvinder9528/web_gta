@@ -17,7 +17,9 @@ const write = (e: HTMLElement, text: string): void => { if (e.textContent !== te
 const EDGE = { side: 70, top: 120, bottom: 170 };
 /** In the middle it also has to stay clear of the objective and of whoever is talking. */
 const MIDDLE = { half: 350, top: 230, bottom: 290 };
-const SMALL_EDGE = { side: 48, top: 60, bottom: 60 }, SMALL_MIDDLE = { half: 200, top: 96, bottom: 155 };
+const SMALL_EDGE = { side: 40, top: 64, bottom: 48 }, SMALL_MIDDLE = { half: 170, top: 90, bottom: 110 };
+/** The corner of a small page that the map and the bars under it take up. */
+const MAP_CORNER = { x: 215, y: 150 };
 const MOST_METERS = 4;
 
 /** What to do now, who is talking, and which way to go. */
@@ -56,6 +58,12 @@ export class StoryHud {
     this.arrow.append(this.point, this.far);
     this.banner.append(this.bannerTitle, this.bannerText);
     root.prepend(this.arrow, this.goal, this.line, this.banner);
+    // On a phone the passing news goes right under the objective, and the buttons right above the words, however tall those are.
+    const sizes = new ResizeObserver(() => {
+      root.style.setProperty('--goal', `${this.goal.offsetHeight}px`);
+      root.style.setProperty('--line', `${this.line.offsetHeight}px`);
+    });
+    for (const e of [this.goal, this.line]) sizes.observe(e);
     const { events } = adventure;
     events.on('mission:started', ({ name }) => this.announce(name, 'New job'));
     events.on('mission:passed', ({ name, cash }) => this.announce(name, `Done. Rs ${cash}`));
@@ -106,7 +114,8 @@ export class StoryHud {
     const small = h < 520, { side, top, bottom } = small ? SMALL_EDGE : EDGE, middle = small ? SMALL_MIDDLE : MIDDLE;
     const reach = (edge: { top: number; bottom: number }): number => Math.min((w / 2 - side) / Math.max(1, Math.abs(dx)), (h / 2 - (dy < 0 ? edge.top : edge.bottom)) / Math.max(1, Math.abs(dy)));
     const wide = reach({ top, bottom }), k = Math.abs(dx * wide) < middle.half ? reach(middle) : wide;
-    this.arrow.style.transform = `translate(${(w / 2 + dx * k).toFixed(1)}px, ${(h / 2 + dy * k).toFixed(1)}px)`;
+    const x = w / 2 + dx * k, y = h / 2 + dy * k, covered = this.input.device === 'touch' && x < MAP_CORNER.x && y < MAP_CORNER.y;
+    this.arrow.style.transform = `translate(${x.toFixed(1)}px, ${(covered ? MAP_CORNER.y : y).toFixed(1)}px)`;
     this.arrow.style.color = this.colors[mark.kind];
     this.point.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(3)}rad)`;
     write(this.far, `${Math.round(Math.hypot(mark.x - from.x, mark.z - from.z) / 10) * 10} m`);

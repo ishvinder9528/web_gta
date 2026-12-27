@@ -50,7 +50,7 @@ export interface HudState {
   /** What is on the tool belt, or null where there is no fighting. */
   belt: { slots: { owned: boolean; count: string }[]; current: number; reloading: number } | null;
   /** Where to draw the aiming mark on the page. */
-  mark: { x: number; y: number } | null;
+  mark: { x: number; y: number; /** On someone, and not only near them. */ locked: boolean } | null;
 }
 
 const ENDS: Record<Fate, [string, string]> = {
@@ -180,6 +180,7 @@ export class Hud {
     this.clock.hidden = s.clock === null;
     if (s.clock) write(this.clock, `${s.clock.time}  ${s.clock.weather}`);
     this.heat.hidden = s.heat === null;
+    this.heat.classList.toggle('calm', s.heat?.value === 0);
     if (s.heat) {
       this.water.style.transform = `scaleY(${(s.heat.value / 100).toFixed(3)})`;
       this.heat.dataset['tier'] = String(s.heat.tier);
@@ -195,6 +196,7 @@ export class Hud {
       write(count, slot?.count ?? '');
     }
     this.mark.hidden = s.mark === null || s.fate !== null;
+    this.mark.classList.toggle('locked', s.mark?.locked === true);
     if (s.mark) this.mark.style.transform = `translate(${s.mark.x}px, ${s.mark.y}px)`;
     this.hold.hidden = s.hold < 0.02 || s.fate !== null;
     write(this.free, `${this.label('roll')}  Break free`);

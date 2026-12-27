@@ -6,7 +6,7 @@ import type { Tracker } from '../missions/Lanterns';
 import type { Pair } from '../world/Kit';
 import { DETAIL, drawHero, drawMark, drawPolice, drawRoute, drawSearches, spanOf } from './MapArt';
 
-export const MINI = { width: 264, height: 168 };
+const FULL = { width: 264, height: 168 }, SMALL = { width: 132, height: 84 };
 /** Page pixels for each metre, on foot and at full speed. */
 const CLOSE = 1.9, WIDE = 1;
 const MARGIN = 13;
@@ -42,6 +42,8 @@ export class MiniMap {
   readonly root = document.createElement('div');
   colors: MarkColors = MARK_COLORS;
   safe = false;
+  /** Half the size, for phones, and drawn for it so that the marks stay clear. */
+  small = false;
   private readonly canvas = document.createElement('canvas');
   private readonly street = document.createElement('p');
   private readonly c: CanvasRenderingContext2D | null;
@@ -57,8 +59,8 @@ export class MiniMap {
   }
 
   update({ here, heading, speed, marks, police, route, street, lanterns }: MapState, dt: number): void {
-    const { c, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), { width, height } = MINI;
-    this.scale = damp(this.scale, CLOSE + (WIDE - CLOSE) * clamp(speed / 20, 0, 1), 1.6, dt);
+    const { c, canvas } = this, ratio = Math.min(2, devicePixelRatio || 1), { width, height } = this.small ? SMALL : FULL, size = this.small ? 0.75 : 1;
+    this.scale = damp(this.scale, (CLOSE + (WIDE - CLOSE) * clamp(speed / 20, 0, 1)) * size, 1.6, dt);
     // Every other frame is plenty for a picture this small.
     this.skipped += dt;
     if (!c || (this.skipped < 1 / 40 && canvas.width === width * ratio)) return;
@@ -84,21 +86,21 @@ export class MiniMap {
     drawPolice(c, police, scale, this.safe, (x, z) => Math.hypot(x - here.x, z - here.z) < REACH);
     c.restore();
 
-    const half = { x: width / 2 - MARGIN, y: height / 2 - MARGIN };
+    const half = { x: width / 2 - MARGIN * size, y: height / 2 - MARGIN * size };
     // The one that matters goes on last, over the others.
     for (const m of [...marks].sort((a, b) => Number(a.main) - Number(b.main))) {
       const at = onMini(m.x - here.x, m.z - here.z, scale), { x, y, held } = hold(at, half.x, half.y);
       if (held && !m.main) continue;
-      drawMark(c, m.kind, x, y, m.main ? 7.5 : 5.5, this.colors[m.kind]);
+      drawMark(c, m.kind, x, y, (m.main ? 7.5 : 5.5) * size, this.colors[m.kind]);
     }
     // Heading 0 is +z, which is down and to the left here.
-    drawHero(c, 0, 0, 9, Math.PI - heading + TURN);
-    this.north(c, half);
+    drawHero(c, 0, 0, 9 * size, Math.PI - heading + TURN);
+    this.north(c, half, size);
   }
 
-  private north(c: CanvasRenderingContext2D, half: { x: number; y: number }): void {
+  private north(c: CanvasRenderingContext2D, half: { x: number; y: number }, size: number): void {
     const { x, y } = hold(onMini(0, -1e4, 1), half.x + 2, half.y + 2);
-    c.font = '700 13px ui-monospace, Menlo, Consolas, monospace';
+    c.font = `700 ${Math.round(13 * size)}px ui-monospace, Menlo, Consolas, monospace`;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.lineWidth = 4;

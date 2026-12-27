@@ -1322,6 +1322,131 @@ try {
     await fingers('touchEnd');
     check('Letting go lets go of everything', await p.evaluate(() => { const { input } = window.monsoon; return !input.held('handbrake') && input.value('brake') === 0 && input.steer() === 0; }));
 
+    // Browsers follow a tap on the street with a pretend mouse, which must not bring the keyboard display back.
+    for (const [x, y] of [[422, 195], [500, 130], [422, 195]]) {
+      await p.touchscreen.tap(x, y);
+      await p.waitForTimeout(350);
+      await frames(2);
+    }
+    check('Tapping the middle of the screen keeps the thumb controls', await p.evaluate(() => { const { input } = window.monsoon; return input.device === 'touch' && input.pointer === null && !input.held('attack') && document.querySelector('#ui').hasAttribute('data-touch'); }));
+
+    // The tool wheel: tap and tap, or slide and let go.
+    await p.evaluate(() => { const g = window.monsoon; g.driving.eject(); g.street.combat.arsenal.add('pistol', 20); g.street.combat.arsenal.add('shotgun', 8); });
+    await frames(90);
+    const hand = () => p.evaluate(() => window.monsoon.street.combat.arsenal.current), tools = await middle('.touch .tools');
+    const item = async (i) => { const b = await p.locator('.picker .tool').nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    await fingers('touchStart', [[...tools, 1]]);
+    await fingers('touchEnd');
+    await frames(2);
+    const opened = await p.locator('.picker').isVisible(), was = await p.evaluate(() => window.monsoon.time);
+    await frames(40);
+    const slowed = (await p.evaluate(() => window.monsoon.time)) - was;
+    await p.screenshot({ path: `${OUT}/touch-wheel.png` });
+    await p.touchscreen.tap(...(await item(3)));
+    await frames(3);
+    const tapped = await hand(), closed = !(await p.locator('.picker').isVisible());
+    check('A tap opens the tool wheel, time slows, and a second tap takes a tool', opened && slowed < 0.25 && tapped === 'pistol' && closed, `${tapped}, ${slowed.toFixed(2)} s passed`);
+    await fingers('touchStart', [[...tools, 1]]);
+    await fingers('touchMove', [[...(await item(4)), 1]]);
+    await fingers('touchEnd');
+    await frames(3);
+    const slid2 = await hand();
+    await fingers('touchStart', [[...tools, 1]]);
+    await fingers('touchMove', [[...(await item(5)), 1]]);
+    const lit = await p.locator('.picker .on').count();
+    await fingers('touchMove', [[...(await item(0)), 1]]);
+    await fingers('touchEnd');
+    await frames(3);
+    check('Sliding to a tool and letting go takes it, a missing one cannot be taken, and Fists puts all away', slid2 === 'shotgun' && lit === 0 && (await hand()) === null, `${slid2}, then ${await hand()}`);
+    await fingers('touchStart', [[...tools, 1]]);
+    await fingers('touchEnd');
+    await p.touchscreen.tap(422, 195);
+    await frames(2);
+    check('A tap elsewhere shuts the wheel', !(await p.locator('.picker').isVisible()));
+
+    // Shooting, by thumb. One foe stands behind her and one off to the right of the screen.
+    const stage = (tool) => p.evaluate((tool) => {
+      const g = window.monsoon, { combat, people } = g.street, x = -212, z = 348;
+      g.player.teleport({ x, y: 0.1, z });
+      g.rig.cut({ x, y: 0.9, z });
+      for (let i = 0; i < 20; i++) g.frame(1 / 60);
+      for (const q of people.people) q.active = false;
+      const put = (dx, dz) => Object.assign(people.people.find((q) => !q.active && !q.officer), { active: true, x: x + dx, y: g.player.position.y, z: z + dz, px: x + dx, py: g.player.position.y, pz: z + dz, vx: 0, vy: 0, vz: 0, mood: 'fight', time: 0, lasts: 999, health: 500, out: false, sore: Infinity, bold: 0, civic: 0, crime: null, arms: 'down' });
+      window.foes = [put(-4, -4), put(6, -6)];
+      combat.arsenal.add(tool, 40);
+      combat.arsenal.current = tool;
+      g.player.heading = Math.PI / 4;
+      window.shots ??= (g.events.on('weapon:fired', ({ heading }) => window.shots.push(heading)), []);
+      window.shots.length = 0;
+      g.frame(1 / 60);
+    }, tool);
+    const fired = () => p.evaluate(() => ({ shots: window.shots.length, way: window.shots.at(-1), hurt: window.foes.map((f) => 500 - f.health) }));
+    await stage('pistol');
+    const trigger = await middle('.touch .foot.main'), slideTo = (dx, dy) => fingers('touchMove', [[trigger[0] + dx, trigger[1] + dy, 1]]);
+    const marked = await p.evaluate(() => document.querySelector('.mark.locked')?.hidden === false);
+    await p.screenshot({ path: `${OUT}/touch-aim.png` });
+    await fingers('touchStart', [[...trigger, 1]]);
+    await frames(1);
+    await fingers('touchEnd');
+    await frames(20);
+    const tap = await fired();
+    check('A foe is marked, and one tap is one shot that hits them, even behind her', marked && tap.shots === 1 && tap.hurt[0] > 0 && tap.hurt[1] === 0, JSON.stringify(tap));
+    await stage('pistol');
+    await fingers('touchStart', [[...trigger, 1]]);
+    await frames(60);
+    const kept = await fired();
+    // People run from gunfire, so the second one is put back where the thumb is going to point.
+    await p.evaluate(() => Object.assign(window.foes[1], { x: -217, z: 353, px: -217, pz: 353, mood: 'fight', time: 0, vx: 0, vz: 0 }));
+    await slideTo(-60, 0);
+    await frames(40);
+    await p.screenshot({ path: `${OUT}/touch-shoot.png` });
+    const swung = await fired();
+    await fingers('touchEnd');
+    await frames(5);
+    const ended = (await fired()).shots;
+    await frames(40);
+    check('Holding keeps firing, sliding turns the fire on someone else, and letting go stops it', kept.shots >= 3 && kept.hurt[1] === 0 && swung.hurt[1] > 0 && (await fired()).shots === ended, `${kept.shots} shots, then ${JSON.stringify(swung)}`);
+    // With nobody about, the gun waits a moment for the thumb to aim.
+    await stage('shotgun');
+    await p.evaluate(() => { for (const f of window.foes) f.active = false; window.monsoon.frame(1 / 60); });
+    await fingers('touchStart', [[...trigger, 1]]);
+    await frames(1);
+    const early = (await fired()).shots;
+    await slideTo(0, -60);
+    await frames(3);
+    const first = await fired();
+    await fingers('touchEnd');
+    await frames(30);
+    // Up the screen is north-west.
+    check('The first shot waits for the aim', early === 0 && first.shots === 1 && Math.cos(first.way + (Math.PI * 3) / 4) > 0.99, JSON.stringify(first));
+    const thrown = [];
+    for (const far of [30, 90]) {
+      await stage('smoke');
+      await p.evaluate(() => { for (const f of window.foes) f.active = false; });
+      await fingers('touchStart', [[...trigger, 1]]);
+      await slideTo(far, 0);
+      await frames(5);
+      const held = await p.evaluate(() => window.monsoon.street.combat.canisters.length);
+      await fingers('touchEnd');
+      await frames(2);
+      thrown.push(await p.evaluate((held) => { const c = window.monsoon.street.combat.canisters[0]; return held === 0 && c ? Math.hypot(c.to.x - c.from.x, c.to.z - c.from.z) : 0; }, held));
+      await frames(90);
+    }
+    check('Smoke goes when the thumb lets go, further for a longer slide', thrown[0] > 2 && thrown[1] > thrown[0] * 1.8, thrown.map((d) => `${d.toFixed(1)} m`).join(', '));
+    // Walking one way with a gun in hand, then another.
+    await stage('pistol');
+    await p.evaluate(() => { for (const f of window.foes) f.active = false; });
+    const faced = [];
+    for (const dx of [40, -40]) {
+      await fingers('touchStart', [[120, 280, 2]]);
+      await fingers('touchMove', [[120 + dx, 280, 2]]);
+      await frames(25);
+      faced.push(await p.evaluate(() => window.monsoon.player.heading));
+      await fingers('touchEnd');
+      await frames(10);
+    }
+    check('She turns round with a gun in hand', Math.cos(faced[0] - faced[1]) < -0.95);
+
     // The map, by touch.
     await p.locator('.minimap').tap();
     await frames(2);
@@ -1342,7 +1467,7 @@ try {
 
     // Nothing in the way of anything else, from the smallest phone to a tablet.
     await p.evaluate(() => { const g = window.monsoon; g.adventure.setPin(null); g.adventure.lessons.skip(); g.adventure.missions.done.add('low-tide'); g.street.police.heat.report('officerHurt', 0, 0); g.adventure.missions.start('low-tide'); });
-    for (const [width, height, text] of [[667, 375, 'normal'], [740, 360, 'normal'], [844, 390, 'largest'], [932, 430, 'normal'], [1180, 820, 'normal']]) for (const riding of [true, false]) {
+    for (const [width, height, text] of [[667, 375, 'normal'], [667, 300, 'normal'], [740, 360, 'normal'], [844, 390, 'largest'], [932, 430, 'normal'], [1180, 820, 'normal']]) for (const riding of [true, false]) {
       await p.setViewportSize({ width, height });
       await p.evaluate(([text, riding]) => { const g = window.monsoon; g.settings.change((d) => { d.text = text; }); if (!riding && g.driving.vehicle) g.driving.eject(); if (riding && !g.driving.vehicle) g.driving.enter(g.vehicles.find((c) => c.spec.id === 'coupe')); if (g.adventure.talk.quiet) g.adventure.talk.say([{ who: 'dace', text: 'Mechanic. That truck is my evidence. Kindly fall in the river.' }]); }, [text, riding]);
       await p.waitForTimeout(150);
@@ -1350,12 +1475,27 @@ try {
       const { clash, out } = await p.evaluate(([w, h]) => {
         const list = ['.goal', '.line', '.heat', '.minimap', '.purse', '.vitals', '.touch button', '.deeds button'].flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).map((e) => [e.textContent.slice(0, 14) || s, e.getBoundingClientRect()])).filter(([, r]) => r.width > 0);
         // Round buttons do not reach into their own corners.
-        const near = (a, b) => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3, round = (r) => r.width === r.height && r.width > 50;
+        const near = (a, b) => a.left < b.right - 3 && b.left < a.right - 3 && a.top < b.bottom - 3 && b.top < a.bottom - 3, round = (r) => Math.abs(r.width - r.height) < 0.5 && r.width > 30;
         const hit = (a, b) => (round(a) && round(b) ? Math.hypot(a.x + a.width / 2 - b.x - b.width / 2, a.y + a.height / 2 - b.y - b.height / 2) < (a.width + b.width) / 2 : near(a, b));
         return { clash: list.flatMap(([n, a], i) => list.slice(i + 1).filter(([m, b]) => a !== b && !(a.left === b.left && a.top === b.top) && hit(a, b)).map(([m]) => `${n} and ${m}`)), out: list.filter(([, r]) => r.left < 0 || r.top < 0 || r.right > w || r.bottom > h).map(([n]) => n) };
       }, [width, height]);
       check(`Thumb controls fit at ${width}x${height}, ${text} text, ${riding ? 'driving' : 'on foot'}`, clash.length === 0 && out.length === 0, [...clash, ...out.map((o) => `${o} off the page`)].join('; '));
-      await p.screenshot({ path: `${OUT}/touch-${width}-${riding ? 'drive' : 'foot'}.png` });
+      await p.screenshot({ path: `${OUT}/touch-${width}x${height}-${riding ? 'drive' : 'foot'}.png` });
+      if (!riding) continue;
+      // Flat out in every direction, the car has to stay out from under everything.
+      const hidden = await p.evaluate(() => {
+        const { rig, pipeline } = window.monsoon, panels = ['.goal', '.line', '.heat', '.minimap', '.purse', '.vitals', '.touch button'].flatMap((s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).map((e) => [e.textContent.slice(0, 12) || e.getAttribute('aria-label') || s, e.getBoundingClientRect()])), under = [];
+        for (let turn = 0; turn < 8; turn++) {
+          const h = (turn * Math.PI) / 4, v = { x: Math.sin(h) * 28, y: 0, z: Math.cos(h) * 28 }, at = { x: 0, y: 0.8, z: 0 };
+          rig.cut(at);
+          for (let i = 0; i < 240; i++) { at.x += v.x / 60; at.z += v.z / 60; rig.update(at, v, 1 / 60, null, true); }
+          pipeline.render(rig.view, at, rig.zoom, 0);
+          const q = pipeline.over(at), half = innerWidth * 0.045;
+          for (const [name, r] of panels) if (q.x + half > r.left && q.x - half < r.right && q.y + half * 0.7 > r.top && q.y - half * 0.7 < r.bottom) under.push(`${turn * 45}° ${name}`);
+        }
+        return under;
+      });
+      check(`The car stays in the clear at ${width}x${height}, ${text} text`, hidden.length === 0, hidden.join('; '));
     }
     await p.setViewportSize({ width: 390, height: 844 });
     check('Held upright, it asks to be turned', await p.locator('.turn').isVisible());

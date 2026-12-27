@@ -70,6 +70,10 @@ const VEHICLE_IDS = 40000;
 const SIMULATED_RANGE = 90;
 /** Vehicles further than this from the middle of the view are off screen, shadows included. */
 const DRAWN_RANGE = 48;
+/** How fast time goes while the tool wheel is open. */
+const CHOOSING = 0.25;
+/** How far towards the edges of a phone the view may let its subject drift, as a share of the way there. */
+const CLEAR = { x: 0.38, y: 0.36 };
 const FOAM = '#cfeee6', DUST = '#b9b39a';
 /** From the soles to the seat of a sitting figure. */
 const HIP_HEIGHT = 0.56;
@@ -252,7 +256,8 @@ export class Game {
       this.policeView = new PoliceView(this.street, this.views, this.pipeline);
       this.combatView = new CombatView(this.street, this.pipeline, this.events);
       const { art } = this.combatView;
-      this.hud.hang(TOOLS.map(({ id, name }) => ({ name, picture: art.icon(id) })));
+      const pictures = TOOLS.map(({ id, name }) => ({ name, picture: art.icon(id) }));
+      this.hud.hang(pictures);
       this.street.populate(this.area.spawn);
       const { area: { waterSurfaceAt: waterAt, streets: { map } }, player, driving, zoya, damage, street: life, sky, vehicles, events } = this, viewOf = (v: Vehicle): VehicleView | undefined => this.views.find((w) => w.vehicle === v);
       this.adventure = new Adventure({ events, physics, player, driving, zoya, damage, life, sky, vehicles, waterAt, rng: new Rng(data.seed + 15) }, guests, map, {
@@ -265,6 +270,7 @@ export class Game {
       this.miniMap = new MiniMap(sheet);
       this.hud.mount(this.miniMap.root);
       this.touchPad = new TouchPad(ui, this.input, this.miniMap.root);
+      this.touchPad.hang(pictures);
       this.mapView = new MapView(ui, this.area.streets);
       this.mapView.onPin = (at) => {
         this.adventure?.setPin(at);
@@ -306,7 +312,8 @@ export class Game {
 
   /** Advances by real elapsed time and draws one frame. */
   frame(seconds: number): void {
-    const dt = Math.min(seconds, 0.25);
+    // Choosing from the wheel takes a thumb off everything else, so the town slows down for it.
+    const dt = Math.min(seconds, 0.25) * (this.touchPad?.choosing ? CHOOSING : 1);
     if (this.input.consume('debug')) {
       this.debug.toggle();
       this.tuning.toggle();
@@ -463,7 +470,7 @@ export class Game {
 
   /** A thumb hides what it points at, so it always gets some help. */
   private helpAim(): void {
-    if (this.street) this.street.combat.assist = this.settings.data.aimAssist || this.input.device === 'touch';
+    if (this.street) Object.assign(this.street.combat, { assist: this.settings.data.aimAssist, thumbs: this.input.device === 'touch' });
   }
 
   private mapState(): MapState | null {
@@ -574,7 +581,8 @@ export class Game {
 
     const ridden = this.views.find((v) => v.vehicle === driven), subject = ridden?.shown ?? this.shown;
     const velocity = driven?.velocity ?? this.player.velocity;
-    const forced = this.debug.state.zoom;
+    const forced = this.debug.state.zoom, { reach } = this.pipeline;
+    this.rig.room = this.input.device === 'touch' ? { x: reach.x * CLEAR.x, y: reach.y * CLEAR.y } : null;
     this.rig.update({ ...subject, y: subject.y + 0.8 }, velocity, dt, forced > 0 ? 1 + forced * 0.25 : null, driven !== null);
     this.fader.update(this.physics, subject, dt, driven ? 2.4 : 1);
     this.pipeline.setFades(this.fader.opacity);
@@ -620,7 +628,7 @@ export class Game {
       hold: this.street?.police.hold ?? 0,
       fate: this.zoya.fate,
       belt: this.beltState(),
-      mark: this.street && !driven && !this.input.look ? this.input.pointer : null,
+      mark: this.aimingMark(),
     });
   }
 
@@ -648,10 +656,26 @@ export class Game {
     };
   }
 
+  /** The place a stick or a thumb points to. With something to throw, a thumb also says how far. */
+  private lookingAt(look: { x: number; y: number }): { x: number; z: number } {
+    const p = this.player.position, reach = this.input.device === 'touch' ? (this.street?.combat.arsenal.tool?.thrown?.range ?? 9) : 9;
+    return { x: p.x + (RIGHT.x * look.x + FORWARD.x * look.y) * reach, z: p.z + (RIGHT.z * look.x + FORWARD.z * look.y) * reach };
+  }
+
+  /** Where to draw the aiming mark on the page: at the mouse, or on what a thumb is going to hit. */
+  private aimingMark(): HudState['mark'] {
+    const { street, input: { look, pointer, device }, player: { position: p } } = this, tool = street?.combat.arsenal.tool;
+    if (!street || this.driving.vehicle) return null;
+    if (device !== 'touch') return look || !pointer ? null : { ...pointer, locked: false };
+    const { target } = street.combat;
+    if (target && tool?.gun) return { ...this.pipeline.over({ x: target.x, y: target.y + 0.95, z: target.z }), locked: true };
+    return look && (tool?.gun || tool?.thrown) ? { ...this.pipeline.over({ ...this.lookingAt(look), y: p.y + (tool.gun ? 0.95 : 0.1) }), locked: false } : null;
+  }
+
   private readFight(): FightIntent {
     const { input, player: { position: p } } = this, { look, pointer } = input;
     let aim: FightIntent['aim'] = null;
-    if (look) aim = { x: p.x + (RIGHT.x * look.x + FORWARD.x * look.y) * 9, z: p.z + (RIGHT.z * look.x + FORWARD.z * look.y) * 9 };
+    if (look) aim = this.lookingAt(look);
     // Measured at chest height, so that pointing at someone points at them and not at the ground behind.
     else if (pointer) aim = this.pipeline.under(pointer.x, pointer.y, p.y + 0.85);
     let select: ToolId | null = null;
@@ -685,20 +709,22 @@ export class Game {
 
   /** What the thumb controls should say. */
   private thumbs(driven: Vehicle | null): void {
-    const { touchPad, input: { device }, street, zoya } = this;
-    if (!touchPad) return;
+    const { touchPad, miniMap, input: { device }, street, zoya } = this;
+    if (!touchPad || !miniMap) return;
+    miniMap.small = device === 'touch';
     const on = device === 'touch' && this.marked === null && !this.adventure?.menu, arsenal = street?.combat.arsenal;
     if ((device === 'touch') !== ('touch' in this.ui.dataset)) this.ui.toggleAttribute('data-touch', device === 'touch');
     if (!on) {
       touchPad.update(AWAY);
       return;
     }
-    const near = driven || zoya.fate ? null : this.driving.candidate(this.vehicles), tool = arsenal?.tool, left = arsenal && tool?.gun ? ` ${arsenal.loaded(tool.id)}/${arsenal.spare(tool.id)}` : tool?.thrown && arsenal ? ` ${arsenal.spare(tool.id)}` : '';
+    const near = driven || zoya.fate ? null : this.driving.candidate(this.vehicles), tool = arsenal?.tool, belt = this.beltState();
     touchPad.update({
-      on, driving: driven !== null, gun: Boolean(tool?.gun),
-      door: driven ? (this.driving.urgent ? 'On fire! Jump out' : 'Get out') : near ? `Drive the ${near.spec.name}` : null,
+      on, driving: driven !== null, urgent: this.driving.urgent, gun: Boolean(tool?.gun), locked: Boolean(arsenal && street?.combat.target), belt: belt?.slots ?? [], current: belt?.current ?? -1,
+      verb: tool?.gun ? 'Fire' : tool?.thrown ? 'Throw' : 'Hit',
+      door: near ? `Drive the ${near.spec.name}` : null,
       // Tapping the words themselves skips them.
-      deed: zoya.fate || this.adventure?.prompt() === 'Skip' ? null : this.deedText(), tool: tool ? `${tool.name}${left}` : 'Fists',
+      deed: zoya.fate || this.adventure?.prompt() === 'Skip' ? null : this.deedText(),
     });
   }
 
@@ -828,6 +854,6 @@ const STILL: PlayerIntent = { x: 0, z: 0, sprint: false, roll: false };
 /** What the town hears as each tier begins. */
 const TIER_NEWS = ['You lost them', 'Constables are looking for you', 'Patrol jeeps are on their way', 'Roadblocks up, and they are armed', 'River patrol is out, and jeeps will ram', 'Lockdown. The bridges are closed'];
 
-const AWAY: TouchState = { on: false, driving: false, door: null, deed: null, tool: '', gun: false };
+const AWAY: TouchState = { on: false, driving: false, door: null, urgent: false, deed: null, belt: [], current: -1, verb: '', gun: false, locked: false };
 /** Parked cars hold still on the handbrake. */
 const PARKED: VehicleControls = { ...NO_CONTROLS, handbrake: true };

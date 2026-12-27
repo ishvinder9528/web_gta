@@ -12,6 +12,11 @@ export class Touch {
     this.pressed.add(action);
   }
 
+  /** Pressed, and not read by the game yet. */
+  waiting(action: Action): boolean {
+    return this.pressed.has(action);
+  }
+
   hold(action: Action, down: boolean): void {
     if (down) this.held.add(action);
     else this.held.delete(action);

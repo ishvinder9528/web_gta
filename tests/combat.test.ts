@@ -202,6 +202,68 @@ describe('pickups', () => {
   });
 });
 
+describe('shooting with thumbs', () => {
+  /** A gun in hand, and no way to point. */
+  const ready = async (tool: ToolId = 'pistol'): Promise<LiveTown> => {
+    const live = await quiet();
+    arm(live, tool);
+    live.life.combat.thumbs = true;
+    return live;
+  };
+  const tap = (live: LiveTown, wait = 0.5): void => {
+    live.fight = { ...NO_FIGHT, attack: true, pressed: true };
+    live.run(1 / 60);
+    live.fight = NO_FIGHT;
+    live.run(wait);
+  };
+
+  it.each([true, false])('she turns where she walks with a gun in hand, thumbs %s', async (thumbs) => {
+    const live = await ready();
+    live.life.combat.thumbs = thumbs;
+    for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0]] as const) {
+      live.intent = { x: dx, z: dz, sprint: false, roll: false };
+      live.run(0.5);
+      expect(Math.cos(live.player.heading - Math.atan2(dx, dz))).toBeGreaterThan(0.99);
+    }
+  });
+  it('a tap hits the nearest foe, even one behind her', async () => {
+    const live = await ready(), far = bystander(live, x + 12, z), near = bystander(live, x - 6, z);
+    far.mood = near.mood = 'fight';
+    live.player.heading = Math.PI / 2;
+    live.run(1 / 60);
+    expect(live.life.combat.target).toBe(near);
+    // Not before she fires, though.
+    expect(live.player.heading).toBeCloseTo(Math.PI / 2);
+    tap(live, 0.2);
+    expect(near.health).toBeLessThan(55);
+    expect(far.health).toBe(55);
+  });
+  it('without foes it goes for whoever she faces, and nobody else', async () => {
+    const live = await ready(), ahead = bystander(live, x + 8, z + 1.5), behind = bystander(live, x - 3, z);
+    live.player.heading = Math.PI / 2;
+    tap(live);
+    expect(ahead.health).toBeLessThan(55);
+    expect(behind.health).toBe(55);
+  });
+  it('a held trigger does not move on to a bystander', async () => {
+    const live = await ready(), foe = bystander(live, x + 6, z), other = bystander(live, x + 9, z + 2);
+    foe.mood = 'fight';
+    live.player.heading = Math.PI / 2;
+    live.fight = { ...NO_FIGHT, attack: true, pressed: true };
+    live.run(1 / 60);
+    live.fight = { ...NO_FIGHT, attack: true };
+    live.run(1, () => { if (foe.out) expect(live.life.combat.target).not.toBe(other); });
+    expect(foe.out).toBe(true);
+  });
+  it('pointing picks the one pointed at over a nearer foe', async () => {
+    const live = await ready(), near = bystander(live, x - 4, z), far = bystander(live, x + 12, z + 2);
+    near.mood = far.mood = 'fight';
+    live.fight = { ...NO_FIGHT, aim: { x: x + 9, z } };
+    live.run(1 / 60);
+    expect(live.life.combat.target).toBe(far);
+  });
+});
+
 describe('aim assist', () => {
   /** Someone after her, 12 m away, with her pointing some degrees to the side. */
   const off = async (degrees: number, set: (live: LiveTown, p: ReturnType<typeof bystander>) => void): Promise<number> => {

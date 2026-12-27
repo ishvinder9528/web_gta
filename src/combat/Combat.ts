@@ -53,6 +53,10 @@ export class Combat {
   readonly canisters: Canister[] = [];
   /** Turns her aim onto whoever is after her, when it is already close. */
   assist = false;
+  /** Played with thumbs, which cannot point: finds her someone to aim at by itself. */
+  thumbs = false;
+  /** Whoever she has found that way. */
+  target: Person | null = null;
   /** Whether officers are after her at the moment. */
   hunted = false;
   private melee: Melee = FISTS;
@@ -94,6 +98,7 @@ export class Combat {
     this.fly(dt);
     player.aim = null;
     if (!able) {
+      this.target = null;
       this.swing = null;
       this.burst = 0;
       return;
@@ -107,8 +112,12 @@ export class Combat {
     const dx = (intent.aim?.x ?? p.x) - p.x, dz = (intent.aim?.z ?? p.z) - p.z;
     let far = Math.hypot(dx, dz);
     this.heading = far > 0.25 ? Math.atan2(dx, dz) : player.heading;
-    const helped = this.assist && arsenal.tool?.thrown === undefined ? this.steady() : null;
-    if (helped) ({ heading: this.heading, far } = helped);
+    const pointing = far > 0.25, firing = intent.attack || this.wanted > 0 || this.burst > 0 || this.drawn > 0;
+    this.target = this.thumbs && arsenal.tool?.thrown === undefined ? this.seek(pointing, intent) : null;
+    const helped = this.target ? this.lead(this.target) : this.assist && !this.thumbs && arsenal.tool?.thrown === undefined ? this.steady() : null;
+    // A target found for her is only turned to once she fires, so that she can still walk where she likes.
+    const turned = helped !== null && (pointing || firing || !this.thumbs);
+    if (helped && turned) ({ heading: this.heading, far } = helped);
     this.strike(dt, vehicles);
     if (player.state !== 'ground') {
       this.burst = 0;
@@ -120,24 +129,62 @@ export class Combat {
       if (this.wanted > 0 && this.cool === 0) this.toss(tool.thrown, far, intent.aim);
     } else if ((this.wanted > 0 || intent.attack) && this.cool === 0) this.begin(tool?.melee ?? FISTS, tool === null);
     // She turns to what she aims at: always with a gun up, and for the length of a blow without one.
-    if (this.aiming || this.swing) player.aim = this.heading;
+    // With nothing to aim at she faces the way she goes, or she could never turn round.
+    if ((this.aiming || this.swing) && (pointing || turned)) player.aim = this.heading;
+  }
+
+  private isFoe(q: Person): boolean {
+    return q.mood === 'fight' || (q.officer && this.hunted);
+  }
+
+  /** Nothing solid between her and someone. */
+  private sees(q: Person, near: number): boolean {
+    const p = this.player.position, from = { x: p.x, y: p.y + data.aimHeight, z: p.z };
+    return !this.physics.ray(from, { x: (q.x - p.x) / near, y: (q.y - p.y) / near, z: (q.z - p.z) / near }, near - 0.3, undefined, RAPIER.QueryFilterFlags.ONLY_FIXED);
+  }
+
+  /** Way and distance to where someone will be by the time a shot gets there. */
+  private lead(q: Person): { heading: number; far: number } {
+    const p = this.player.position, speed = this.arsenal.tool?.gun?.speed, t = speed ? Math.hypot(q.x - p.x, q.z - p.z) / speed : 0, dx = q.x + q.vx * t - p.x, dz = q.z + q.vz * t - p.z;
+    return { heading: Math.atan2(dx, dz), far: Math.hypot(dx, dz) };
+  }
+
+  /**
+   * Who a thumb means. Pointing, it is whoever is nearest to that line. Otherwise it is the closest foe on any side, or
+   * failing that whoever she is facing, but a held trigger never moves on to a bystander by itself.
+   */
+  private seek(pointing: boolean, { attack, pressed }: FightIntent): Person | null {
+    const p = this.player.position, gun = this.arsenal.tool?.gun, reach = gun ? Math.min(gun.range, data.thumbs.reach) : data.thumbs.arm, was = this.target, rad = Math.PI / 180;
+    let best: Person | null = null, least = Infinity;
+    for (const q of this.people.people) {
+      if (!q.active || q.out || q.mood === 'tumble' || q.mood === 'down') continue;
+      const near = Math.hypot(q.x - p.x, q.z - p.z), foe = this.isFoe(q);
+      if (near > reach || near < 0.3 || (!foe && attack && !pressed && !pointing && q !== was)) continue;
+      const off = Math.abs(wrapAngle(Math.atan2(q.x - p.x, q.z - p.z) - this.heading));
+      if (pointing ? off > data.thumbs.degrees * rad * (foe ? 1 : 0.5) : !foe && off > data.thumbs.facing * rad) continue;
+      // Foes come first, and she does not flit between two who are equally close.
+      const score = (pointing ? off * 20 + near * 0.2 : near * (1 + off * 0.25)) * (q === was ? 0.7 : 1) + (foe ? 0 : 100);
+      if (score >= least || !this.sees(q, near)) continue;
+      least = score;
+      best = q;
+    }
+    return best;
   }
 
   /** The foe nearest to where she points, and how far off they are. Aims ahead of them if they are running. */
   private steady(): { heading: number; far: number } | null {
-    const p = this.player.position, speed = this.arsenal.tool?.gun?.speed, from = { x: p.x, y: p.y + data.aimHeight, z: p.z };
+    const p = this.player.position;
     let best: { heading: number; far: number } | null = null, least = (data.assist.degrees * Math.PI) / 180;
     for (const q of this.people.people) {
-      if (!q.active || q.out || q.mood === 'tumble' || q.mood === 'down' || (q.mood !== 'fight' && !(q.officer && this.hunted))) continue;
+      if (!q.active || q.out || q.mood === 'tumble' || q.mood === 'down' || !this.isFoe(q)) continue;
       const near = Math.hypot(q.x - p.x, q.z - p.z);
       if (near > data.assist.reach || near < 0.3) continue;
-      const t = speed ? near / speed : 0, dx = q.x + q.vx * t - p.x, dz = q.z + q.vz * t - p.z, heading = Math.atan2(dx, dz), off = Math.abs(wrapAngle(Math.atan2(q.x - p.x, q.z - p.z) - this.heading));
+      const off = Math.abs(wrapAngle(Math.atan2(q.x - p.x, q.z - p.z) - this.heading));
       if (off >= least) continue;
       // Not through a wall.
-      const way = { x: (q.x - p.x) / near, y: (q.y - p.y) / near, z: (q.z - p.z) / near };
-      if (this.physics.ray(from, way, near - 0.3, undefined, RAPIER.QueryFilterFlags.ONLY_FIXED)) continue;
+      if (!this.sees(q, near)) continue;
       least = off;
-      best = { heading, far: Math.hypot(dx, dz) };
+      best = this.lead(q);
     }
     return best;
   }

@@ -218,6 +218,12 @@ export class PixelPipeline {
     if (cssWidth > 0) this.resize(cssWidth, cssHeight, devicePixelRatio);
   }
 
+  /** Metres of picture from the middle of the page to its edges, zoomed out as it is now. */
+  get reach(): { x: number; y: number } {
+    const { width, height, scale } = this.output, metres = this.shown.zoom / (scale * cfg.pixelsPerMetre) / 2;
+    return { x: width * metres, y: height * metres };
+  }
+
   /** The place at a given height that a point on the page is over. */
   under(pageX: number, pageY: number, height: number): Vec3 {
     const { width, height: tall, scale, ratio } = this.output, { focus, zoom } = this.shown, metres = zoom / (scale * cfg.pixelsPerMetre);

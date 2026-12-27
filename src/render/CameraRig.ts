@@ -1,4 +1,5 @@
 import { clamp, damp, smoothstep, type Vec3 } from '../core/math';
+import { FORWARD, RIGHT, SIN_PITCH } from './PixelGrid';
 import tuning from '../data/camera.json';
 
 /** Smooth follow with look-ahead along the direction of travel, and a zoom that opens with speed. */
@@ -7,6 +8,8 @@ export class CameraRig {
   zoom = 1;
   /** Never shakes, for players who would rather it did not. */
   steady = false;
+  /** How far across and up the picture the view may lead, in metres of picture, so that thumbs and panels do not cover what it follows. */
+  room: { x: number; y: number } | null = null;
   private shaking = 0;
   private clock = 0;
   private readonly look = { x: 0, z: 0 };
@@ -40,8 +43,9 @@ export class CameraRig {
     const speed = Math.hypot(velocity.x, velocity.z);
     const reach = Math.min(speed * mode.lookAheadSeconds, mode.lookAheadMax);
     const k = speed > 0.01 ? reach / speed : 0;
-    this.look.x = damp(this.look.x, velocity.x * k, mode.lookAheadRate, dt);
-    this.look.z = damp(this.look.z, velocity.z * k, mode.lookAheadRate, dt);
+    const ahead = this.within({ x: velocity.x * k, z: velocity.z * k });
+    this.look.x = damp(this.look.x, ahead.x, mode.lookAheadRate, dt);
+    this.look.z = damp(this.look.z, ahead.z, mode.lookAheadRate, dt);
 
     // A follower at this rate trails by velocity / rate. Aim that much further on to cancel it.
     const lag = 1 / tuning.followRate;
@@ -51,5 +55,13 @@ export class CameraRig {
 
     const wanted = zoomOverride ?? 1 + tuning.zoomOutMax * smoothstep(mode.zoomStartSpeed, mode.zoomFullSpeed, speed);
     this.zoom = damp(this.zoom, clamp(wanted, 1, 1 + tuning.zoomOutMax), tuning.zoomRate, dt);
+  }
+
+  /** Shortens a lead that would push the subject out of the clear part of the picture. */
+  private within(ahead: { x: number; z: number }): { x: number; z: number } {
+    const { room } = this;
+    if (!room) return ahead;
+    const across = clamp(ahead.x * RIGHT.x + ahead.z * RIGHT.z, -room.x, room.x), most = room.y / SIN_PITCH, up = clamp(ahead.x * FORWARD.x + ahead.z * FORWARD.z, -most, most);
+    return { x: RIGHT.x * across + FORWARD.x * up, z: RIGHT.z * across + FORWARD.z * up };
   }
 }
