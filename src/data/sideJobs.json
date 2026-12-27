@@ -34,8 +34,8 @@
     ]
   },
   "lanterns": {
-    "reach": 1.7, "each": 25,
-    "sets": [{ "count": 10, "cash": 300, "note": "Ten lanterns. Oriel says the drowned can see their way to the door now." }, { "count": 20, "cash": 1000, "coat": "lantern", "note": "All twenty lit. There is a coat for you at the tailor's, paid for by nobody." }],
+    "reach": 1.7, "each": 25, "searchFrom": 10, "searchReach": 42,
+    "sets": [{ "count": 10, "cash": 300, "note": "Ten lanterns. Oriel has circled the rest on your map, roughly. She was guessing." }, { "count": 20, "cash": 1000, "coat": "lantern", "note": "All twenty lit. There is a coat for you at the tailor's, paid for by nobody." }],
     "at": [[-344, 369], [-621, 284], [6, 340], [39, 197], [-172, 132], [-55, -144], [-425, -20], [-640, 12], [-467, -321], [16, -384], [-257, -275], [-580, -195], [371, 6], [351, -400], [598, -296], [147, -142], [143, 326], [138, 60], [296, 266], [523, 205]]
   }
 }

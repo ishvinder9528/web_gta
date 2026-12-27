@@ -115,6 +115,64 @@ describe('rickshaw fares', () => {
   });
 });
 
+describe('lanterns still to be found', () => {
+  it('are counted by district, and circled once she has half of them', () => {
+    const { game } = play.open(), { lanterns } = game, sum = (key: 'found' | 'all'): number => lanterns.tracker.tally.reduce((n, t) => n + t[key], 0);
+    expect([sum('found'), sum('all'), lanterns.tracker.searches.length]).toEqual([0, 20, 0]);
+    for (let i = 0; i < 9; i++) lanterns.found.add(i);
+    expect([sum('found'), lanterns.tracker.searches.length]).toEqual([9, 0]);
+    lanterns.found.add(9);
+    const { searches, lit } = lanterns.tracker;
+    expect([searches.length, lit.length]).toEqual([10, 10]);
+    // Each circle has its lantern in it, but not in the middle, which would give it away.
+    LANTERNS.slice(10).forEach(([x, z], i) => {
+      const c = searches[i], off = Math.hypot(x - (c?.x ?? 0), z - (c?.z ?? 0));
+      expect(off).toBeLessThan(c?.r ?? 0);
+      expect(off).toBeGreaterThan(8);
+    });
+  });
+});
+
+describe('a mark of her own', () => {
+  it('has a line to it along the roads, and goes away on arrival', () => {
+    const bot = play.open([], [{ model: 'coupe', x: -100, z: 303, heading: -1.57 }]), { game, live } = bot, car = live.vehicles[0];
+    if (!car) throw new Error('No car');
+    bot.take(car);
+    game.setPin([-405, -200]);
+    const { line } = game.guide, last = line.at(-1) as [number, number];
+    expect(game.marks[0]).toMatchObject({ kind: 'pin', main: true });
+    expect(line.length).toBeGreaterThan(40);
+    expect(Math.hypot(last[0] + 405, last[1] + 200)).toBeLessThan(75);
+    // No gaps, and never off the road.
+    line.forEach(([x, z], i) => {
+      const [px, pz] = line[i - 1] ?? [x, z];
+      expect(Math.hypot(x - px, z - pz)).toBeLessThan(9);
+      expect(live.life.lanes.spotsNear(x, z, 5).length + live.life.lanes.connectors.filter((c) => Math.hypot(c.path.at(c.path.length / 2, { x: 0, y: 0, z: 0, tx: 0, tz: 0 }).x - x) < 20).length).toBeGreaterThan(0);
+    });
+    expect(game.guide.street).toBe('Ghat Road');
+    bot.put(-400, -200);
+    bot.wait(0.5);
+    expect(game.pin).toBeNull();
+    expect(game.guide.line).toEqual([]);
+  });
+  it('leads to the job otherwise, and nowhere without one', () => {
+    const bot = play.open(['low-tide', 'hot-chai', 'dead-air']), { game } = bot;
+    bot.wait(0.5);
+    expect(game.guide.line).toEqual([]);
+    bot.accept('oriel');
+    bot.wait(0.5);
+    expect(game.guide.line.length).toBeGreaterThan(20);
+  });
+  it('is found quickly, wherever it is', () => {
+    const { game } = play.open(), spent = Array.from({ length: 30 }, (_, i) => {
+      const t = performance.now();
+      game.setPin([-600 + i * 40, i % 2 ? 300 : -200]);
+      return performance.now() - t;
+    }).sort((a, b) => a - b);
+    expect(spent[15]).toBeLessThan(8);
+  });
+});
+
 describe('lanterns', () => {
   it('are picked up on foot, once each, and the last one earns a coat', () => {
     const bot = play.open(), { game, live } = bot, before = live.zoya.cash;

@@ -31,5 +31,7 @@
   "menuRight": { "keys": ["ArrowRight", "KeyD"], "pad": [15] },
   "confirm": { "keys": ["Enter", "NumpadEnter", "Space"], "pad": [0] },
   "cancel": { "keys": ["Escape", "Backspace"], "pad": [1] },
+  "zoomIn": { "keys": ["Equal", "NumpadAdd"], "pad": [7] },
+  "zoomOut": { "keys": ["Minus", "NumpadSubtract"], "pad": [6] },
   "debug": { "keys": ["Backquote", "F2"], "pad": [] }
 }

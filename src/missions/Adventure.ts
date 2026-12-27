@@ -5,10 +5,12 @@ import COATS from '../data/coats.json';
 import type { SaveData } from '../save/Save';
 import { VERSION } from '../save/Save';
 import type { Vehicle, VehicleControls } from '../vehicles/Vehicle';
+import type { Pair } from '../world/Kit';
 import type { GroundMap } from '../world/town/GroundMap';
 import { Cast, type Extra } from './Cast';
 import { Fares } from './Fares';
 import { Fleet } from './Fleet';
+import { Guide } from './Guide';
 import { Lanterns } from './Lanterns';
 import type { Menu } from './Menu';
 import { castMember, type ItemKind } from './MissionData';
@@ -19,6 +21,8 @@ import { Stage, type Mark, type Meter, type Setting } from './Stage';
 import { Talk } from './Talk';
 
 const TALK_REACH = 2.8;
+/** Close enough to a place she marked herself. */
+const ARRIVED = 12;
 /** Seconds between saves when nothing else calls for one. */
 const SAVE_EVERY = 20;
 
@@ -39,6 +43,12 @@ export class Adventure implements Guests {
   readonly shops: Shops;
   /** Open over the game, which stands still meanwhile. */
   menu: Menu | null = null;
+  /** A place she marked on the map herself. */
+  pin: Pair | null = null;
+  readonly guide: Guide;
+  /** Where the line on the maps leads, looked up a few times a second. */
+  private aim: Pair | null = null;
+  private lookIn = 0;
   private readonly stage: Stage;
   private readonly cast: Cast;
   /** Where she last had solid ground under her, which is where a saved game puts her back. */
@@ -52,6 +62,7 @@ export class Adventure implements Guests {
     this.talk = new Talk(events);
     this.fleet = new Fleet(pool, life.lanes, map, physics, events, damage, waterAt);
     this.stage = new Stage(world, this.fleet, this.talk);
+    this.guide = new Guide(life.lanes);
     this.cast = new Cast(physics, (x, z) => life.heightAt(x, z));
     life.guests = this;
     this.missions = new Missions(this.stage);
@@ -94,6 +105,11 @@ export class Adventure implements Guests {
     fares.step(dt);
     races.step(dt);
     this.lanterns.step();
+    if (this.pin && this.stage.away(...this.pin) < ARRIVED) {
+      this.pin = null;
+      this.stage.news('Here you are');
+    }
+    this.lead(dt);
     // Not before she has come round, or the choice would hide what happened to her.
     if (missions.failed && !zoya.fate && !this.menu) this.menu = this.afterFailure();
     this.saveIn -= dt;
@@ -101,6 +117,24 @@ export class Adventure implements Guests {
       this.saveIn = SAVE_EVERY;
       this.save(this.snapshot());
     }
+  }
+
+  /** Marks a place to go to, or none. */
+  setPin(at: Pair | null): void {
+    this.pin = at;
+    this.lead(0);
+  }
+
+  /** Her own mark comes before the job, as she has just asked for it. Boats find their own way. */
+  private lead(dt: number): void {
+    const { stage, stage: { here, ride } } = this;
+    this.lookIn -= dt;
+    if (this.lookIn <= 0 || dt === 0) {
+      this.lookIn = 0.25;
+      const main = stage.travels('boat') ? undefined : this.marks.find((m) => m.main && (m.kind === 'pin' || m.kind === 'goal' || m.kind === 'item' || m.kind === 'fare'));
+      this.aim = main ? [main.x, main.z] : null;
+    }
+    this.guide.step(dt, here.x, here.z, ride?.heading ?? null, this.aim);
   }
 
   // What the interact button does
@@ -147,6 +181,7 @@ export class Adventure implements Guests {
 
   get marks(): Mark[] {
     const { missions, races, fares, stage } = this, job = [...missions.marks, ...races.marks(), ...fares.marks()];
+    if (this.pin) job.unshift(stage.mark(...this.pin, 'pin', 'Your mark', 4));
     if (missions.running || races.running) return job;
     const open = missions.open, givers = this.cast.people.filter((p) => open.some((m) => m.giver === p.id));
     return [
@@ -210,7 +245,7 @@ export class Adventure implements Guests {
       version: VERSION, cash: zoya.cash, coat: COATS[zoya.coat]?.id ?? 'mustard', coats: [...shops.coats], at: [at.x, at.y, at.z], hour: sky.hour, weather: sky.weather,
       tools: life.combat.arsenal.contents, missions: [...missions.done], checkpoint: missions.running?.checkpoint ?? missions.failed?.checkpoint ?? null,
       lanterns: [...this.lanterns.found], houses: [...shops.houses], kept: shops.kept, upgrades: structuredClone(shops.upgrades) as Record<string, Record<string, number>>,
-      races: structuredClone(this.races.best), fares: this.fares.carried,
+      races: structuredClone(this.races.best), fares: this.fares.carried, pin: this.pin,
     };
   }
 
@@ -233,6 +268,7 @@ export class Adventure implements Guests {
     Object.assign(shops.upgrades, structuredClone(data.upgrades));
     Object.assign(this.races.best, structuredClone(data.races));
     this.fares.carried = data.fares;
+    this.pin = data.pin;
     stage.arrive({ x, y: y + 0.03, z }, 0, null);
     if (!data.checkpoint) return;
     const { checkpoint } = data;

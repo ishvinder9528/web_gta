@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { hexToRgb } from '../src/core/math';
 import { MARK_COLORS, SAFE_COLORS } from '../src/missions/MarkColors';
 import { FORWARD, RIGHT } from '../src/render/PixelGrid';
-import { fitLabel, type Box } from '../src/ui/MapView';
+import { fitLabel, Frame, type Box } from '../src/ui/MapView';
+import { TOWN } from '../src/world/town/Town';
 import { hold, onMini } from '../src/ui/MiniMap';
 
 describe('The small map', () => {
@@ -27,6 +28,47 @@ describe('Names on the large map', () => {
     expect(fitLabel(100, 100, 80, 14, 10, [{ x: 115, y: 90, w: 50, h: 20 }], page)).toMatchObject({ x: 10 });
     expect(fitLabel(390, 100, 80, 14, 10, [], page)).toMatchObject({ x: 300 });
     expect(fitLabel(100, 100, 80, 14, 10, [page], page)).toBeNull();
+  });
+});
+
+describe('The large map', () => {
+  const sheet = (): Frame => {
+    const f = new Frame();
+    f.reset(1000, 600);
+    return f;
+  };
+  it('opens on the whole town, and knows which place is under a point', () => {
+    const f = sheet(), { min, max } = TOWN.play;
+    for (const [x, z] of [min, max]) {
+      const [px, py] = f.at(x, z);
+      expect(px).toBeGreaterThanOrEqual(-0.01);
+      expect(px).toBeLessThanOrEqual(1000.01);
+      expect(py).toBeGreaterThanOrEqual(-0.01);
+      expect(py).toBeLessThanOrEqual(600.01);
+    }
+    const [x, z] = f.under(...f.at(-120, 77));
+    expect([x, z].map(Math.round)).toEqual([-120, 77]);
+  });
+  it('zooms about the pointer, and never out beyond the town', () => {
+    const f = sheet(), before = f.under(420, 310);
+    f.zoom(3, 420, 310);
+    const after = f.under(420, 310);
+    expect(after[0]).toBeCloseTo(before[0], 6);
+    expect(after[1]).toBeCloseTo(before[1], 6);
+    f.zoom(0.001);
+    expect(f.scale).toBe(f.least);
+    f.zoom(1e6);
+    expect(f.scale).toBeLessThan(10);
+  });
+  it('cannot be dragged off the town, and follows a place', () => {
+    const f = sheet();
+    f.zoom(4);
+    f.drag(1e5, 1e5);
+    expect(f.under(0, 0).map(Math.round)).toEqual(TOWN.play.min);
+    f.follow(300, 200);
+    const [px, py] = f.at(300, 200);
+    expect(px).toBeLessThan(1000);
+    expect(py).toBeLessThan(600);
   });
 });
 

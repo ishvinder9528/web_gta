@@ -8,7 +8,7 @@ import { SHOPS, type Kept } from '../missions/Shops';
 import { vehicleSpec } from '../vehicles/VehicleData';
 import { WEATHERS, type WeatherId } from '../world/Sky';
 
-export const VERSION = 1;
+export const VERSION = 2;
 const KEY = 'monsoon-mile.save';
 
 /** Everything worth keeping between visits. */
@@ -30,13 +30,17 @@ export interface SaveData {
   upgrades: Record<string, Record<string, number>>;
   races: Record<string, { place: number; seconds: number }>;
   fares: number;
+  /** A place she marked on the map. */
+  pin: [number, number] | null;
 }
 
 export type Raw = Record<string, unknown>;
 
 /** Each entry turns a save of that version into one of the next. Raise VERSION and add an entry whenever the shape changes. */
 export type Migrations = Record<number, (old: Raw) => Raw>;
-const MIGRATIONS: Migrations = {};
+const MIGRATIONS: Migrations = {
+  1: (old) => ({ ...old, pin: null }),
+};
 
 /** Brings an older save up to date, one version at a time. */
 export function upgrade(raw: unknown, to: number, migrations: Migrations): Raw {
@@ -133,6 +137,7 @@ export function read(raw: unknown): SaveData {
       return RACES.some((x) => x.id === id) && r !== null && { place: number(r['place'], 4), seconds: number(r['seconds'], 999) };
     }),
     fares: Math.max(0, number(s['fares'], 0)),
+    pin: numbers(s['pin'], 2) as [number, number] | null,
   };
 }
 

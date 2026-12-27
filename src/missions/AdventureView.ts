@@ -159,6 +159,10 @@ function sign(kind: MarkKind, id: number, color: string): MeshBuilder {
       m.box({ ...base, y: -0.3 }, 0.1, 1.5, 0.1, dark);
       for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) m.box({ x: 0.15 + i * 0.22, y: 0.52 + j * 0.22, z: 0 }, 0.22, 0.22, 0.08, (i + j) % 2 ? lit : { ...lit, color: '#f3ead0' });
       break;
+    case 'pin':
+      m.cylinder(base, 0.02, 0.36, 0.7, 6, lit);
+      m.cylinder({ ...base, y: 0.7 }, 0.36, 0.2, 0.25, 6, lit);
+      break;
     case 'fare':
       m.cylinder(base, 0.02, 0.4, 0.45, 6, lit);
       m.cylinder({ ...base, y: 0.45 }, 0.4, 0.02, 0.45, 6, lit);

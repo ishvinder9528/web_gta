@@ -257,7 +257,13 @@ export class Game {
       const sheet = drawTown(this.area.streets);
       this.miniMap = new MiniMap(sheet);
       this.hud.mount(this.miniMap.root);
-      this.mapView = new MapView(ui, sheet);
+      this.mapView = new MapView(ui, this.area.streets);
+      this.mapView.onPin = (at) => {
+        this.adventure?.setPin(at);
+        const state = this.mapState();
+        if (state) this.mapView?.refresh(state);
+        this.sound.touch(at ? 'menuPick' : 'menuBack');
+      };
     }
     this.screens = new Screens(this.settings, this.input, {
       saved: saved !== null,
@@ -352,7 +358,8 @@ export class Game {
     const { input, mapView } = this;
     this.sound.hush(!this.atTitle);
     if (mapView?.open) {
-      const shut = [input.consume('map'), input.consume('cancel'), input.consume('pause'), input.consume('confirm'), mapView.dismissed].some(Boolean);
+      mapView.step(input, dt);
+      const shut = [input.consume('map'), input.consume('cancel'), input.consume('pause'), mapView.dismissed].some(Boolean);
       input.clearPresses();
       if (shut) {
         mapView.hide();
@@ -397,7 +404,9 @@ export class Game {
     const state = this.mapState();
     if (!this.mapView || !state) return;
     this.input.clearPresses();
-    this.mapView.show(state, `${this.input.label('map')} or ${this.input.label('cancel')}`);
+    this.mapView.show(state, this.input.device === 'pad'
+      ? `Stick moves, ${this.input.label('confirm')} marks a place, ${this.input.label('zoomOut')} and ${this.input.label('zoomIn')} zoom, ${this.input.label('cancel')} closes`
+      : `Click to mark a place, drag to move, wheel to zoom, ${this.input.label('map')} to close`);
     this.sound.hush(true);
     this.sound.touch('menuPick');
     this.markScreen();
@@ -437,7 +446,9 @@ export class Game {
     const { street, adventure, driving: { vehicle }, player } = this;
     if (!street || !adventure) return null;
     const from = vehicle?.current.position ?? player.position;
-    return { here: from, heading: vehicle?.heading ?? player.heading, speed: vehicle?.speed ?? 0, marks: adventure.marks, police: street.police };
+    return { here: from, heading: vehicle?.heading ?? player.heading, speed: vehicle?.speed ?? 0, marks: adventure.marks, police: street.police,
+      route: adventure.guide.line, street: adventure.guide.street,
+      lanterns: adventure.lanterns.tracker };
   }
 
   /** Tells the sound what there is to hear. */

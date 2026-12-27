@@ -1,4 +1,6 @@
+import type { Search } from '../missions/Lanterns';
 import type { MarkKind } from '../missions/Stage';
+import type { Pair } from '../world/Kit';
 import type { Police } from '../police/Police';
 import { TOWN } from '../world/town/Town';
 import type { Streets } from '../world/Area';
@@ -9,7 +11,7 @@ export const DETAIL = 2;
 const SEA = '#14505b', SHORE = '#0c3a44', PLOT = '#27525a', ROAD = '#d9d2b8', LANE = '#a9aa98', DIRT = '#b59a6c', LOT = '#8c9a96', DECK = '#8f7a5c';
 /** Muted, so that marks stand out on all of them. */
 const LAND: Record<string, string> = { terrace: '#4a7a70', bazaar: '#5b7560', ferry: '#466f7c', mill: '#6b6d72', marsh: '#4b7a55' };
-export const INK = '#e9efe2', EDGE = '#0b2c34';
+export const INK = '#e9efe2', EDGE = '#0b2c34', LANTERN = '#ffb04a';
 
 /** A rectangle of the world, in metres. */
 export interface Span {
@@ -24,14 +26,21 @@ export const spanOf = (): Span => {
   return { x: min[0], z: min[1], width: max[0] - min[0], depth: max[1] - min[1] };
 };
 
-/** The fixed part of every map: water, land, buildings and roads. Drawn once, north up. */
-export function drawTown({ roads, plan }: Streets): HTMLCanvasElement {
+/** The fixed part of every map, north up, as one picture for the small map to turn about. */
+export function drawTown(streets: Streets): HTMLCanvasElement {
   const { x, z, width, depth } = spanOf(), canvas = document.createElement('canvas');
   canvas.width = width * DETAIL;
   canvas.height = depth * DETAIL;
   const c = canvas.getContext('2d');
   if (!c) return canvas;
   c.setTransform(DETAIL, 0, 0, DETAIL, -x * DETAIL, -z * DETAIL);
+  paintTown(c, streets);
+  return canvas;
+}
+
+/** Water, land, buildings and roads, on a canvas measured in metres. */
+export function paintTown(c: CanvasRenderingContext2D, { roads, plan }: Streets): void {
+  const { x, z, width, depth } = spanOf();
   c.fillStyle = SEA;
   c.fillRect(x, z, width, depth);
   const box = (r: { min: readonly number[]; max: readonly number[] }, grow = 0): void => {
@@ -68,7 +77,48 @@ export function drawTown({ roads, plan }: Streets): HTMLCanvasElement {
     c.strokeStyle = casing ? EDGE : data.kind === 'dirt' ? DIRT : kind.open ? ROAD : LANE;
     c.stroke();
   }
-  return canvas;
+}
+
+/** The way to go, on a canvas measured in metres. */
+export function drawRoute(c: CanvasRenderingContext2D, here: { x: number; z: number }, line: readonly Pair[], scale: number, color: string): void {
+  if (line.length === 0) return;
+  c.lineJoin = c.lineCap = 'round';
+  for (const [width, style] of [[9, EDGE], [5, color]] as const) {
+    c.beginPath();
+    c.moveTo(here.x, here.z);
+    for (const [x, z] of line) c.lineTo(x, z);
+    c.lineWidth = width / scale;
+    c.strokeStyle = style;
+    c.stroke();
+  }
+}
+
+/** Circles to search for lanterns, on a canvas measured in metres. */
+export function drawSearches(c: CanvasRenderingContext2D, searches: readonly Search[], scale: number): void {
+  c.lineWidth = 2.5 / scale;
+  c.setLineDash([9 / scale, 6 / scale]);
+  c.strokeStyle = LANTERN;
+  c.fillStyle = 'rgb(255 176 74 / 20%)';
+  for (const { x, z, r } of searches) {
+    c.beginPath();
+    c.arc(x, z, r, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
+  c.setLineDash([]);
+}
+
+/** One she has lit. */
+export function drawLantern(c: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  c.beginPath();
+  c.roundRect(x - r * 0.62, y - r * 0.7, r * 1.24, r * 1.6, r * 0.35);
+  c.lineWidth = Math.max(2, r * 0.4);
+  c.strokeStyle = EDGE;
+  c.stroke();
+  c.fillStyle = LANTERN;
+  c.fill();
+  c.fillStyle = EDGE;
+  c.fillRect(x - r * 0.4, y - r * 1.15, r * 0.8, r * 0.4);
 }
 
 /** The sign for a kind of place, `r` pixels from its middle to its edge. */
@@ -110,6 +160,13 @@ export function drawMark(c: CanvasRenderingContext2D, kind: MarkKind, x: number,
       break;
     case 'race':
       shape([[-0.8, -1.1], [1, -0.55], [-0.45, 0.05], [-0.45, 1.2], [-0.8, 1.2]]);
+      break;
+    case 'pin':
+      c.beginPath();
+      c.moveTo(x, y + r * 1.25);
+      c.lineTo(x - r * 0.8, y - r * 0.05);
+      c.arc(x, y - r * 0.4, r * 0.85, Math.PI * 0.86, Math.PI * 0.14);
+      c.closePath();
       break;
     case 'fare':
       shape([[-0.8, -1], [0.8, -1], [0, 0], [0.8, 1], [-0.8, 1], [0, 0]]);

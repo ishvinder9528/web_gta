@@ -28,7 +28,7 @@ export interface Setting {
   rng: Rng;
 }
 
-export type MarkKind = 'story' | 'goal' | 'item' | 'gate' | 'shop' | 'house' | 'race' | 'fare';
+export type MarkKind = 'story' | 'goal' | 'item' | 'gate' | 'shop' | 'house' | 'race' | 'fare' | 'pin';
 
 /** A place worth pointing out. */
 export interface Mark {
