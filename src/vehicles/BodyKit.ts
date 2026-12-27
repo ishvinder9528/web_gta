@@ -1,0 +1,213 @@
+import type { BufferGeometry } from 'three';
+import type { Vec3 } from '../core/math';
+import { MeshBuilder, type FaceStyle } from '../render/MeshBuilder';
+import type { VehicleSpec, WheelLayout } from './VehicleData';
+
+/** One slice across the vehicle: position along it, height range, and half-width at the bottom and top. */
+export interface Slice {
+  z: number;
+  low: number;
+  high: number;
+  wide: number;
+  narrow: number;
+}
+
+/** A piece that can break off. Drawn in the vehicle's own space until then. */
+export interface LoosePart {
+  geometry: BufferGeometry;
+  mass: number;
+  centre: Vec3;
+  half: Vec3;
+  /** Rolls when it lands. */
+  round?: boolean;
+}
+
+export interface VehicleGeometry {
+  body: BufferGeometry;
+  brakeLights: BufferGeometry;
+  wheel: LoosePart | null;
+  parts: LoosePart[];
+}
+
+export interface CabinShape {
+  /** Ends of the glasshouse at its foot, and of the roof. */
+  rear: number;
+  front: number;
+  roofRear: number;
+  roofFront: number;
+  base: number;
+  top: number;
+  /** Half-width at the foot and at the roof. */
+  belt: number;
+  roof: number;
+  /** Side windows, as shares of the length. */
+  windows: readonly (readonly [number, number])[];
+  roofStyle?: FaceStyle;
+  /** Leaves the rear window out. */
+  solidRear?: boolean;
+}
+
+export const GLASS = '#35586f', CHROME = '#d9ded0', DARK = '#2c3044', RUBBER = '#30303f';
+const AXLE: Vec3 = { x: 0, y: 0, z: 0 };
+/** Longest face edge, so that dents have corners to move. */
+const PATCH = 0.7;
+
+export const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
+const between = (a: Vec3, b: Vec3, t: number): Vec3 => v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
+const apart = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+
+/** Drawing tools for one vehicle: painted shells, glasshouses, trim, lamps and parts that come off. */
+export class BodyKit {
+  readonly L: number;
+  readonly W: number;
+  readonly H: number;
+  readonly paint: FaceStyle;
+  readonly shade: FaceStyle;
+  readonly glass: FaceStyle;
+  private m = new MeshBuilder();
+  private readonly body = this.m;
+  private readonly lights = new MeshBuilder();
+  private readonly parts: LoosePart[] = [];
+  /** A point inside whatever is being drawn. Faces turn away from it. */
+  private middle: Vec3;
+
+  constructor(readonly spec: VehicleSpec, readonly color: string, readonly id: number) {
+    this.L = spec.size.length / 2;
+    this.W = spec.size.width / 2;
+    this.H = spec.size.height;
+    this.paint = { color, id, outline: true };
+    this.shade = { color: DARK, id, outline: true };
+    this.glass = { color: GLASS, surface: 'glass', id };
+    this.middle = v(0, this.H * 0.45, 0);
+  }
+
+  /** Everything drawn inside `draw` becomes one piece that can break off. */
+  loose(mass: number, draw: () => void): void {
+    this.m = new MeshBuilder();
+    draw();
+    this.parts.push(measure(this.m.build(), mass));
+    this.m = this.body;
+  }
+
+  /** Four-cornered panel facing outwards, cut into patches small enough to dent. */
+  panel(a: Vec3, b: Vec3, c: Vec3, d: Vec3, style: FaceStyle, middle = this.middle): void {
+    const nu = Math.max(1, Math.ceil(Math.max(apart(a, b), apart(d, c)) / PATCH)), nv = Math.max(1, Math.ceil(Math.max(apart(b, c), apart(a, d)) / PATCH));
+    const at = (i: number, j: number): Vec3 => between(between(a, b, i / nu), between(d, c, i / nu), j / nv);
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) outward(this.m, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], style, middle);
+  }
+
+  /** Joins slices into a closed shell, with its own colour on top if wanted. */
+  loft(slices: Slice[], style: FaceStyle, top = style): void {
+    const low = (s: Slice, side: number): Vec3 => v(side * s.wide, s.low, s.z);
+    const high = (s: Slice, side: number): Vec3 => v(side * s.narrow, s.high, s.z);
+    const first = slices[0] as Slice, last = slices[slices.length - 1] as Slice;
+    const mid = v(0, (first.low + first.high + last.low + last.high) / 4, (first.z + last.z) / 2);
+    for (let i = 1; i < slices.length; i++) {
+      const a = slices[i - 1] as Slice, b = slices[i] as Slice;
+      for (const side of [1, -1]) this.panel(low(a, side), low(b, side), high(b, side), high(a, side), style, mid);
+      this.panel(high(a, 1), high(b, 1), high(b, -1), high(a, -1), top, v(0, -9, a.z));
+      this.panel(low(a, 1), low(b, 1), low(b, -1), low(a, -1), this.shade, v(0, 9, a.z));
+    }
+    for (const s of [first, last]) this.panel(low(s, 1), low(s, -1), high(s, -1), high(s, 1), style, mid);
+  }
+
+  /** Box with an underside, given by its middle. `lean` tips it back from the vertical. */
+  box(x: number, y: number, z: number, sx: number, sy: number, sz: number, style: FaceStyle, lean = 0): void {
+    const c = Math.cos(lean), s = Math.sin(lean);
+    const at = (i: number, j: number, k: number): Vec3 => {
+      const py = (j * sy) / 2, pz = (k * sz) / 2;
+      return v(x + (i * sx) / 2, y + py * c + pz * s, z + pz * c - py * s);
+    };
+    const mid = v(x, y, z);
+    for (const i of [1, -1]) this.panel(at(i, -1, -1), at(i, -1, 1), at(i, 1, 1), at(i, 1, -1), style, mid);
+    for (const j of [1, -1]) this.panel(at(-1, j, -1), at(1, j, -1), at(1, j, 1), at(-1, j, 1), style, mid);
+    for (const k of [1, -1]) this.panel(at(-1, -1, k), at(1, -1, k), at(1, 1, k), at(-1, 1, k), style, mid);
+  }
+
+  /** The same box on both sides. */
+  pair(x: number, y: number, z: number, sx: number, sy: number, sz: number, style: FaceStyle): void {
+    for (const side of [1, -1]) this.box(side * x, y, z, sx, sy, sz, style);
+  }
+
+  brake(x: number, y: number, z: number, sx: number, sy: number): void {
+    this.pair(x, y, z, sx, sy, 0.1, { color: '#8d2f2c', id: this.id });
+    const main = this.m;
+    this.m = this.lights;
+    this.pair(x, y, z - 0.02, sx + 0.03, sy + 0.02, 0.12, { color: '#ff5a48', id: this.id, emissive: 1 });
+    this.m = main;
+  }
+
+  headlamps(x: number, y: number, z: number, sx = 0.26, sy = 0.16): void {
+    this.pair(x, y, z, sx, sy, 0.1, { color: '#fff0b8', id: this.id, emissive: 0.9 });
+  }
+
+  /** Painted frame and roof with glass set just proud of it. */
+  cabin(c: CabinShape): void {
+    const at = (u: number, h: number, side: number, out = 0): Vec3 => {
+      // u runs from the rear window to the windscreen, h from the foot to the roof.
+      const low = c.rear + (c.front - c.rear) * u, high = c.roofRear + (c.roofFront - c.roofRear) * u;
+      return v(side * (c.belt + (c.roof - c.belt) * h + out), c.base + (c.top - c.base) * h, low + (high - low) * h);
+    };
+    const mid = v(0, (c.base + c.top) / 2, (c.rear + c.front) / 2);
+    for (const side of [1, -1]) {
+      this.panel(at(0, 0, side), at(1, 0, side), at(1, 1, side), at(0, 1, side), this.paint, mid);
+      for (const [a, b] of c.windows) this.panel(at(a, 0.12, side, 0.012), at(b, 0.12, side, 0.012), at(b, 0.84, side, 0.012), at(a, 0.84, side, 0.012), this.glass, mid);
+    }
+    this.panel(at(0, 1, 1), at(1, 1, 1), at(1, 1, -1), at(0, 1, -1), c.roofStyle ?? this.paint, mid);
+    const pane = (u: number, out: number, style: FaceStyle, lo: number, hi: number, inset: number): void => {
+      const p = [at(u, lo, 1, -inset), at(u, lo, -1, -inset), at(u, hi, -1, -inset), at(u, hi, 1, -inset)] as [Vec3, Vec3, Vec3, Vec3];
+      for (const q of p) q.z += out;
+      this.panel(...p, style, mid);
+    };
+    pane(1, 0, this.paint, 0, 1, 0);
+    pane(0, 0, this.paint, 0, 1, 0);
+    pane(1, 0.02, this.glass, 0.1, 0.9, 0.07);
+    if (!c.solidRear) pane(0, -0.02, this.glass, 0.14, 0.86, 0.09);
+  }
+
+  build(): VehicleGeometry {
+    const w = this.spec.wheels;
+    return { body: this.body.build(), brakeLights: this.lights.build(), wheel: w && buildWheel(w, this.id + 1), parts: this.parts };
+  }
+}
+
+function measure(geometry: BufferGeometry, mass: number): LoosePart {
+  geometry.computeBoundingBox();
+  const b = geometry.boundingBox;
+  if (!b) throw new Error('Empty vehicle part');
+  const half = (lo: number, hi: number): number => Math.max(0.05, (hi - lo) / 2);
+  return {
+    geometry, mass,
+    centre: v((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2),
+    half: v(half(b.min.x, b.max.x), half(b.min.y, b.max.y), half(b.min.z, b.max.z)),
+  };
+}
+
+/** Wheel about its own axle along x, with a cross on the hub so that spin is visible. */
+function buildWheel({ radius: r, width }: WheelLayout, id: number): LoosePart {
+  const m = new MeshBuilder(), half = width / 2, sides = 12;
+  const rim = (radius: number, i: number, x: number): Vec3 => {
+    const a = (i / sides) * Math.PI * 2;
+    return v(x, Math.cos(a) * radius, Math.sin(a) * radius);
+  };
+  const tyre: FaceStyle = { color: RUBBER, id, outline: true };
+  for (let i = 0; i < sides; i++) {
+    outward(m, [rim(r, i, -half), rim(r, i, half), rim(r, i + 1, half), rim(r, i + 1, -half)], tyre, AXLE);
+    for (const side of [1, -1]) {
+      const x = side * half, hub: FaceStyle = { color: i % 3 === 0 ? '#7d8791' : CHROME, id };
+      outward(m, [rim(r, i, x), rim(r, i + 1, x), rim(r * 0.62, i + 1, x), rim(r * 0.62, i, x)], tyre, AXLE);
+      outward(m, [v(x, 0, 0), rim(r * 0.62, i, x), rim(r * 0.62, i + 1, x)], hub, AXLE);
+    }
+  }
+  return { ...measure(m.build(), 14), round: true };
+}
+
+/** Adds a face turned outwards, away from `middle`. */
+function outward(m: MeshBuilder, points: Vec3[], style: FaceStyle, middle: Vec3): void {
+  const [a, b, c] = points as [Vec3, Vec3, Vec3];
+  const nx = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y);
+  const ny = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z);
+  const nz = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+  const out = (a.x - middle.x) * nx + (a.y - middle.y) * ny + (a.z - middle.z) * nz;
+  m.face(out >= 0 ? points : [...points].reverse(), style);
+}

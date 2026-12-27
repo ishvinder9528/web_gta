@@ -1,0 +1,48 @@
+{
+  "Engine and brakes": {
+    "engineForce": ["Engine force, N", 500, 30000, 100],
+    "topSpeed": ["Top speed, m/s", 10, 45, 0.5],
+    "reverseSpeed": ["Reverse speed, m/s", 2, 20, 0.5],
+    "brakeForce": ["Brake force, N", 1000, 60000, 250],
+    "engineBraking": ["Engine braking, m/s²", 0, 5, 0.1],
+    "driveFront": ["Drive to front", 0, 1, 0.05],
+    "mass": ["Mass, kg", 100, 5000, 10]
+  },
+  "Grip": {
+    "grip": ["Tyre grip", 0.5, 2.5, 0.01],
+    "slideGrip": ["Grip when sliding", 0.3, 1, 0.01],
+    "peakSlip": ["Peak slip, degrees", 2, 20, 0.5]
+  },
+  "Drift": {
+    "handbrakeForce": ["Handbrake force, N", 0, 20000, 250],
+    "handbrakeGrip": ["Rear grip on handbrake", 0.1, 1, 0.01],
+    "handbrakeSpin": ["Handbrake spin, rad/s", 0, 6, 0.1],
+    "driftGrip": ["Rear grip in a drift", 0.3, 1, 0.01],
+    "driftHold": ["Drift fade, per second", 0.3, 6, 0.1],
+    "driftAngle": ["Drift angle, degrees", 10, 70, 1],
+    "driftControl": ["Drift control", 0, 50, 0.5],
+    "counterSteer": ["Counter-steer help", 0, 1, 0.02],
+    "yawDamping": ["Spin damping", 0, 6, 0.1]
+  },
+  "Steering": {
+    "steerLow": ["Steering when slow, degrees", 15, 50, 1],
+    "steerHigh": ["Steering when fast, degrees", 2, 30, 0.5],
+    "steerFade": ["Speed where it halves, m/s", 4, 30, 0.5],
+    "steerCalm": ["Speed where keys act half as fast, m/s", 4, 60, 1],
+    "straighten": ["Straighten when released", 0, 20, 0.5]
+  },
+  "Body": {
+    "comHeight": ["Centre of mass height, m", 0.1, 1, 0.01],
+    "comForward": ["Centre of mass forward, m", -0.6, 0.6, 0.01],
+    "suspensionSag": ["Spring softness, m", 0.03, 0.25, 0.005],
+    "suspensionTravel": ["Suspension travel, m", 0.05, 0.4, 0.01],
+    "suspensionDamping": ["Suspension damping", 0.1, 1.5, 0.01],
+    "bodyRoll": ["Body roll", 0, 1, 0.05],
+    "balance": ["Balance help", 0, 1, 0.05]
+  },
+  "Boat": {
+    "hullTurn": ["Turning, rad/s", 0.3, 2.5, 0.05],
+    "hullGrip": ["Grip on the water", 0.3, 8, 0.1],
+    "hullBob": ["Bobbing damping", 0.1, 1.5, 0.05]
+  }
+}

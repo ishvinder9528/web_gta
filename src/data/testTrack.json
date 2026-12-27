@@ -1,0 +1,67 @@
+{
+  "seed": 4417,
+  "spawn": [-40, 0.14, 50.6],
+  "bounds": { "min": [-122, -92], "max": [122, 78] },
+  "water": [{ "min": [-190, 56], "max": [190, 150], "surface": -0.9, "bed": -3.4 }],
+  "ground": [
+    { "min": [-190, -160], "max": [190, 50], "top": 0, "surface": "earth", "color": "#5d8a62" },
+    { "min": [-190, 50], "max": [190, 56], "top": 0, "surface": "paving", "color": "#8f9a92" }
+  ],
+  "track": {
+    "width": 11,
+    "color": "#5a6680",
+    "points": [
+      [-30, 42], [0, 42], [30, 42], [58, 40], [82, 28], [92, 4], [82, -20], [58, -28], [36, -18], [24, 2], [6, 12], [-10, 0],
+      [-8, -24], [4, -46], [-6, -68], [-32, -74], [-58, -68], [-74, -50], [-68, -28], [-50, -16], [-44, 2], [-58, 14], [-80, 10], [-98, 20], [-92, 38], [-64, 42]
+    ]
+  },
+  "decals": [{ "min": [26, -78], "max": [96, -42], "lift": 0.02, "surface": "asphalt", "color": "#535d78" }],
+  "ramps": [
+    { "min": [22, 43], "max": [30, 47], "height": 0.95, "up": 8, "down": 0, "color": "#d8923c" },
+    { "min": [45, -62], "max": [48, -52], "height": 0.16, "up": 1, "down": 1, "color": "#c9503c" },
+    { "min": [57, -62], "max": [60, -52], "height": 0.16, "up": 1, "down": 1, "color": "#c9503c" }
+  ],
+  "walls": [
+    { "min": [-120, 55.2], "max": [-64, 55.5], "height": 0.8, "color": "#c9a184" },
+    { "min": [-20, 55.2], "max": [70, 55.5], "height": 0.8, "color": "#c9a184" }
+  ],
+  "buildings": [
+    { "min": [44, -4], "max": [70, 14], "height": 6.4, "wall": "brick", "color": "#b3573f", "roof": "gable", "roofColor": "#4d6f86", "rise": 2.6, "door": "roller", "doorColor": "#2f7f7c", "windows": 7 },
+    { "min": [-36, 18], "max": [-20, 30], "height": 4.6, "wall": "corrugated", "color": "#3f8f90", "roof": "gable", "roofColor": "#b3573f", "rise": 1.8, "door": "roller", "doorColor": "#e0a94a", "windows": 4, "lit": true },
+    { "min": [-46, -52], "max": [-26, -38], "height": 7, "wall": "plaster", "color": "#6f79b8", "roof": "flat", "roofColor": "#7d8a86", "rise": 0.6, "door": "roller", "doorColor": "#c67f1f", "windows": 5, "storeys": 2, "lit": true },
+    { "min": [100, -36], "max": [118, -18], "height": 8, "wall": "brick", "color": "#99483d", "roof": "flat", "roofColor": "#5a6a78", "rise": 0.7, "door": "roller", "doorColor": "#4b4f7d", "windows": 5, "storeys": 2 },
+    { "min": [-112, -30], "max": [-94, -14], "height": 6, "wall": "plaster", "color": "#d98a6a", "roof": "gable", "roofColor": "#3f6f76", "rise": 2.2, "door": "roller", "doorColor": "#2f5f7c", "windows": 5, "lit": true }
+  ],
+  "lamps": [
+    { "at": [-46, 51.4], "color": "#ffc861" }, { "at": [-8, 51.4], "color": "#ffc861" }, { "at": [38, 51.4], "color": "#ffc861" },
+    { "at": [100, 4], "color": "#ffc861" }, { "at": [20, -9], "color": "#ffc861" }, { "at": [14, -46], "color": "#ffc861" },
+    { "at": [-82, -52], "color": "#ffc861" }, { "at": [-36, -6], "color": "#ffc861" }, { "at": [-108, 15], "color": "#ffc861" }, { "at": [24, -40], "color": "#ffc861" }
+  ],
+  "stalls": [{ "at": [-34, 53], "size": [2.6, 1.5], "color": "#8a5a40", "awning": ["#e9a52c", "#f0e2bd"] }],
+  "trees": [
+    { "at": [-54, 53], "kind": "palm" }, { "at": [-16, 53.4], "kind": "palm" }, { "at": [20, 53], "kind": "palm" }, { "at": [54, 53], "kind": "palm" }, { "at": [84, 48], "kind": "palm" },
+    { "at": [4, 28], "kind": "rainTree" }, { "at": [24, 22], "kind": "rainTree" }, { "at": [36, 28], "kind": "palm" }, { "at": [-4, 24], "kind": "shrub" }, { "at": [14, 30], "kind": "shrub" },
+    { "at": [74, -6], "kind": "rainTree" }, { "at": [104, 18], "kind": "rainTree" }, { "at": [108, -4], "kind": "palm" }, { "at": [100, 36], "kind": "rainTree" },
+    { "at": [6, -16], "kind": "rainTree" }, { "at": [14, -28], "kind": "rainTree" }, { "at": [-24, -8], "kind": "rainTree" }, { "at": [-22, -28], "kind": "palm" }, { "at": [-18, -50], "kind": "rainTree" },
+    { "at": [16, -64], "kind": "rainTree" }, { "at": [-20, -86], "kind": "rainTree" }, { "at": [-46, -84], "kind": "palm" }, { "at": [-74, -76], "kind": "rainTree" }, { "at": [-88, -46], "kind": "rainTree" },
+    { "at": [-56, -36], "kind": "shrub" }, { "at": [-84, -8], "kind": "rainTree" }, { "at": [-70, -4], "kind": "shrub" }, { "at": [-112, 8], "kind": "palm" }, { "at": [-114, 32], "kind": "rainTree" }, { "at": [-78, 26], "kind": "rainTree" }, { "at": [-64, 28], "kind": "shrub" }, { "at": [-48, 28], "kind": "palm" }
+  ],
+  "props": [
+    { "kind": "cone", "at": [[34, -47], [42, -47], [50, -47], [58, -47], [66, -47], [74, -47], [82, -47], [90, -47], [70, -66], [74, -70], [80, -72], [86, -70], [90, -66], [90, -60], [86, -56], [80, -54], [74, -56], [70, -60]] },
+    { "kind": "tyres", "at": [[99, 10], [99.4, 7.4], [99.6, 4.8], [99.4, 2.2], [99, -0.4], [12, -72], [10.6, -74.4], [8.6, -76.4], [-105, 27], [-105.6, 24.4], [-105.4, 21.8], [-104.4, 19.4], [-18, 4], [-18.4, 1.4], [-18.4, -1.2], [-82, -46], [-82.4, -48.6], [-81.8, -51.2]] },
+    { "kind": "crate", "at": [[33, 50.8], [34.2, 51.2], [-60, 51.4], [-58.8, 51.8], [36, -72], [37.1, -72], [38.2, -72], [36.5, -70.9], [37.6, -70.9], [39.4, -71.4]] },
+    { "kind": "barrel", "at": [[-2, 51], [-1.2, 51.6], [62, 50.6], [40.5, 15], [41.3, 15.6], [40.8, -4.8], [-18.6, 22], [-18.2, 23], [-23, -40], [-22.4, -41]] }
+  ],
+  "vehicles": [
+    { "model": "saloon", "at": [-36, 44.6], "heading": 1.5708 },
+    { "model": "rickshaw", "at": [-30, 53.4], "heading": 1.5708 },
+    { "model": "scooter", "at": [-25.5, 53.4], "heading": 1.5708 },
+    { "model": "hatch", "at": [-21, 53.4], "heading": 1.5708 },
+    { "model": "coupe", "at": [-15, 53.4], "heading": 1.5708 },
+    { "model": "jeep", "at": [-9, 53.4], "heading": 1.5708 },
+    { "model": "van", "at": [-3, 53.4], "heading": 1.5708 },
+    { "model": "minibus", "at": [4, 53.4], "heading": 1.5708 },
+    { "model": "truck", "at": [12, 53.4], "heading": 1.5708 },
+    { "model": "speedboat", "at": [-40, 57.7], "heading": 1.5708 }
+  ]
+}

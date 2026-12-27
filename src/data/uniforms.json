@@ -1,0 +1,4 @@
+[
+  {"name": "Constable", "body": "broad", "hair": "short", "headwear": "cap", "bag": null, "umbrella": false, "colors": {"skin": "#a96a42", "hair": "#1f1a2b", "top": "#4a6fb0", "trim": "#e9efe2", "legs": "#26304e", "shoes": "#1c1a28", "drape": "#e9efe2", "hat": "#26304e", "band": "#eeb02e", "bag": "#262b40", "strap": "#8c98a8", "umbrella": "#26304e", "panel": "#1c2440"}},
+  {"name": "Armed officer", "body": "slim", "hair": "short", "headwear": "helmet", "bag": "sidearm", "umbrella": false, "colors": {"skin": "#c98f62", "hair": "#2a2136", "top": "#2f3f6e", "trim": "#eeb02e", "legs": "#262b40", "shoes": "#1c1a28", "drape": "#eeb02e", "hat": "#e9efe2", "band": "#4f7fd0", "bag": "#1c1a28", "strap": "#aab4c4", "umbrella": "#26304e", "panel": "#1c2440"}}
+]

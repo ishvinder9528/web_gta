@@ -1,0 +1,19 @@
+{
+  "baseWidth": 480,
+  "baseHeight": 270,
+  "guardTexels": 4,
+  "pixelsPerMetre": 14,
+  "pitchDegrees": 36.8699,
+  "cameraDistance": 110,
+  "near": 1,
+  "far": 260,
+  "shadowMapSize": 2048,
+  "shadowExtentMetres": 76,
+  "maxDevicePixelRatio": 2,
+  "maxPointLights": 8,
+  "maxFadedOccluders": 8,
+  "fadedOccluderOpacity": 0.2,
+  "rainDrops": 900,
+  "maxFxSprites": 900,
+  "maxHalos": 480
+}

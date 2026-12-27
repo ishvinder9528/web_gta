@@ -1,0 +1,39 @@
+{
+  "roads": {
+    "ring": { "speed": 13.5, "weight": 3, "narrow": false, "offset": 0.25 },
+    "street": { "speed": 10.5, "weight": 3, "narrow": false, "offset": 0.25 },
+    "causeway": { "speed": 13.5, "weight": 3, "narrow": false, "offset": 0.25 },
+    "lane": { "speed": 6, "weight": 0.9, "narrow": true, "offset": 0.215 },
+    "dirt": { "speed": 6.5, "weight": 0.7, "narrow": true, "offset": 0.215 }
+  },
+  "signals": { "green": 9, "amber": 2.4, "allRed": 1.8 },
+  "driver": {
+    "corneringG": 0.34,
+    "braking": 4.2,
+    "hardBraking": 9,
+    "headway": 0.8,
+    "standoff": 1.9,
+    "roomToPass": 5.5,
+    "sideRoom": 0.3,
+    "personRoom": 0.18,
+    "passingRoom": 0.18,
+    "honkAfter": 2.2,
+    "honkEvery": [2.6, 6],
+    "passAfter": 2.4,
+    "panicSeconds": [7, 12],
+    "panicSpeed": 1.55,
+    "panicRange": 42,
+    "stuckSeconds": 3,
+    "giveWaySeconds": 7
+  },
+  "population": {
+    "pool": 32,
+    "active": 25,
+    "spawnFrom": 47,
+    "spawnTo": 84,
+    "despawnBeyond": 88,
+    "gap": 15,
+    "forgetSeconds": 30,
+    "narrowModels": ["rickshaw", "scooter", "hatch", "saloon", "coupe", "jeep"]
+  }
+}

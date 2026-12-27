@@ -1,0 +1,24 @@
+{
+  "lighting": {
+    "toSun": [-0.55, 0.95, 0.72],
+    "bands": [[0.27, 0.43, 0.52], [0.52, 0.67, 0.75], [0.82, 0.88, 0.88], [1.08, 1.03, 0.93]],
+    "sky": "#7fb3b0",
+    "mist": "#a8cdc6",
+    "void": "#0f3d46",
+    "ditherWidth": 0.62
+  },
+  "regions": ["none", "skin", "hair", "primary", "secondary", "belt", "legs", "boots", "metal", "accent", "eyes", "leaf", "leafDark", "bark", "fruit", "spare"],
+  "actors": {
+    "zoya": {
+      "skin": "#b8764c", "hair": "#2a2136", "primary": "#eeb02e", "secondary": "#c67f1f",
+      "belt": "#6d3b28", "legs": "#3a4378", "boots": "#1f5a60", "metal": "#b9d3d0",
+      "accent": "#d8563a", "eyes": "#1c1628"
+    }
+  },
+  "flora": {
+    "palm": { "leaf": "#4f9a5b", "leafDark": "#2f7a5a", "bark": "#8d6a4c", "fruit": "#c98a35" },
+    "rainTree": { "leaf": "#3f8f63", "leafDark": "#2c7360", "bark": "#6e4e45", "fruit": "#e38a5a" },
+    "mangrove": { "leaf": "#4c8f58", "leafDark": "#2a6d58", "bark": "#7a5a4c", "fruit": "#8fb85a" },
+    "shrub": { "leaf": "#5aa35a", "leafDark": "#35805a", "bark": "#6e4e45", "fruit": "#f0b13c" }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "assist": { "degrees": 16, "reach": 24 },
+  "aimHeight": 1.12,
+  "comboSeconds": 0.55,
+  "bufferSeconds": 0.18,
+  "drawnSeconds": 0.9,
+  "tools": [
+    { "id": "wrench", "name": "Wrench", "melee": { "blows": [26, 26, 45], "reach": 1.4, "arc": 75, "every": 0.36, "lands": 0.12, "push": [0.9, 0.9, 5], "vehicle": 3 } },
+    { "id": "flare", "name": "Flare pistol", "gun": { "kind": "flare", "damage": 60, "vehicle": 40, "speed": 26, "gravity": 7, "range": 40, "spread": 0.01, "pellets": 1, "burst": 1, "gap": 0, "every": 0.5, "magazine": 1, "reload": 1.1, "most": 12, "pack": 4, "push": 4, "kick": 0.22, "shake": 0.2 } },
+    { "id": "pistol", "name": "Pistol", "gun": { "kind": "bullet", "damage": 32, "vehicle": 3.5, "speed": 62, "gravity": 0, "range": 36, "spread": 0.02, "pellets": 1, "burst": 1, "gap": 0, "every": 0.24, "magazine": 8, "reload": 0.9, "most": 64, "pack": 16, "push": 1.6, "kick": 0.12, "shake": 0.12 } },
+    { "id": "shotgun", "name": "Shotgun", "gun": { "kind": "bullet", "damage": 15, "vehicle": 2.4, "speed": 58, "gravity": 0, "range": 16, "spread": 0.13, "pellets": 7, "burst": 1, "gap": 0, "every": 0.78, "magazine": 4, "reload": 1.5, "most": 28, "pack": 8, "push": 5, "kick": 0.3, "shake": 0.3 } },
+    { "id": "rifle", "name": "Burst rifle", "gun": { "kind": "bullet", "damage": 22, "vehicle": 3, "speed": 72, "gravity": 0, "range": 44, "spread": 0.028, "pellets": 1, "burst": 3, "gap": 0.065, "every": 0.42, "magazine": 24, "reload": 1.4, "most": 120, "pack": 24, "push": 1.4, "kick": 0.12, "shake": 0.13 } },
+    { "id": "smoke", "name": "Smoke canister", "thrown": { "range": 13, "airtime": 0.75, "every": 0.7, "most": 6, "pack": 2, "radius": 4.6, "seconds": 9 } }
+  ],
+  "fists": { "blows": [12, 12, 24], "reach": 1.15, "arc": 80, "every": 0.27, "lands": 0.08, "push": [0.7, 0.7, 4.5], "vehicle": 0 },
+  "start": { "flare": 4, "smoke": 2 },
+  "ember": { "seconds": 5, "reach": 1.3, "damage": 14, "every": 0.5 },
+  "alarm": { "people": 26, "traffic": 24, "crimeEvery": 6 },
+  "people": { "civilian": 55, "constable": 70, "armed": 85, "reel": 0.42, "out": [14, 22], "officerOut": 45 },
+  "pickup": { "reach": 1.2, "returns": 100 }
+}

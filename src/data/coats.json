@@ -1,0 +1,10 @@
+[
+  { "id": "mustard", "name": "mustard", "price": 0, "primary": "#eeb02e", "secondary": "#c67f1f" },
+  { "id": "brick", "name": "brick", "price": 80, "primary": "#c9503c", "secondary": "#8f3430" },
+  { "id": "teal", "name": "teal", "price": 80, "primary": "#3f9c98", "secondary": "#2a6d74" },
+  { "id": "indigo", "name": "indigo", "price": 80, "primary": "#5c68b8", "secondary": "#3d4688" },
+  { "id": "plum", "name": "plum", "price": 140, "primary": "#8a4a8f", "secondary": "#5d2f63" },
+  { "id": "moss", "name": "moss", "price": 140, "primary": "#7a9a4a", "secondary": "#52703a" },
+  { "id": "bone", "name": "bone white", "price": 220, "primary": "#e9e2cc", "secondary": "#b5a98c" },
+  { "id": "lantern", "name": "lantern keeper's", "price": null, "primary": "#ff9a4a", "secondary": "#8f2f3a" }
+]

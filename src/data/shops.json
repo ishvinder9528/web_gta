@@ -1,0 +1,33 @@
+{
+  "reach": 3.2,
+  "driveReach": 5,
+  "garage": {
+    "perPoint": 2.2,
+    "respray": 90,
+    "colors": [
+      { "name": "Brick red", "color": "#c9503c" }, { "name": "Marigold", "color": "#e0a94a" }, { "name": "Harbour teal", "color": "#3f8f90" },
+      { "name": "Indigo", "color": "#5b63a0" }, { "name": "Cream", "color": "#e6dcc0" }, { "name": "Moss", "color": "#7a9a6a" },
+      { "name": "Plum", "color": "#8a4a8f" }, { "name": "Coal", "color": "#3a3f54" }
+    ],
+    "upgrades": [
+      { "id": "engine", "name": "Engine", "note": "More pull and a higher top speed", "prices": [200, 450, 900], "levels": [0.09, 0.18, 0.28] },
+      { "id": "brakes", "name": "Brakes", "note": "Stops shorter", "prices": [120, 260, 520], "levels": [0.12, 0.24, 0.38] },
+      { "id": "tyres", "name": "Monsoon tyres", "note": "Loses less grip in the wet", "prices": [150, 320, 640], "levels": [0.35, 0.6, 0.85] },
+      { "id": "frame", "name": "Frame", "note": "Crashes do less damage", "prices": [160, 340, 680], "levels": [0.18, 0.33, 0.45] }
+    ]
+  },
+  "chandler": [
+    { "tool": "flare", "rounds": 4, "price": 30 }, { "tool": "smoke", "rounds": 2, "price": 45 }, { "tool": "pistol", "rounds": 16, "price": 40, "first": 220 },
+    { "tool": "shotgun", "rounds": 8, "price": 55, "first": 480 }, { "tool": "rifle", "rounds": 24, "price": 80, "first": 900 }
+  ],
+  "rest": { "hours": 8 },
+  "list": [
+    { "id": "terminal-garage", "kind": "garage", "name": "Ghat Motors", "at": [-236, 320] },
+    { "id": "bazaar-garage", "kind": "garage", "name": "Kettle Lane Garage", "at": [-321, 14] },
+    { "id": "mill-garage", "kind": "garage", "name": "Lorry Park Garage", "at": [192, -172] },
+    { "id": "chandler", "kind": "chandler", "name": "Dockside Chandler", "at": [-160, 364.5] },
+    { "id": "tailor", "kind": "tailor", "name": "Needle and Oilskin", "at": [-210, 5.5] },
+    { "id": "loft", "kind": "house", "name": "The Sail Loft", "price": 1200, "at": [-120, 352], "bay": { "at": [-112, 361.8], "heading": -1.5708 } },
+    { "id": "terrace", "kind": "house", "name": "The Rooftop Room", "price": 2600, "at": [-250, -221], "bay": { "at": [-240, -227], "heading": 1.5708 } }
+  ]
+}

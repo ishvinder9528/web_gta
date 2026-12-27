@@ -1,0 +1,191 @@
+{
+  "rules": {
+    "clockShare": 0.5,
+    "ramHurt": 26,
+    "ramFrom": 2.6,
+    "ramFloor": 24,
+    "pushHurt": 2.5,
+    "awaySeconds": 9,
+    "escortSeconds": 20,
+    "shoveSeconds": 1.5,
+    "fallBackSeconds": 2.6
+  },
+  "fleet": [
+    { "id": "urns", "model": "rickshaw", "color": "#eeb02e" },
+    { "id": "van", "model": "van", "color": "#c98a5a", "driver": "Dock hand" },
+    { "id": "truck", "model": "truck", "color": "#3f7f90", "driver": "Net mender" },
+    { "id": "jeep1", "model": "jeep", "color": "#44506e", "driver": "Constable" },
+    { "id": "jeep2", "model": "jeep", "color": "#44506e", "driver": "Constable" },
+    { "id": "jeep3", "model": "jeep", "color": "#44506e", "driver": "Constable" },
+    { "id": "skiff", "model": "speedboat", "color": "#eeb02e" },
+    { "id": "launch1", "model": "speedboat", "color": "#e9efe2", "driver": "Constable" },
+    { "id": "launch2", "model": "speedboat", "color": "#e9efe2", "driver": "Constable" },
+    { "id": "launch3", "model": "speedboat", "color": "#e9efe2", "driver": "Constable" },
+    { "id": "rival1", "model": "saloon", "color": "#5b63a0", "driver": "Clerk" },
+    { "id": "rival2", "model": "hatch", "color": "#e0a94a", "driver": "Clerk" },
+    { "id": "rival3", "model": "coupe", "color": "#d8563a", "driver": "Clerk" },
+    { "id": "loaner", "model": "saloon", "color": "#e6dcc0" }
+  ],
+  "missions": [
+    {
+      "id": "low-tide", "name": "Low Tide", "giver": "oriel", "needs": [], "reward": 300,
+      "about": "Get the stalled ferry running before the tide turns.",
+      "intro": [
+        { "who": "oriel", "text": "The ferry has stopped, Zoya. So has everyone who owes me money." },
+        { "who": "zoya", "text": "I left that engine room two years ago. It still owes me a finger." },
+        { "who": "oriel", "text": "The tide turns soon. After that she sits on the mud until Thursday." }
+      ],
+      "steps": [
+        { "do": "use", "text": "Look at the ferry's engine", "at": [-319, 370.4], "radius": 3, "label": "Look at the engine", "seconds": 1.2 },
+        { "do": "collect", "text": "Find three engine parts", "checkpoint": true, "clock": { "name": "Tide", "seconds": 300, "late": "The tide has turned. The ferry is sitting on the mud." },
+          "say": [
+            { "who": "zoya", "text": "No pump, no belt, no spark coil. Someone has been shopping in here." },
+            { "who": "biju", "text": "I know who sold them on! It was not me. It was mostly not me." },
+            { "who": "biju", "text": "Pump at the container yard, belt in the market, coil by the clock tower." }
+          ],
+          "items": [
+            { "kind": "pump", "name": "Fuel pump", "at": [-56, 338] },
+            { "kind": "belt", "name": "Drive belt", "at": [-212, 5] },
+            { "kind": "coil", "name": "Spark coil", "at": [-336, 62] }
+          ] },
+        { "do": "use", "text": "Take the parts back and fit them", "checkpoint": true, "at": [-319, 370.4], "radius": 3, "label": "Fit the parts", "seconds": 3,
+          "say": [{ "who": "biju", "text": "That is all three. Please hurry, the river is making a face." }] }
+      ],
+      "outro": [
+        { "who": "zoya", "text": "She runs. She sounds like a goat in a biscuit tin, but she runs." },
+        { "who": "oriel", "text": "Good. Come by when you are dry. So, October." }
+      ]
+    },
+    {
+      "id": "hot-chai", "name": "Hot Chai", "giver": "oriel", "needs": ["low-tide"], "reward": 350, "bonus": 200,
+      "about": "Deliver Oriel's tea urns by rickshaw. Do not spill.",
+      "intro": [
+        { "who": "oriel", "text": "Three customers, two urns, one rickshaw. Try to arrive with tea in them." },
+        { "who": "zoya", "text": "Since when do you deliver?" },
+        { "who": "oriel", "text": "Since I learned what people say in front of a woman pouring tea." }
+      ],
+      "setup": [{ "vehicle": "urns", "at": [-196, 355.7], "heading": 1.5708 }],
+      "cargo": { "name": "Tea", "from": 0.7, "rate": 24, "bump": 2.2, "least": 35, "lost": "There is more tea in the street than in the urns." },
+      "steps": [
+        { "do": "board", "text": "Get in the tea rickshaw", "vehicle": "urns" },
+        { "do": "deliver", "text": "Take tea to the station. Brake gently", "vehicle": "urns", "at": [-360, 88], "radius": 8, "clock": { "name": "Tea goes cold", "seconds": 290, "late": "The tea is cold. Nobody pays for cold tea." },
+          "say": [
+            { "who": "oriel", "text": "Hard corners, hard braking, hard luck. Treat the urns like sleeping policemen." }
+          ] },
+        { "do": "deliver", "text": "Take tea to the Colony car park", "checkpoint": true, "vehicle": "urns", "at": [-320, -212], "radius": 8,
+          "say": [
+            { "who": "zoya", "text": "The constables say thank you. One of them cried." },
+            { "who": "biju", "text": "They are easier to rob when they are happy. I mean easier to like!" }
+          ] },
+        { "do": "deliver", "text": "Take tea across Mill Bridge to the lorry park", "checkpoint": true, "vehicle": "urns", "at": [190, -172], "radius": 8,
+          "say": [{ "who": "biju", "text": "Last one is over the bridge. The lorry drivers bite, but only before tea." }] }
+      ],
+      "outro": [
+        { "who": "zoya", "text": "Delivered. I smell of cardamom and other people's gossip." },
+        { "who": "oriel", "text": "Then the lorry men talked. Dace is moving my cargo. Interesting." }
+      ]
+    },
+    {
+      "id": "dead-air", "name": "Dead Air", "giver": "biju", "needs": ["low-tide"], "reward": 450, "paid": true,
+      "about": "Someone is jamming Biju's radio mast. Follow the signal and stop them.",
+      "intro": [
+        { "who": "biju", "text": "My mast is dead! All I get is a man breathing. He breathes smugly." },
+        { "who": "zoya", "text": "Jammed. There will be a van. There is always a van." },
+        { "who": "biju", "text": "Take this meter. Louder means closer. Screaming means run away. That is me screaming." }
+      ],
+      "steps": [
+        { "do": "go", "text": "Reach the radio mast in Millworks", "at": [545, 6], "radius": 16,
+          "say": [{ "who": "biju", "text": "Start at my mast, across the river. The red one. Try not to lean on it." }] },
+        { "do": "signal", "text": "Follow the signal to the jammer", "checkpoint": true, "vehicle": "van", "reach": 24, "range": 420,
+          "hides": [
+            { "at": [232, -118.6], "heading": -1.5708, "near": "the Siding Track, behind the lorry park" },
+            { "at": [366.8, -262], "heading": 0, "near": "Spindle Street, between the big mills" },
+            { "at": [182.8, 40], "heading": 3.1416, "near": "Heron Road, out over the marsh" }
+          ],
+          "say": [
+            { "who": "zoya", "text": "Mast is fine. The noise is coming from somewhere else." },
+            { "who": "biju", "text": "Watch the meter. If it falls, turn round. That is also my advice for life." }
+          ] },
+        { "do": "chase", "text": "Ram the jammer van until it stops", "vehicle": "van", "top": 12.6, "lose": 88,
+          "route": [[185, -45], [365, -45], [365, -195], [185, -195], [185, -330], [365, -330], [545, -195], [545, -45], [365, -45], [185, -45], [185, -195], [365, -195], [365, -330], [185, -330]],
+          "say": [
+            { "who": "biju", "text": "That is him! He is driving off! With my frequency!" }
+          ] },
+        { "do": "use", "text": "Rip out the jammer", "checkpoint": true, "vehicle": "van", "radius": 3.4, "label": "Rip out the jammer", "seconds": 2, "by": "foot",
+          "say": [{ "who": "zoya", "text": "He has stopped. He has also left. Sensible man." }] }
+      ],
+      "outro": [
+        { "who": "biju", "text": "I have music again! And the harbour band. Zoya, this box has a harbour stamp." },
+        { "who": "zoya", "text": "Captain Dace. He always did like the sound of his own breathing." }
+      ]
+    },
+    {
+      "id": "causeway", "name": "Causeway", "giver": "oriel", "needs": ["hot-chai", "dead-air"], "reward": 600, "paid": true, "weather": "storm",
+      "about": "See Oriel's truck home through the storm while Dace's jeeps try to stop it.",
+      "intro": [
+        { "who": "oriel", "text": "My truck comes home tonight by the marsh. Captain Dace would prefer it swam." },
+        { "who": "zoya", "text": "In this weather?" },
+        { "who": "oriel", "text": "I paid the constables to look at the sea. Harbour men I cannot afford." }
+      ],
+      "setup": [{ "vehicle": "truck", "at": [470, -121.6], "heading": 1.5708 }],
+      "steps": [
+        { "do": "go", "text": "Meet the truck behind the long mill", "at": [462, -120], "radius": 14, "by": "wheels",
+          "say": [{ "who": "biju", "text": "The driver is Old Pim. He is deaf, so if you honk, honk visibly." }] },
+        { "do": "defend", "text": "Keep the jeeps off the truck. Ram them", "checkpoint": true, "vehicle": "truck", "top": 11.5,
+          "route": [[545, -45], [545, 120], [365, 300]],
+          "waves": [{ "from": 0.12, "jeeps": 1 }, { "from": 0.5, "jeeps": 2 }],
+          "say": [
+            { "who": "biju", "text": "Jeeps on the causeway! Hit them before they hit him. Politely, but hard." }
+          ] },
+        { "do": "defend", "text": "Bring the truck over Ferry Bridge", "checkpoint": true, "vehicle": "truck", "top": 12,
+          "route": [[185, 300], [-90, 300], [-205, 300]],
+          "waves": [{ "from": 0.08, "jeeps": 1 }, { "from": 0.42, "jeeps": 2 }],
+          "say": [
+            { "who": "dace", "text": "Mechanic. That truck is my evidence. Kindly fall in the river." },
+            { "who": "zoya", "text": "Get off this channel, Captain. You are dripping on it." }
+          ] }
+      ],
+      "outro": [
+        { "who": "oriel", "text": "Every crate dry. Pim says the drive was quiet. Bless him." },
+        { "who": "zoya", "text": "What was in it?" },
+        { "who": "oriel", "text": "Teacups. It was never about the teacups." }
+      ]
+    },
+    {
+      "id": "high-water", "name": "High Water", "giver": "oriel", "needs": ["causeway"], "reward": 900, "paid": true,
+      "about": "Steal back Oriel's cargo by speedboat and outrun the harbour patrol.",
+      "intro": [
+        { "who": "oriel", "text": "Dace has seized my last cargo. It is on his jetty, and he is proud." },
+        { "who": "zoya", "text": "Tell me it is teacups." },
+        { "who": "oriel", "text": "Ledgers. His. Every bribe since the last flood, in his own neat hand." }
+      ],
+      "setup": [{ "vehicle": "skiff", "at": [-233, 391], "heading": 3.1416 }],
+      "steps": [
+        { "do": "board", "text": "Take the yellow speedboat by the tea house jetty", "vehicle": "skiff" },
+        { "do": "go", "text": "Go west by water to Dace's jetty", "at": [-596, 366], "radius": 9, "by": "boat",
+          "say": [{ "who": "biju", "text": "Keep the shore on your right. If you see the open sea, that is too much sea." }] },
+        { "do": "use", "text": "Stop beside the jetty and take the crates", "checkpoint": true, "at": [-596, 366], "radius": 15, "label": "Haul the crates aboard", "seconds": 2.5, "by": "boat", "loads": true,
+          "say": [
+            { "who": "dace", "text": "That is harbour property. So is the water you are sitting in." },
+            { "who": "zoya", "text": "Then stop me. You will want a faster boat and a better hat." }
+          ] },
+        { "do": "steer", "text": "Follow the channel and stay ahead", "checkpoint": true, "vehicle": "skiff", "radius": 17,
+          "gates": [[-560, 408], [-440, 416], [-310, 416], [-170, 420], [-40, 420], [70, 396], [102, 330], [102, 270], [100, 160], [98, 60]],
+          "hunters": [
+            { "vehicle": "launch1", "at": [-640, 400], "heading": 1.5708, "from": 0 },
+            { "vehicle": "launch2", "at": [-470, 440], "heading": 3.1416, "from": 1 },
+            { "vehicle": "launch3", "at": [130, 380], "heading": -1.5708, "from": 4 }
+          ],
+          "say": [{ "who": "biju", "text": "Three launches! East along the shore, then up the river. I am hiding under my desk." }] },
+        { "do": "escape", "text": "Lose the harbour patrol", "vehicle": "skiff", "beyond": 48, "seconds": 3, "at": [96, -100],
+          "say": [{ "who": "zoya", "text": "Past the ghats. Let us see who knows this river." }] },
+        { "do": "go", "text": "Land at the stone steps of the Embankment", "at": [57, 0], "radius": 9, "by": "boat" }
+      ],
+      "outro": [
+        { "who": "biju", "text": "The harbour band stopped playing. They are reading the ledgers out instead!" },
+        { "who": "dace", "text": "This is a misunderstanding with very good handwriting." },
+        { "who": "oriel", "text": "Sit, Zoya. Tea is free today. Do not get used to it." }
+      ]
+    }
+  ]
+}

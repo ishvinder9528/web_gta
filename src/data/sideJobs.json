@@ -1,0 +1,41 @@
+{
+  "fares": {
+    "model": "rickshaw",
+    "find": [55, 140], "trip": [160, 620], "stopWithin": 6.5,
+    "base": 22, "perHundred": 16, "tip": 0.5, "speed": 6.2, "spare": 16, "waitSeconds": 100,
+    "bumpLimit": 9,
+    "places": [
+      { "name": "the ferry terminal", "at": [-250, 303] }, { "name": "the clock tower", "at": [-341, 94] }, { "name": "the station", "at": [-380, 94] },
+      { "name": "the clinic", "at": [-268, -221] }, { "name": "Tank Street", "at": [-409, 160] }, { "name": "the Embankment", "at": [19, 60] },
+      { "name": "River Street", "at": [-94, 140] }, { "name": "Copper Street", "at": [-530, 94] }, { "name": "the Ring Road west", "at": [-606, -70] },
+      { "name": "Terrace Street", "at": [-460, -229] }, { "name": "the north gate", "at": [-360, -381] }, { "name": "Rope Street", "at": [-30, 199] },
+      { "name": "Lantern Street", "at": [-190, -94] }, { "name": "the cotton mill", "at": [230, -199] }, { "name": "Dye Street", "at": [300, -41] }
+    ],
+    "greetings": [
+      "%s, please. I am in no hurry, but drive as if I were.",
+      "%s. My umbrella has given up, and so have I.",
+      "Take me to %s. If anyone asks, I was never dry.",
+      "%s, and mind the puddles. These are my good shoes.",
+      "%s. My last driver took a wrong turn into the river."
+    ],
+    "thanks": ["Quick and nearly dry. Keep the change.", "I have had worse. I have had much worse.", "You drive like my aunt. She raced."],
+    "late": "I could have swum it by now. Let me out."
+  },
+  "races": {
+    "gateRadius": 12, "countdown": 3, "leftSeconds": 10,
+    "grid": 7,
+    "list": [
+      { "id": "kettle", "name": "Kettle Run", "fee": 40, "prizes": [250, 110, 40], "start": [-130, 300], "heading": -1.5708, "tops": [16.6, 15.7, 14.6],
+        "gates": [[-225, 300], [-405, 255], [-405, 195], [-405, 90], [-315, 90], [-225, 90], [-225, 195], [-225, 300], [-150, 300]] },
+      { "id": "colony", "name": "Colony Climb", "fee": 60, "prizes": [400, 170, 60], "start": [-600, -60], "heading": 3.1416, "tops": [18.2, 17, 15.8],
+        "gates": [[-600, -135], [-600, -225], [-502, -375], [-315, -375], [-158, -330], [-90, -330], [-90, -225], [-315, -225], [-405, -225]] },
+      { "id": "long-mile", "name": "The Long Mile", "fee": 100, "prizes": [700, 300, 100], "start": [-130, -330], "heading": 1.5708, "tops": [19.8, 18.6, 17.2],
+        "gates": [[-90, -330], [185, -330], [365, -330], [545, -195], [545, -45], [545, 120], [365, 300], [185, 300], [-90, 300], [-200, 300]] }
+    ]
+  },
+  "lanterns": {
+    "reach": 1.7, "each": 25,
+    "sets": [{ "count": 10, "cash": 300, "note": "Ten lanterns. Oriel says the drowned can see their way to the door now." }, { "count": 20, "cash": 1000, "coat": "lantern", "note": "All twenty lit. There is a coat for you at the tailor's, paid for by nobody." }],
+    "at": [[-344, 369], [-621, 284], [6, 340], [39, 197], [-172, 132], [-55, -144], [-425, -20], [-640, 12], [-467, -321], [16, -384], [-257, -275], [-580, -195], [371, 6], [351, -400], [598, -296], [147, -142], [143, 326], [138, 60], [296, 266], [523, 205]]
+  }
+}

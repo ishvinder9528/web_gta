@@ -1,0 +1,22 @@
+[
+  {"tool":"pistol","at":[-210,310]},
+  {"tool":"shotgun","at":[-170,367]},
+  {"tool":"rifle","at":[-217,32]},
+  {"tool":"flare","at":[-160,18]},
+  {"tool":"smoke","at":[-437,-191]},
+  {"tool":"pistol","at":[-400,-273]},
+  {"tool":"shotgun","at":[312,-117]},
+  {"tool":"rifle","at":[353,-96]},
+  {"tool":"flare","at":[262,307]},
+  {"tool":"smoke","at":[364,310]},
+  {"tool":"shotgun","at":[-327,165]},
+  {"tool":"rifle","at":[-290,158]},
+  {"tool":"flare","at":[-33,-323]},
+  {"tool":"smoke","at":[-85,-298]},
+  {"tool":"pistol","at":[371,-313]},
+  {"tool":"shotgun","at":[441,-339]},
+  {"tool":"rifle","at":[172,279]},
+  {"tool":"flare","at":[194,309]},
+  {"tool":"smoke","at":[-480,3]},
+  {"tool":"pistol","at":[-360,9]}
+]

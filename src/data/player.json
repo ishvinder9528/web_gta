@@ -1,0 +1,15 @@
+{
+  "radius": 0.3,
+  "height": 1.7,
+  "walkSpeed": 3.3,
+  "sprintSpeed": 6.4,
+  "acceleration": 150,
+  "deceleration": 60,
+  "turnRate": 60,
+  "gravity": 22,
+  "stepHeight": 0.32,
+  "stamina": { "max": 100, "sprintDrain": 20, "regen": 24, "regenDelay": 0.7, "recoverAt": 25 },
+  "roll": { "duration": 0.46, "startSpeed": 8.4, "endSpeed": 4, "cost": 18, "cooldown": 0.2 },
+  "vault": { "duration": 0.42, "minHeight": 0.4, "maxHeight": 1.15, "maxThickness": 1.0, "reach": 0.6, "cost": 6 },
+  "swim": { "speed": 1.7, "acceleration": 6, "submersion": 0.95, "wadeDepth": 0.8, "climbReach": 1.25 }
+}

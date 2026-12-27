@@ -1,0 +1,8 @@
+{
+  "followRate": 7.5,
+  "verticalRate": 4,
+  "zoomOutMax": 0.25,
+  "zoomRate": 2,
+  "driving": { "lookAheadSeconds": 0.68, "lookAheadMax": 13.5, "lookAheadRate": 3, "zoomStartSpeed": 5, "zoomFullSpeed": 17 },
+  "onFoot": { "lookAheadSeconds": 0.12, "lookAheadMax": 0.8, "lookAheadRate": 4, "zoomStartSpeed": 50, "zoomFullSpeed": 60 }
+}

@@ -1,0 +1,75 @@
+{
+  "seed": 7204,
+  "spawn": [-2, 0, 10.5],
+  "bounds": { "min": [-42, -38], "max": [42, 40] },
+  "water": [{ "min": [-90, 16], "max": [90, 90], "surface": -0.9, "bed": -3.2 }],
+  "ground": [
+    { "min": [-90, -90], "max": [90, 9], "top": 0, "surface": "earth", "color": "#5d8a62" },
+    { "min": [-90, 9], "max": [90, 16], "top": 0, "surface": "paving", "color": "#8f9a92" }
+  ],
+  "decals": [
+    { "min": [-90, -2], "max": [90, 6], "lift": 0.02, "surface": "asphalt", "color": "#5a6680" },
+    { "min": [-14, -90], "max": [-7, -2], "lift": 0.02, "surface": "asphalt", "color": "#5a6680" },
+    { "min": [-90, -1.75], "max": [-14.4, -1.6], "lift": 0.03, "surface": "paint", "color": "#d9d6bb" },
+    { "min": [-6.6, -1.75], "max": [90, -1.6], "lift": 0.03, "surface": "paint", "color": "#d9d6bb" },
+    { "min": [-90, 5.6], "max": [90, 5.75], "lift": 0.03, "surface": "paint", "color": "#d9d6bb" }
+  ],
+  "dashes": [
+    { "from": [-88, 2], "to": [88, 2], "length": 2, "gap": 2.5, "width": 0.16, "color": "#e9c56a" },
+    { "from": [-10.5, -88], "to": [-10.5, -5], "length": 2, "gap": 2.5, "width": 0.16, "color": "#e9c56a" }
+  ],
+  "crossings": [{ "min": [-5.2, -1.4], "max": [-2.4, 5.4], "stripe": 0.55, "color": "#d9d6bb" }],
+  "kerbs": [
+    { "min": [-90, 6], "max": [90, 9], "height": 0.14, "color": "#a9aca0" },
+    { "min": [-90, -5], "max": [-14, -2], "height": 0.14, "color": "#a9aca0" },
+    { "min": [-7, -5], "max": [90, -2], "height": 0.14, "color": "#a9aca0" }
+  ],
+  "buildings": [
+    { "min": [1, -18], "max": [15, -6], "height": 5.6, "wall": "brick", "color": "#b3573f", "roof": "gable", "roofColor": "#4d6f86", "rise": 2.2, "door": "roller", "doorColor": "#2f7f7c", "windows": 5 },
+    { "min": [-6, -14], "max": [0, -6], "height": 4.2, "wall": "plaster", "color": "#e0a94a", "roof": "flat", "roofColor": "#9a6a55", "rise": 0.5, "door": "shop", "doorColor": "#4b3a78", "windows": 2, "awning": "#cf4f3c", "lit": true },
+    { "min": [17, -20], "max": [31, -6], "height": 9, "wall": "brick", "color": "#99483d", "roof": "flat", "roofColor": "#5a6a78", "rise": 0.7, "door": "roller", "doorColor": "#4b4f7d", "windows": 6, "storeys": 3 },
+    { "min": [33, -17], "max": [44, -6], "height": 6, "wall": "plaster", "color": "#5fa59d", "roof": "gable", "roofColor": "#a3503c", "rise": 2, "door": "shop", "doorColor": "#6b3f2d", "windows": 4, "lit": true },
+    { "min": [-24, -15], "max": [-15.5, -6], "height": 7.4, "wall": "plaster", "color": "#6f79b8", "roof": "flat", "roofColor": "#7d8a86", "rise": 0.6, "door": "shop", "doorColor": "#c67f1f", "windows": 3, "storeys": 2, "awning": "#e9a52c", "lit": true },
+    { "min": [-37, -16], "max": [-26, -6], "height": 5.4, "wall": "plaster", "color": "#d98a6a", "roof": "gable", "roofColor": "#3f6f76", "rise": 2, "door": "shop", "doorColor": "#2f5f7c", "windows": 4 },
+    { "min": [14, 9.2], "max": [23, 14], "height": 4.4, "wall": "corrugated", "color": "#3f8f90", "roof": "gable", "roofColor": "#b3573f", "rise": 1.5, "door": "roller", "doorColor": "#e0a94a", "windows": 3 },
+    { "min": [-31, 9.4], "max": [-24, 14], "height": 3.6, "wall": "corrugated", "color": "#7a6fb0", "roof": "gable", "roofColor": "#4d6f86", "rise": 1.2, "door": "roller", "doorColor": "#b3573f", "windows": 2 },
+    { "min": [-30, -34], "max": [-16, -22], "height": 8, "wall": "brick", "color": "#a65140", "roof": "flat", "roofColor": "#5a6a78", "rise": 0.6, "door": "roller", "doorColor": "#2f7f7c", "windows": 6, "storeys": 2 },
+    { "min": [-5, -34], "max": [12, -22], "height": 7, "wall": "plaster", "color": "#c9b58a", "roof": "gable", "roofColor": "#a3503c", "rise": 2.6, "door": "shop", "doorColor": "#4b3a78", "windows": 6, "storeys": 2, "lit": true }
+  ],
+  "walls": [
+    { "min": [-22, 14.7], "max": [-6, 15.0], "height": 0.8, "color": "#c9a184" },
+    { "min": [1.5, 14.7], "max": [8.5, 15.0], "height": 0.8, "color": "#c9a184" },
+    { "min": [-12, 9.6], "max": [-11.7, 13.2], "height": 0.8, "color": "#c9a184" },
+    { "min": [15, 14.7], "max": [40, 15.0], "height": 0.8, "color": "#c9a184" }
+  ],
+  "jetties": [{ "min": [-4.5, 16], "max": [0, 30], "top": 0, "color": "#a07a5c" }],
+  "slipways": [{ "min": [9.5, 16], "max": [14, 23], "drop": 3.0, "color": "#7f8f8c" }],
+  "crates": [
+    { "at": [5, 11.6], "size": 1.0, "color": "#c08a4a" }, { "at": [6.1, 11.9], "size": 1.0, "color": "#a9713f" },
+    { "at": [5.6, 11.75], "size": 0.8, "color": "#d19a55", "base": 1.0 }, { "at": [6.9, 13.3], "size": 0.75, "color": "#3f8f90" },
+    { "at": [-3.8, 27.8], "size": 0.9, "color": "#c08a4a" }, { "at": [-17, 12], "size": 1.05, "color": "#5b63a0" },
+    { "at": [-18.2, 12.2], "size": 1.05, "color": "#c08a4a" }, { "at": [26, 12], "size": 1.0, "color": "#b3573f" }
+  ],
+  "barrels": [
+    { "at": [1.6, 13.4], "color": "#3d5fa0" }, { "at": [2.4, 13.9], "color": "#cf4f3c" },
+    { "at": [-20.5, 13.6], "color": "#3f8f90" }, { "at": [28, 13.4], "color": "#e0a94a" }, { "at": [28.8, 13], "color": "#3d5fa0" }
+  ],
+  "bollards": [[-5.4, 16], [0.8, 16], [-4.1, 22], [-0.4, 22], [-4.1, 29.4], [-0.4, 29.4]],
+  "lamps": [
+    { "at": [-7.4, 8.5], "color": "#ffc861" }, { "at": [8.5, 8.5], "color": "#ffc861" },
+    { "at": [25, 8.5], "color": "#ffc861" }, { "at": [-24, 8.5], "color": "#ffc861" }
+  ],
+  "lanternStrings": [
+    { "from": [-6.2, 3.3, -4.0], "to": [0.4, 3.3, -4.0], "count": 6, "colors": ["#ff9d4a", "#ffcf5a", "#ff7b5c"] }
+  ],
+  "stalls": [
+    { "at": [-14.5, 11.3], "size": [2.6, 1.5], "color": "#8a5a40", "awning": ["#e9a52c", "#f0e2bd"] }
+  ],
+  "trees": [
+    { "at": [11.2, 12.2], "kind": "palm" }, { "at": [-9.5, 14], "kind": "palm" }, { "at": [31, 13.6], "kind": "palm" },
+    { "at": [-22.8, 13.6], "kind": "palm" }, { "at": [16, -4.3], "kind": "rainTree" }, { "at": [-14.8, -18.5], "kind": "rainTree" },
+    { "at": [-5.6, -18], "kind": "rainTree" }, { "at": [32, -4.6], "kind": "rainTree" }, { "at": [-25, -4.3], "kind": "rainTree" },
+    { "at": [0.5, -5.4], "kind": "shrub" }, { "at": [15.8, -7], "kind": "shrub" }, { "at": [-15, -4.6], "kind": "shrub" },
+    { "at": [24.2, 13.6], "kind": "shrub" }, { "at": [-6.4, -15], "kind": "shrub" }, { "at": [36, 13], "kind": "palm" }, { "at": [-36, 12], "kind": "rainTree" }
+  ]
+}

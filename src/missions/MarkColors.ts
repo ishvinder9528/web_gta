@@ -1,0 +1,13 @@
+import type { MarkKind } from './Stage';
+
+export type MarkColors = Readonly<Record<MarkKind, string>>;
+
+/** One colour and one shape for each kind of place, so that neither has to be told apart alone. */
+export const MARK_COLORS: MarkColors = {
+  story: '#ffc53a', goal: '#ffc53a', item: '#ffe7a0', gate: '#7fe0d4', shop: '#5fc7bc', house: '#8f9cf0', race: '#ff7a5a', fare: '#f3ead0',
+};
+/** The same, in colours that differ in brightness and along blue to yellow, which nearly everyone can see. */
+export const SAFE_COLORS: MarkColors = {
+  story: '#f7e63b', goal: '#f7e63b', item: '#ffffff', gate: '#8fd8ff', shop: '#7cc8ff', house: '#4f6bff', race: '#e0700f', fare: '#ffffff',
+};
+export const markColors = (safe: boolean): MarkColors => (safe ? SAFE_COLORS : MARK_COLORS);

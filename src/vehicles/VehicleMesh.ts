@@ -1,0 +1,252 @@
+import type { FaceStyle } from '../render/MeshBuilder';
+import { BodyKit, CHROME, DARK, RUBBER, type VehicleGeometry } from './BodyKit';
+import type { ModelId, VehicleSpec } from './VehicleData';
+
+const CREAM = '#e6dcc0', AMBER = '#e98a35', SEAT = '#6b4a3c', CANVAS = '#b9a878', TIMBER = '#a9794a', LEAD = '#7d8791';
+
+/** Low-poly model of a vehicle. Origin at ground level under the middle, facing +z. */
+export function buildVehicle(spec: VehicleSpec, color: string, id: number): VehicleGeometry {
+  const kit = new BodyKit(spec, color, id);
+  MODELS[spec.id](kit);
+  return kit.build();
+}
+
+/** Bumpers at both ends, which are always the first things to come off. */
+function bumpers(k: BodyKit, y: number, color = CHROME, height = 0.13): void {
+  for (const end of [1, -1]) k.loose(9, () => k.box(0, y, end * (k.L + 0.02), k.W * 1.9, height, 0.12, { color, id: k.id, outline: true }));
+}
+
+/** A door skin laid over each flank. */
+function doors(k: BodyKit, x: number, low: number, high: number, rear: number, front: number): void {
+  for (const side of [1, -1]) k.loose(16, () => {
+    k.box(side * x, (low + high) / 2, (rear + front) / 2, 0.05, high - low, front - rear, k.paint);
+    k.box(side * (x + 0.03), high - 0.12, rear + 0.16, 0.03, 0.05, 0.16, { color: CHROME, id: k.id });
+  });
+}
+
+const plate = (k: BodyKit, y: number, z: number): void => k.box(0, y, z, 0.42, 0.13, 0.08, { color: '#e8e0c4', id: k.id });
+const mirrors = (k: BodyKit, x: number, y: number, z: number, style: FaceStyle): void => k.pair(x, y, z, 0.16, 0.14, 0.1, style);
+
+const MODELS: Record<ModelId, (k: BodyKit) => void> = {
+  rickshaw(k) {
+    const { L, W, H, paint, shade } = k;
+    k.loft([{ z: -L + 0.05, low: 0.24, high: 0.38, wide: W - 0.06, narrow: W - 0.03 }, { z: 0.5, low: 0.24, high: 0.38, wide: W - 0.06, narrow: W - 0.03 }, { z: L - 0.1, low: 0.26, high: 0.38, wide: 0.24, narrow: 0.26 }], shade);
+    // Tub at the back, open sides, and a narrow nose over the single front wheel.
+    k.loft([{ z: -L, low: 0.38, high: 0.86, wide: W - 0.05, narrow: W - 0.1 }, { z: -L + 0.2, low: 0.38, high: 0.92, wide: W, narrow: W - 0.04 }, { z: -0.35, low: 0.38, high: 0.92, wide: W, narrow: W - 0.04 }], paint);
+    k.loft([{ z: 0.42, low: 0.38, high: 0.92, wide: W - 0.06, narrow: W - 0.1 }, { z: 0.72, low: 0.38, high: 0.9, wide: W - 0.14, narrow: W - 0.2 }, { z: L - 0.05, low: 0.4, high: 0.74, wide: 0.24, narrow: 0.2 }], paint);
+    k.box(0, 0.62, -0.18, W * 1.7, 0.16, 0.5, { color: SEAT, id: k.id });
+    k.box(0, 0.6, 0.24, 0.5, 0.14, 0.3, { color: SEAT, id: k.id });
+    k.panel({ x: W - 0.12, y: 0.92, z: 0.62 }, { x: -W + 0.12, y: 0.92, z: 0.62 }, { x: -W + 0.16, y: H - 0.24, z: 0.44 }, { x: W - 0.16, y: H - 0.24, z: 0.44 }, k.glass, { x: 0, y: 1.1, z: -0.4 });
+    for (const [x, z] of [[W - 0.09, 0.5], [W - 0.07, -0.42], [W - 0.07, -L + 0.12]] as const) k.pair(x, 1.2, z, 0.06, 0.62, 0.06, { color: DARK, id: k.id });
+    k.loose(14, () => {
+      k.loft([{ z: -L + 0.02, low: H - 0.28, high: H - 0.08, wide: W, narrow: W - 0.14 }, { z: -L + 0.3, low: H - 0.26, high: H, wide: W + 0.02, narrow: W - 0.12 }, { z: 0.3, low: H - 0.26, high: H, wide: W + 0.02, narrow: W - 0.14 }, { z: 0.62, low: H - 0.26, high: H - 0.12, wide: W - 0.06, narrow: W - 0.2 }], { color: CREAM, id: k.id, outline: true });
+      k.box(0, 1.16, -L + 0.06, W * 1.7, 0.5, 0.05, { color: CREAM, id: k.id, outline: true });
+    });
+    k.loose(5, () => k.box(0, 0.6, L - 0.02, 0.3, 0.24, 0.12, { color: '#fff0b8', id: k.id, emissive: 0.8, outline: true }));
+    k.loose(6, () => k.box(0, 0.36, -L - 0.02, W * 1.8, 0.1, 0.1, { color: CHROME, id: k.id, outline: true }));
+    k.brake(W - 0.18, 0.6, -L + 0.01, 0.16, 0.14);
+    plate(k, 0.52, -L);
+  },
+
+  scooter(k) {
+    const { L, paint, shade } = k;
+    k.box(0, 0.32, -0.02, 0.3, 0.1, 0.72, shade);
+    // Engine cowl under the seat.
+    k.loft([{ z: -L + 0.06, low: 0.36, high: 0.6, wide: 0.12, narrow: 0.1 }, { z: -0.62, low: 0.32, high: 0.7, wide: 0.21, narrow: 0.15 }, { z: -0.2, low: 0.32, high: 0.7, wide: 0.19, narrow: 0.14 }], paint);
+    k.loft([{ z: -0.8, low: 0.7, high: 0.8, wide: 0.13, narrow: 0.1 }, { z: -0.5, low: 0.7, high: 0.82, wide: 0.16, narrow: 0.13 }, { z: -0.08, low: 0.68, high: 0.76, wide: 0.13, narrow: 0.1 }], { color: SEAT, id: k.id, outline: true });
+    // Leg shield leaning back over the front wheel.
+    k.loose(6, () => k.box(0, 0.6, 0.45, 0.46, 0.66, 0.07, paint, 0.22));
+    k.box(0, 0.74, 0.42, 0.09, 0.62, 0.09, { color: CHROME, id: k.id }, 0.24);
+    k.loose(4, () => k.box(0, 0.44, 0.66, 0.16, 0.12, 0.44, paint));
+    k.box(0, 1.0, 0.33, 0.66, 0.06, 0.07, shade);
+    k.loose(3, () => {
+      k.box(0, 0.98, 0.42, 0.22, 0.16, 0.14, paint);
+      k.box(0, 0.98, 0.5, 0.14, 0.11, 0.04, { color: '#fff0b8', id: k.id, emissive: 0.9 });
+    });
+    k.pair(0.3, 1.1, 0.3, 0.1, 0.08, 0.03, { color: CHROME, id: k.id });
+    k.brake(0, 0.56, -L + 0.06, 0.14, 0.08);
+  },
+
+  hatch(k) {
+    const { L, W, H, paint, shade } = k;
+    k.loft([{ z: -L + 0.08, low: 0.24, high: 0.42, wide: W - 0.08, narrow: W - 0.03 }, { z: L - 0.08, low: 0.24, high: 0.42, wide: W - 0.08, narrow: W - 0.03 }], shade);
+    k.loft([
+      { z: -L, low: 0.42, high: 0.88, wide: W - 0.05, narrow: W - 0.12 }, { z: -L + 0.2, low: 0.42, high: 0.92, wide: W, narrow: W - 0.06 },
+      { z: 0.72, low: 0.42, high: 0.92, wide: W, narrow: W - 0.06 }, { z: L - 0.22, low: 0.42, high: 0.8, wide: W, narrow: W - 0.1 }, { z: L, low: 0.42, high: 0.68, wide: W - 0.08, narrow: W - 0.17 },
+    ], paint);
+    k.cabin({ rear: -L + 0.12, front: 0.74, roofRear: -L + 0.42, roofFront: 0.14, base: 0.91, top: H, belt: W - 0.09, roof: W - 0.24, windows: [[0.08, 0.45], [0.52, 0.92]] });
+    doors(k, W - 0.01, 0.46, 0.88, -0.5, 0.6);
+    k.loose(13, () => k.box(0, 0.88, 1.22, W * 1.62, 0.05, 0.8, paint, 0.12));
+    bumpers(k, 0.4, DARK, 0.16);
+    k.headlamps(W - 0.28, 0.56, L - 0.03, 0.24, 0.2);
+    k.pair(W - 0.1, 0.52, L - 0.12, 0.1, 0.1, 0.12, { color: AMBER, id: k.id });
+    k.brake(W - 0.2, 0.64, -L + 0.02, 0.18, 0.26);
+    plate(k, 0.56, -L + 0.01);
+    mirrors(k, W + 0.05, 0.94, 0.58, paint);
+  },
+
+  saloon(k) {
+    const { L, W, H, paint, shade } = k;
+    k.loft([{ z: -L + 0.08, low: 0.24, high: 0.42, wide: W - 0.08, narrow: W - 0.03 }, { z: L - 0.08, low: 0.24, high: 0.42, wide: W - 0.08, narrow: W - 0.03 }], shade);
+    k.loft([
+      { z: -L, low: 0.42, high: 0.84, wide: W - 0.06, narrow: W - 0.14 }, { z: -L + 0.22, low: 0.42, high: 0.91, wide: W, narrow: W - 0.07 },
+      { z: -0.95, low: 0.42, high: 0.93, wide: W, narrow: W - 0.06 }, { z: 0.8, low: 0.42, high: 0.91, wide: W, narrow: W - 0.06 },
+      { z: L - 0.25, low: 0.42, high: 0.8, wide: W, narrow: W - 0.08 }, { z: L, low: 0.42, high: 0.7, wide: W - 0.07, narrow: W - 0.15 },
+    ], paint);
+    k.cabin({ rear: -1.32, front: 0.82, roofRear: -0.95, roofFront: 0.2, base: 0.9, top: H, belt: W - 0.1, roof: W - 0.27, windows: [[0.09, 0.47], [0.53, 0.93]] });
+    doors(k, W - 0.01, 0.46, 0.88, -0.2, 0.7);
+    k.loose(15, () => k.box(0, 0.88, 1.36, W * 1.68, 0.05, 0.96, paint, 0.09));
+    k.loose(12, () => k.box(0, 0.94, -1.66, W * 1.64, 0.05, 0.62, paint, -0.05));
+    bumpers(k, 0.4);
+    k.box(0, 0.53, L - 0.03, W * 0.95, 0.13, 0.08, { color: DARK, id: k.id });
+    k.headlamps(W - 0.32, 0.55, L - 0.03);
+    k.pair(W - 0.12, 0.54, L - 0.1, 0.1, 0.12, 0.12, { color: AMBER, id: k.id });
+    k.brake(W - 0.26, 0.64, -L + 0.02, 0.32, 0.15);
+    plate(k, 0.6, -L + 0.01);
+    mirrors(k, W + 0.05, 0.94, 0.66, paint);
+  },
+
+  van(k) {
+    const { L, W, H, paint, shade } = k;
+    k.loft([{ z: -L + 0.06, low: 0.28, high: 0.5, wide: W - 0.08, narrow: W - 0.03 }, { z: L - 0.06, low: 0.28, high: 0.5, wide: W - 0.08, narrow: W - 0.03 }], shade);
+    k.loft([{ z: -L, low: 0.5, high: 1.12, wide: W, narrow: W - 0.02 }, { z: 1.4, low: 0.5, high: 1.12, wide: W, narrow: W - 0.03 }, { z: L - 0.12, low: 0.5, high: 0.98, wide: W, narrow: W - 0.09 }, { z: L, low: 0.5, high: 0.86, wide: W - 0.05, narrow: W - 0.14 }], paint);
+    k.cabin({ rear: -L + 0.01, front: L - 0.4, roofRear: -L + 0.06, roofFront: L - 1.12, base: 1.11, top: H, belt: W - 0.03, roof: W - 0.12, windows: [[0.72, 0.95]], solidRear: true });
+    // A painted band and roof bars.
+    k.pair(W + 0.005, 0.84, -0.5, 0.02, 0.18, 3.3, { color: k.color === '#c98a5a' ? CREAM : '#c9503c', id: k.id });
+    for (const side of [1, -1]) k.loose(22, () => {
+      k.box(side * (W / 2 - 0.02), 1.32, -L - 0.03, W - 0.1, 1.4, 0.06, paint);
+      k.box(side * (W / 2 - 0.02), 1.6, -L - 0.07, W - 0.36, 0.44, 0.03, k.glass);
+    });
+    k.loose(14, () => {
+      for (const z of [-1.7, -0.9, -0.1]) k.box(0, H + 0.07, z, W * 1.7, 0.06, 0.08, { color: LEAD, id: k.id, outline: true });
+      k.pair(W - 0.16, H + 0.07, -0.9, 0.06, 0.06, 1.8, { color: LEAD, id: k.id, outline: true });
+    });
+    bumpers(k, 0.44, DARK, 0.18);
+    k.headlamps(W - 0.26, 0.7, L - 0.02, 0.26, 0.22);
+    k.box(0, 0.7, L - 0.02, W * 0.9, 0.18, 0.08, { color: DARK, id: k.id });
+    k.brake(W - 0.1, 0.76, -L - 0.04, 0.14, 0.34);
+    mirrors(k, W + 0.1, 1.32, 1.42, shade);
+  },
+
+  truck(k) {
+    const { L, W, H, paint, shade } = k;
+    const nose = L - 1.75;
+    k.box(0, 0.62, -0.1, W * 1.1, 0.26, L * 2 - 0.3, shade);
+    // Cab.
+    k.loft([{ z: nose, low: 0.5, high: 1.42, wide: W - 0.04, narrow: W - 0.06 }, { z: L - 0.2, low: 0.5, high: 1.4, wide: W - 0.04, narrow: W - 0.08 }, { z: L, low: 0.5, high: 1.24, wide: W - 0.08, narrow: W - 0.16 }], paint);
+    k.cabin({ rear: nose + 0.02, front: L - 0.12, roofRear: nose + 0.06, roofFront: L - 0.5, base: 1.4, top: H, belt: W - 0.09, roof: W - 0.2, windows: [[0.24, 0.9]] });
+    k.box(0, 0.92, L, W * 1.2, 0.44, 0.08, { color: DARK, id: k.id });
+    for (const y of [0.8, 0.94, 1.08]) k.box(0, y, L + 0.04, W * 1.1, 0.05, 0.04, { color: CHROME, id: k.id });
+    // Open bed: timber floor, slatted sides and a tailgate.
+    const back = -L + 0.05, front = nose - 0.12, mid = (back + front) / 2, long = front - back;
+    k.box(0, 0.92, mid, W * 1.96, 0.1, long, { color: TIMBER, id: k.id, outline: true });
+    k.box(0, 1.42, front, W * 1.96, 0.94, 0.08, paint);
+    for (const side of [1, -1]) k.loose(30, () => {
+      k.box(side * (W - 0.05), 1.2, mid, 0.08, 0.46, long, paint);
+      for (let i = 0; i <= 4; i++) k.box(side * W, 1.2, back + 0.12 + (i * (long - 0.24)) / 4, 0.08, 0.5, 0.1, { color: DARK, id: k.id });
+    });
+    k.loose(26, () => k.box(0, 1.2, back, W * 1.9, 0.46, 0.08, paint));
+    k.loose(20, () => k.box(0, 0.56, L + 0.06, W * 1.96, 0.24, 0.14, { color: LEAD, id: k.id, outline: true }));
+    k.headlamps(W - 0.24, 0.8, L + 0.01, 0.26, 0.24);
+    k.pair(W - 0.2, 1.14, L, 0.18, 0.12, 0.1, { color: AMBER, id: k.id });
+    k.brake(W - 0.22, 0.72, back - 0.03, 0.3, 0.16);
+    mirrors(k, W + 0.08, 1.72, L - 0.42, shade);
+  },
+
+  minibus(k) {
+    const { L, W, H, paint, shade } = k;
+    const roof = k.color === CREAM ? '#3f8f90' : CREAM;
+    k.loft([{ z: -L + 0.06, low: 0.32, high: 0.54, wide: W - 0.08, narrow: W - 0.03 }, { z: L - 0.06, low: 0.32, high: 0.54, wide: W - 0.08, narrow: W - 0.03 }], shade);
+    k.loft([{ z: -L, low: 0.54, high: 1.24, wide: W - 0.02, narrow: W - 0.05 }, { z: L - 0.14, low: 0.54, high: 1.22, wide: W, narrow: W - 0.05 }, { z: L, low: 0.54, high: 1.06, wide: W - 0.05, narrow: W - 0.12 }], paint);
+    k.cabin({ rear: -L + 0.02, front: L - 0.08, roofRear: -L + 0.14, roofFront: L - 0.62, base: 1.22, top: H - 0.08, belt: W - 0.06, roof: W - 0.14, windows: [[0.03, 0.19], [0.22, 0.38], [0.41, 0.57], [0.6, 0.75], [0.79, 0.95]], roofStyle: { color: roof, id: k.id, outline: true } });
+    k.pair(W + 0.005, 0.96, -0.1, 0.02, 0.14, L * 1.85, { color: roof, id: k.id });
+    // Folding door on the kerb side, a hatch, and the roof rack.
+    k.loose(20, () => {
+      k.box(W + 0.01, 1.2, 1.5, 0.05, 1.3, 0.72, paint);
+      k.box(W + 0.04, 1.5, 1.5, 0.03, 0.54, 0.52, k.glass);
+    });
+    k.loose(18, () => k.box(0, 0.94, -L - 0.03, W * 1.6, 0.66, 0.06, paint));
+    k.loose(16, () => {
+      k.box(0, H - 0.01, -0.6, W * 1.5, 0.07, 2.4, { color: LEAD, id: k.id, outline: true });
+      k.box(0.3, H + 0.16, -1.1, 0.8, 0.28, 0.6, { color: SEAT, id: k.id, outline: true });
+      k.box(-0.35, H + 0.13, -0.3, 0.6, 0.22, 0.5, { color: '#5b63a0', id: k.id, outline: true });
+    });
+    bumpers(k, 0.46, CHROME, 0.18);
+    k.headlamps(W - 0.3, 0.78, L - 0.01, 0.28, 0.24);
+    k.box(0, 0.8, L - 0.01, W * 0.8, 0.16, 0.08, { color: DARK, id: k.id });
+    k.brake(W - 0.14, 0.92, -L - 0.01, 0.16, 0.36);
+    mirrors(k, W + 0.1, 1.5, L - 0.5, shade);
+  },
+
+  coupe(k) {
+    const { L, W, H, paint, shade } = k;
+    k.loft([{ z: -L + 0.06, low: 0.18, high: 0.34, wide: W - 0.06, narrow: W - 0.02 }, { z: L - 0.04, low: 0.16, high: 0.32, wide: W - 0.1, narrow: W - 0.05 }], shade);
+    // A wedge: high tail, long low nose, wide hips.
+    k.loft([
+      { z: -L, low: 0.34, high: 0.82, wide: W - 0.07, narrow: W - 0.16 }, { z: -L + 0.3, low: 0.34, high: 0.86, wide: W, narrow: W - 0.1 },
+      { z: -0.6, low: 0.34, high: 0.82, wide: W, narrow: W - 0.09 }, { z: 0.6, low: 0.34, high: 0.77, wide: W - 0.04, narrow: W - 0.11 },
+      { z: L - 0.4, low: 0.34, high: 0.62, wide: W, narrow: W - 0.12 }, { z: L, low: 0.3, high: 0.46, wide: W - 0.12, narrow: W - 0.24 },
+    ], paint);
+    k.cabin({ rear: -1.55, front: 0.72, roofRear: -0.72, roofFront: -0.08, base: 0.78, top: H, belt: W - 0.17, roof: W - 0.36, windows: [[0.34, 0.92]] });
+    // Twin stripes, side vents and the tail wing.
+    k.pair(0.16, 0.735, 0.98, 0.14, 0.03, 0.74, { color: k.color === '#e9efe2' ? '#d8563a' : '#e9efe2', id: k.id });
+    k.pair(W - 0.01, 0.56, -0.72, 0.05, 0.2, 0.34, { color: DARK, id: k.id });
+    k.loose(8, () => {
+      k.box(0, 1.06, -L + 0.18, W * 1.8, 0.05, 0.3, paint, -0.1);
+      k.pair(W - 0.36, 0.95, -L + 0.2, 0.06, 0.2, 0.16, shade);
+    });
+    doors(k, W - 0.02, 0.38, 0.74, -0.42, 0.62);
+    k.loose(13, () => k.box(0, 0.7, 1.16, W * 1.5, 0.04, 0.78, paint, 0.17));
+    k.loose(8, () => k.box(0, 0.28, L, W * 1.75, 0.16, 0.16, shade));
+    k.loose(8, () => k.box(0, 0.42, -L - 0.01, W * 1.8, 0.18, 0.12, shade));
+    k.headlamps(W - 0.4, 0.47, L - 0.1, 0.3, 0.09);
+    k.brake(W - 0.36, 0.68, -L + 0.02, 0.46, 0.1);
+    mirrors(k, W + 0.02, 0.84, 0.46, paint);
+  },
+
+  jeep(k) {
+    const { L, W, H, paint, shade } = k;
+    k.loft([{ z: -L + 0.05, low: 0.32, high: 0.52, wide: W - 0.12, narrow: W - 0.05 }, { z: L - 0.05, low: 0.32, high: 0.52, wide: W - 0.12, narrow: W - 0.05 }], shade);
+    k.loft([{ z: -L, low: 0.52, high: 1.06, wide: W - 0.03, narrow: W - 0.05 }, { z: 0.58, low: 0.52, high: 1.06, wide: W - 0.03, narrow: W - 0.05 }], paint);
+    // Square bonnet between flat wings.
+    k.loft([{ z: 0.56, low: 0.52, high: 1.08, wide: W - 0.24, narrow: W - 0.28 }, { z: L - 0.04, low: 0.52, high: 1.0, wide: W - 0.3, narrow: W - 0.34 }], paint);
+    for (const side of [1, -1]) k.loose(9, () => k.box(side * (W - 0.13), 0.84, 1.3, 0.3, 0.07, 1.16, paint));
+    k.cabin({ rear: -L + 0.04, front: 0.6, roofRear: -L + 0.08, roofFront: 0.36, base: 1.05, top: H, belt: W - 0.07, roof: W - 0.13, windows: [[0.06, 0.36], [0.42, 0.66], [0.72, 0.96]], roofStyle: { color: CANVAS, id: k.id, outline: true } });
+    // Patrol markings: a pale band and a two-colour lamp bar.
+    k.pair(W - 0.01, 0.82, -0.7, 0.03, 0.16, 2.4, { color: '#e9efe2', id: k.id });
+    k.loose(6, () => {
+      k.box(0, H + 0.05, -0.05, 1.1, 0.06, 0.2, shade);
+      k.box(0.3, H + 0.13, -0.05, 0.4, 0.13, 0.2, { color: '#d8563a', id: k.id, emissive: 0.5, outline: true });
+      k.box(-0.3, H + 0.13, -0.05, 0.4, 0.13, 0.2, { color: '#4f7fd0', id: k.id, emissive: 0.5, outline: true });
+    });
+    k.loose(18, () => k.box(0.1, 1.0, -L - 0.12, 0.7, 0.7, 0.2, { color: RUBBER, id: k.id, outline: true }));
+    k.box(0, 0.78, L - 0.02, W * 0.9, 0.36, 0.06, { color: DARK, id: k.id });
+    k.loose(16, () => k.box(0, 0.5, L + 0.08, W * 1.8, 0.2, 0.14, { color: LEAD, id: k.id, outline: true }));
+    k.headlamps(W - 0.42, 0.8, L, 0.2, 0.2);
+    k.brake(W - 0.16, 0.76, -L, 0.16, 0.18);
+    mirrors(k, W + 0.06, 1.16, 0.5, shade);
+  },
+
+  speedboat(k) {
+    const { L, W, H, paint, shade } = k;
+    const hull = (low: number, high: number, grow: number): Parameters<BodyKit['loft']>[0] => [
+      { z: -L + 0.1, low, high, wide: W - 0.24 + grow, narrow: W - 0.04 }, { z: 0.6, low, high, wide: W - 0.24 + grow, narrow: W - 0.02 },
+      { z: 1.7, low: low + 0.06, high: high + 0.05, wide: W * 0.46 + grow, narrow: W * 0.72 }, { z: L, low: low + 0.3, high: high + 0.12, wide: 0.05, narrow: 0.12 },
+    ];
+    k.loft(hull(0, 0.5, 0), { color: CREAM, id: k.id, outline: true });
+    k.loft(hull(0.5, 0.76, 0.16), paint, { color: CREAM, id: k.id, outline: true });
+    // Cockpit: a dark well with a wheel, two seats and a raked screen.
+    k.box(0, 0.765, -0.5, W * 1.45, 0.02, 1.9, { color: SEAT, id: k.id });
+    k.pair(0.4, 0.88, -0.75, 0.5, 0.18, 0.5, { color: '#e9efe2', id: k.id, outline: true });
+    k.pair(0.4, 1.02, -1.02, 0.5, 0.34, 0.12, { color: '#e9efe2', id: k.id, outline: true });
+    k.box(0, 0.88, 0.42, W * 1.4, 0.22, 0.3, paint);
+    k.loose(7, () => k.panel({ x: W * 0.72, y: 0.98, z: 0.6 }, { x: -W * 0.72, y: 0.98, z: 0.6 }, { x: -W * 0.62, y: H, z: 0.3 }, { x: W * 0.62, y: H, z: 0.3 }, k.glass, { x: 0, y: 0.8, z: -1 }));
+    k.loose(26, () => {
+      k.box(0, 0.98, -L + 0.02, 0.42, 0.42, 0.44, shade);
+      k.box(0, 0.8, -L + 0.02, 0.44, 0.07, 0.46, { color: '#d8563a', id: k.id });
+      k.box(0, 0.4, -L - 0.04, 0.16, 0.8, 0.2, { color: LEAD, id: k.id, outline: true });
+    });
+    k.loose(5, () => k.pair(0.34, 0.92, 1.9, 0.04, 0.05, 0.9, { color: CHROME, id: k.id, outline: true }));
+    k.box(0, 0.93, L - 0.3, 0.12, 0.08, 0.1, { color: '#fff0b8', id: k.id, emissive: 0.9 });
+  },
+};
