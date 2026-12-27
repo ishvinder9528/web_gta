@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { assign, clash, keyName, readBindings, REBINDABLE, standardBindings } from '../src/core/Bindings';
 import { Input } from '../src/core/Input';
+import { Pace, type Verdict } from '../src/core/Pace';
 import type { Shelf } from '../src/save/Save';
 import { readSettings, Settings, standardSettings } from '../src/save/Settings';
 
@@ -39,6 +40,33 @@ describe('Settings', () => {
     s.watch((d) => heard.push(d.master));
     s.change((d) => { d.master = 0.5; });
     expect(heard).toEqual([standardSettings().master, 0.5]);
+  });
+});
+
+describe('Settings of the first version', () => {
+  it('keep a light picture that was asked for, and leave the rest to the game', () => {
+    expect(readSettings({ version: 1, light: true, shake: false })).toMatchObject({ version: 2, graphics: 'light', shake: false });
+    expect(readSettings({ version: 1, light: false }).graphics).toBe('auto');
+    expect(readSettings({ version: 2, graphics: 'splendid' }).graphics).toBe('auto');
+  });
+});
+
+describe('Turning the graphics down by itself', () => {
+  const play = (pace: Pace, seconds: number, frame: number): Verdict[] => Array.from({ length: Math.round(seconds / frame) }, () => pace.frame(frame)).filter((v) => v !== null);
+
+  it('leaves a computer alone that keeps up, hiccups and all', () => {
+    const pace = new Pace();
+    expect(play(pace, 30, 1 / 60)).toEqual([]);
+    expect([pace.frame(3), pace.frame(0.2), ...play(pace, 10, 1 / 60)].filter((v) => v !== null)).toEqual([]);
+  });
+  it('turns them down once when frames come slowly, and keeps that if it helps', () => {
+    const pace = new Pace();
+    expect(play(pace, 8, 1 / 30)).toEqual(['light']);
+    expect(play(pace, 60, 1 / 45)).toEqual([]);
+  });
+  it('gives the picture back when it was not the graphics', () => {
+    const pace = new Pace();
+    expect([...play(pace, 8, 1 / 30), ...play(pace, 30, 1 / 30)]).toEqual(['light', 'full']);
   });
 });
 

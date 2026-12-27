@@ -57,6 +57,11 @@ async function start(): Promise<void> {
   game.input.attach(window, canvas);
   // Browsers allow no sound before the player has touched something.
   for (const touch of ['keydown', 'pointerdown'] as const) addEventListener(touch, () => game.sound.wake(), { capture: true });
+  // Clicking another window leaves this one in view but without its keys.
+  if (!manual) {
+    addEventListener('blur', () => game.pause());
+    game.watchPace();
+  }
   document.addEventListener('visibilitychange', () => {
     game.sound.hide(document.hidden);
     if (document.hidden && !manual) game.pause();

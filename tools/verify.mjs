@@ -1097,7 +1097,9 @@ try {
     await shot('sound');
     await press('Escape');
     await pick('Comfort and display');
-    for (const label of ['Subtitles', 'Screen shake', 'Flashes', 'Colour-blind', 'Aim assist', 'Light graphics']) await pick(label);
+    for (const label of ['Subtitles', 'Screen shake', 'Flashes', 'Colour-blind', 'Aim assist']) await pick(label);
+    await pick('Graphics');
+    await pick('Graphics');
     await pick('Text size');
     await pick('Text size');
     await shot('comfort');
@@ -1181,7 +1183,7 @@ try {
     // What the light setting saves.
     const cost = (light) => page.evaluate((light) => {
       const g = window.monsoon, gl = g.pipeline.renderer.getContext(), px = new Uint8Array(4), times = [];
-      g.settings.change((d) => { d.light = light; });
+      g.settings.change((d) => { d.graphics = light ? 'light' : 'full'; });
       for (let i = 0; i < 240; i++) {
         const t = performance.now();
         g.frame(1 / 60);

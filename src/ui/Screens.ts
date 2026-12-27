@@ -1,7 +1,7 @@
 import { ACTIONS, assign, keyName, padName, standardBindings, type Action, type Bindings } from '../core/Bindings';
 import type { Input } from '../core/Input';
 import type { Menu, MenuItem } from '../missions/Menu';
-import { CHANNELS, TEXT_SIZES, type Channel, type Settings, type SettingsData, type TextSize } from '../save/Settings';
+import { CHANNELS, GRAPHICS, TEXT_SIZES, type Channel, type Graphics, type Settings, type SettingsData, type TextSize } from '../save/Settings';
 
 /** What the menus can ask of the game. */
 export interface Controls {
@@ -22,6 +22,7 @@ const GROUPS = { foot: 'on foot', wheel: 'at the wheel', both: 'anywhere' } as c
 const NAMES: Partial<Record<Action, string>> = { ...ACTIONS.foot, ...ACTIONS.wheel, ...ACTIONS.both };
 const SIZES = Object.keys(TEXT_SIZES) as TextSize[];
 const SIZE_NAMES: Record<TextSize, string> = { normal: 'Normal', large: 'Large', largest: 'Largest' };
+const GRAPHICS_NAMES: Record<Graphics, string> = { auto: 'Automatic', full: 'Full', light: 'Light' };
 type Toggle = { [K in keyof SettingsData]: SettingsData[K] extends boolean ? K : never }[keyof SettingsData];
 
 /** The title, the pause menu and the settings, as plain lists. `MenuView` draws them. */
@@ -102,6 +103,7 @@ export class Screens {
       return { label, note, value: () => (settings.data[key] ? 'On' : 'Off'), step: flip, pick: () => { flip(); return menu; } };
     };
     const size = (by: number): void => settings.change((d) => { d.text = SIZES[(SIZES.indexOf(d.text) + by + SIZES.length) % SIZES.length] ?? 'normal'; });
+    const graphics = (by: number): void => settings.change((d) => { d.graphics = GRAPHICS[(GRAPHICS.indexOf(d.graphics) + by + GRAPHICS.length) % GRAPHICS.length] ?? 'auto'; });
     const menu: Menu = {
       title: 'Comfort and display', text: 'Changes show at once.', back: () => from,
       items: [
@@ -112,7 +114,11 @@ export class Screens {
         toggle('safeColors', 'Colour-blind markers', 'Marks and gauges in colours that stay apart. Shapes differ either way.'),
         toggle('aimAssist', 'Aim assist', 'Aims at whoever is after you, if you point close enough.'),
         toggle('hints', 'Key list', 'The reminder in the corner.'),
-        toggle('light', 'Light graphics', 'No reflections and softer shadows, for slower computers.'),
+        {
+          label: 'Graphics', note: 'Light has no reflections and softer shadows. Automatic turns to it when the picture gets slow.',
+          value: () => `${GRAPHICS_NAMES[settings.data.graphics]}${settings.data.graphics === 'auto' ? (settings.data.slow ? ', now light' : ', now full') : ''}`,
+          step: graphics, pick: () => { graphics(1); return menu; },
+        },
         { label: 'Back', pick: () => from },
       ],
     };

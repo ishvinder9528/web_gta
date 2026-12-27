@@ -60,6 +60,7 @@ import { StoryHud } from '../ui/StoryHud';
 import { FixedLoop } from './FixedLoop';
 import type { Action } from './Bindings';
 import { Input } from './Input';
+import { Pace } from './Pace';
 import { lerp, type Vec3 } from './math';
 import { Rng } from './Rng';
 
@@ -320,10 +321,31 @@ export class Game {
     if (adventure?.menu) this.input.clearPresses();
     this.draw(this.alpha, dt);
     this.listen(dt);
+    if (this.pace) this.judge(this.pace, seconds);
     this.debug.update(seconds, () => this.readout());
   }
 
   private alpha = 0;
+  /** Null in scripted runs, whose frames say nothing about the computer. */
+  private pace: Pace | null = null;
+
+  /** Starts turning the graphics down by itself if this computer turns out to be slow. */
+  watchPace(): void {
+    this.pace = new Pace();
+  }
+
+  private judge(pace: Pace, seconds: number): void {
+    const { settings } = this;
+    if (settings.data.graphics !== 'auto') return;
+    // Already light from last time: nothing further to try.
+    const verdict = settings.data.slow && !this.trying ? null : pace.frame(seconds);
+    if (!verdict) return;
+    this.trying = true;
+    settings.change((d) => { d.slow = verdict === 'light'; });
+    if (verdict === 'light') this.hud.say('Graphics turned down to keep things smooth');
+  }
+
+  private trying = false;
 
   /** One frame with a menu or the map over the game. Behind the title the town goes about its day. */
   private stand(dt: number): void {
@@ -399,7 +421,7 @@ export class Game {
     this.sound.apply(data);
     this.rig.steady = !data.shake;
     pipeline.options.flashes = data.flashes;
-    pipeline.setDetail(data.light);
+    pipeline.setDetail(data.graphics === 'light' || (data.graphics === 'auto' && data.slow));
     hud.hints = data.hints;
     hud.textScale = TEXT_SIZES[data.text];
     if (this.street) this.street.combat.assist = data.aimAssist;
