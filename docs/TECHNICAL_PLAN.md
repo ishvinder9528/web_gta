@@ -184,7 +184,7 @@ actions in braces, which `Input.fill` turns into the key, button or thumb that d
 
 ## Touch
 
-`TouchPad` lies over the view on a touch screen: a stick wherever the left thumb lands, buttons under the right one, and a button that
+`TouchPad` lies over the view on a touch screen: a stick wherever the left thumb lands (at the wheel, a left and a right arrow instead), buttons under the right one, and a button that
 names whatever there is to do here. It feeds `Input.touch`, which `Input` reads along with keys and gamepads, so nothing else knows
 about it. `Input.device` follows whatever was used last. The style sheet moves the display round the thumbs under `data-touch`.
 Phones start with light graphics, pause when held upright, and get help with aiming. `npm run phone` serves the build to the local network.

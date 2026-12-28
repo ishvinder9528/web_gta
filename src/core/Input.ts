@@ -223,12 +223,14 @@ export class Input {
     return { x, y };
   }
 
-  /** Opposite directions. While both keys are down the newest wins, so changing direction never passes through a stop. */
+  /** Opposite directions. While both keys or both buttons on the screen are down the newest wins, so changing direction never passes through a stop. */
   private axis(minus: Action, plus: Action): number {
     const newest = (action: Action): number => {
       const keys = [...this.heldKeys];
       return Math.max(...this.bindings[action].keys.map((k) => keys.indexOf(k)));
     };
+    const thumbs = [...this.touch.held].filter((action) => action === minus || action === plus);
+    if (thumbs.length > 0) return thumbs.at(-1) === plus ? 1 : -1;
     const a = newest(minus), b = newest(plus);
     if (a >= 0 && b >= 0) return b > a ? 1 : -1;
     return this.value(plus) - this.value(minus);

@@ -159,6 +159,14 @@ body { position: fixed; inset: 0; touch-action: none; }
 .touch button { position: absolute; display: grid; place-items: center; padding: 0; border: 2px solid rgb(233 239 226 / 38%); border-radius: 50%; background: rgb(15 61 70 / 46%); color: var(--ink); font: inherit; font-size: calc(11 * var(--u)); line-height: 1.1; text-align: center; text-shadow: 0 1px 2px var(--teal); pointer-events: auto; touch-action: none; }
 .touch button.down { background: var(--marigold); color: var(--teal); text-shadow: none; }
 .touch svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; pointer-events: none; }
+.touch .steer { bottom: var(--bottom); width: calc(72 * var(--u)); height: calc(72 * var(--u)); }
+.touch .steer.left { left: var(--left); }
+.touch .steer.right { left: calc(var(--left) + 82 * var(--u)); }
+.touch .steer svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
+/* The thumb steers without looking, so the arrows reach further than they are drawn, up to each other and the corner. */
+.touch .steer::after { content: ""; position: absolute; inset: -24px -7px -12px; }
+.touch .steer.left::after { left: -12px; }
+.touch .steer.right::after { right: -12px; }
 .touch .main { right: var(--right); bottom: var(--bottom); width: calc(72 * var(--u)); height: calc(72 * var(--u)); font-size: calc(14 * var(--u)); }
 .touch .second { right: calc(var(--right) + 78 * var(--u)); bottom: var(--bottom); width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
 .touch .third { right: calc(var(--right) + 2 * var(--u)); bottom: calc(var(--bottom) + 78 * var(--u)); width: calc(52 * var(--u)); height: calc(52 * var(--u)); }
@@ -175,7 +183,7 @@ body { position: fixed; inset: 0; touch-action: none; }
 .touch .tools img { position: absolute; inset: 4%; width: 92%; height: 92%; image-rendering: pixelated; pointer-events: none; }
 .touch .tools span { position: relative; z-index: 1; pointer-events: none; }
 .touch .tools img:not([hidden]) + span { align-self: end; margin-bottom: 3px; color: var(--marigold); }
-.touch[data-mode="wheel"] .foot, .touch[data-mode="foot"] .wheel { display: none; }
+.touch[data-mode="wheel"] :is(.foot, .zone), .touch[data-mode="foot"] .wheel { display: none; }
 .picker { position: absolute; z-index: 2; right: var(--right); bottom: var(--bottom); width: 236px; height: 236px; border-radius: 50%; background: radial-gradient(rgb(12 40 48 / 96%) 26%, rgb(12 40 48 / 78%) 27%); pointer-events: auto; touch-action: none; }
 .touch:has(.picker:not([hidden])) .foot { visibility: hidden; }
 .picker p { position: absolute; inset: 0; display: grid; place-content: center; margin: 0 86px; color: var(--marigold); font-size: 11px; line-height: 1.15; text-align: center; }
@@ -215,7 +223,7 @@ body { position: fixed; inset: 0; touch-action: none; }
 #ui[data-touch] .countdown { margin-top: 1px; font-size: 12px; }
 #ui[data-touch] .meter { grid-template-columns: 74px 1fr; gap: 6px; margin-top: 2px; font-size: 10px; }
 #ui[data-touch] .meter div { height: 6px; }
-#ui[data-touch] .line { left: calc(var(--left) + 150px); right: calc(var(--right) + 142 * var(--u)); bottom: var(--bottom); width: fit-content; min-width: 0; max-width: calc(340px * var(--text)); margin: 0 auto; padding: 4px 10px 5px; transform: none; background: rgb(15 61 70 / 72%); font-size: calc(11px * var(--text)); }
+#ui[data-touch] .line { left: calc(var(--left) + 164 * var(--u)); right: calc(var(--right) + 142 * var(--u)); bottom: var(--bottom); width: fit-content; min-width: 0; max-width: calc(340px * var(--text)); margin: 0 auto; padding: 4px 10px 5px; transform: none; background: rgb(15 61 70 / 72%); font-size: calc(11px * var(--text)); }
 #ui[data-touch] .line.shown { pointer-events: auto; }
 #ui[data-touch] .line p { margin: 0; text-wrap: balance; font-size: calc(12px * var(--text)); line-height: 1.25; }
 #ui[data-touch] .hold { bottom: 28%; width: 150px; }

@@ -123,6 +123,18 @@ describe('changing direction with both keys down', () => {
     key('keyup', 'KeyD');
     expect([input.move().x, input.steer()]).toEqual([0, 0]);
   });
+
+  it('follows the newest arrow on the screen', () => {
+    const input = new Input(), { touch } = input;
+    touch.hold('steerRight', true);
+    expect(input.steer()).toBe(1);
+    touch.hold('steerLeft', true);
+    expect(input.steer()).toBe(-1);
+    touch.hold('steerLeft', false);
+    expect(input.steer()).toBe(1);
+    touch.hold('steerRight', false);
+    expect(input.steer()).toBe(0);
+  });
 });
 
 describe('the mouse', () => {

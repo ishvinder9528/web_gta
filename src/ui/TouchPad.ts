@@ -41,7 +41,7 @@ interface Key {
   action: Action;
 }
 
-/** Thumb controls: a stick that appears wherever the left thumb lands, and buttons under the right one. */
+/** Thumb controls: on foot a stick that appears wherever the left thumb lands, at the wheel an arrow each way, and buttons under the right thumb. */
 export class TouchPad {
   private readonly root = document.createElement('div');
   private readonly zone = document.createElement('div');
@@ -80,6 +80,8 @@ export class TouchPad {
     this.zone.append(this.ring);
     this.deeds.className = 'deeds';
     this.root.append(this.zone, this.deeds);
+    sign(this.key('steerLeft', '', 'wheel steer left'), 'Steer left', 'M20 12H5M11 5l-7 7 7 7');
+    sign(this.key('steerRight', '', 'wheel steer right'), 'Steer right', 'M4 12h15M13 5l7 7-7 7');
     this.key('accelerate', 'Go', 'wheel main');
     this.key('brake', 'Brake', 'wheel second');
     this.key('handbrake', 'Drift', 'wheel third');
@@ -294,7 +296,7 @@ export class TouchPad {
         this.slide(e.clientX - finger.x, e.clientY - finger.y);
         return;
       }
-      // A thumb slides from one pedal to the other without coming up.
+      // A thumb slides from one pedal or arrow to the other without coming up.
       const other = this.keyAt(document.elementFromPoint(e.clientX, e.clientY));
       if (!other || other === finger.key || other.action === 'pause' || other.root === this.tool || other.root === this.hit || finger.key.action === 'pause') return;
       this.press(finger.key, false);
