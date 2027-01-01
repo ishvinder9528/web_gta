@@ -89,6 +89,8 @@ export class Pedestrians {
   crowd = 1;
   /** Share of the usual distance at which they notice things. */
   sight = 1;
+  /** Whether a spot is holy ground, where nobody keeps up a quarrel and no officer goes. */
+  haven: (x: number, z: number) => boolean = () => false;
   /** What an officer on duty wants to do: the velocity to move at. Null while there is nothing to respond to. */
   duty: ((p: Person, player: PlayerSight, dt: number) => [number, number]) | null = null;
   private spawnIn = 0;
@@ -353,13 +355,18 @@ export class Pedestrians {
     this.events.emit('crime:committed', p.crime);
   }
 
+  /** Officers do not cross onto holy ground, whatever pushes them. */
+  private bars(p: Person, x: number, z: number): boolean {
+    return p.officer && this.haven(x, z) && !this.haven(p.x, p.z);
+  }
+
   /** In the air, then flat out for a moment, then up again. Nobody is badly hurt. */
   private fall(p: Person, dt: number, player: PlayerSight): void {
     const floor = this.graph.heightAt(p.x, p.z, p.deck);
     if (p.mood === 'tumble') {
       p.vy -= 15 * dt;
       const nx = p.x + p.vx * dt, nz = p.z + p.vz * dt;
-      if (this.graph.open(nx, nz)) {
+      if (this.graph.open(nx, nz) && !this.bars(p, nx, nz)) {
         p.x = nx;
         p.z = nz;
       } else p.vx = p.vz = 0;
@@ -373,7 +380,7 @@ export class Pedestrians {
     p.vx *= slide;
     p.vz *= slide;
     const nx = p.x + p.vx * dt, nz = p.z + p.vz * dt;
-    if (this.graph.open(nx, nz)) {
+    if (this.graph.open(nx, nz) && !this.bars(p, nx, nz)) {
       p.x = nx;
       p.z = nz;
     }
@@ -631,7 +638,7 @@ export class Pedestrians {
       this.report(p, { kind: 'carTheft', x: player.x, z: player.z });
       return STILL;
     }
-    if (p.time > p.lasts || p.blows >= f.blows || d > 18) {
+    if (p.time > p.lasts || p.blows >= f.blows || d > 18 || this.haven(player.x, player.z) || this.haven(p.x, p.z)) {
       this.setOut(p);
       return STILL;
     }
@@ -687,11 +694,12 @@ export class Pedestrians {
     const push = Math.hypot(sx, sz), most = 3.5, k = push > most ? most / push : 1;
     const x = p.x + (p.vx + sx * k) * dt, z = p.z + (p.vz + sz * k) * dt;
     const free = !['dodge', 'flee', 'fight', 'chat', 'duty'].includes(p.mood) && push < 0.01;
-    if (free || this.graph.open(x, z) || !this.graph.open(p.x, p.z)) {
+    if (this.bars(p, x, z)) p.vx = p.vz = 0;
+    else if (free || this.graph.open(x, z) || !this.graph.open(p.x, p.z)) {
       p.x = x;
       p.z = z;
-    } else if (this.graph.open(x, p.z)) p.x = x;
-    else if (this.graph.open(p.x, z)) p.z = z;
+    } else if (this.graph.open(x, p.z) && !this.bars(p, x, p.z)) p.x = x;
+    else if (this.graph.open(p.x, z) && !this.bars(p, p.x, z)) p.z = z;
     p.y = this.graph.heightAt(p.x, p.z, p.deck);
     const speed = Math.hypot(p.vx, p.vz);
     p.stride += speed * dt;

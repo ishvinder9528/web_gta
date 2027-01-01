@@ -1,11 +1,11 @@
-import data from '../data/sideJobs.json';
+import { CITY } from '../data/city';
 import type { Vec3 } from '../core/math';
 import { CIVILIANS } from '../characters/PeopleArt';
 import type { Pair } from '../world/Kit';
 import type { Extra } from './Cast';
 import type { Mark, Meter, Stage } from './Stage';
 
-const F = data.fares;
+const F = CITY.sides.fares;
 export const FARE_PLACES = F.places as { name: string; at: Pair }[];
 
 interface Fare {

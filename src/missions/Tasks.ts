@@ -1,5 +1,6 @@
 import { clamp } from '../core/math';
 import { AS_BUILT, type Vehicle } from '../vehicles/Vehicle';
+import { CITY } from '../data/city';
 import type { Pair } from '../world/Kit';
 import { gapBetween, type Fleet, type Hand } from './Fleet';
 import {
@@ -25,6 +26,7 @@ export interface Task {
   items?(): { kind: ItemKind; x: number; z: number }[];
 }
 
+const WORDS = CITY.words;
 /** Slow enough to count as having stopped. */
 const STOPPED = 0.8;
 const PICK_UP = 1.5;
@@ -238,16 +240,16 @@ class Chase implements Task {
     if (this.stage.fleet.beaten(this.s.vehicle)) return 'done';
     const { x, z } = this.vehicle.current.position;
     this.lost = this.stage.away(x, z) > this.s.lose ? this.lost + dt : 0;
-    return this.lost > RULES.awaySeconds ? { failed: 'The van got away. The breathing sounds even smugger now.' } : null;
+    return this.lost > RULES.awaySeconds ? { failed: WORDS.chasedLost } : null;
   }
 
   marks(): Mark[] {
     const { x, z } = this.vehicle.current.position;
-    return [this.stage.mark(x, z, 'goal', 'Jammer van', 0)];
+    return [this.stage.mark(x, z, 'goal', WORDS.chased, 0)];
   }
 
   meters(): Meter[] {
-    return [{ name: 'Van', value: strength(this.stage, this.vehicle), good: false }];
+    return [{ name: WORDS.chasedMeter, value: strength(this.stage, this.vehicle), good: false }];
   }
 
   note(): string {
@@ -291,8 +293,8 @@ class Defend implements Task {
 
   step(dt: number): Outcome {
     const { stage, truck: { vehicle: v } } = this, { fleet } = stage, p = v.current.position;
-    if (v.wrecked) return { failed: 'The truck has burnt out. Pim walked home, unaware.' };
-    if (p.y < -0.6) return { failed: 'The truck is in the marsh, with the frogs.' };
+    if (v.wrecked) return { failed: WORDS.truckBurnt };
+    if (p.y < -0.6) return { failed: WORDS.truckSunk };
     if (this.order.done) return 'done';
     const away = stage.away(p.x, p.z);
     // Pim cannot hear trouble, but he does look in the mirror.
@@ -304,7 +306,7 @@ class Defend implements Task {
     // Held up just out of reach is half as bad as gone.
     else if (!back) this.apart += away > GONE_BEYOND ? dt : dt / 2;
     this.free(dt);
-    if (this.apart > RULES.escortSeconds) return { failed: 'You left the truck on its own. Dace did not.' };
+    if (this.apart > RULES.escortSeconds) return { failed: WORDS.truckLeft };
     const wave = this.waves[0];
     if (wave && 1 - this.remaining / this.length >= wave.from) {
       this.waves.shift();
@@ -379,12 +381,12 @@ abstract class AtSea {
 
   protected trouble(dt: number): Outcome {
     const { boat, stage } = this;
-    if (boat.wrecked) return { failed: 'The boat is at the bottom, with the ledgers.' };
+    if (boat.wrecked) return { failed: WORDS.boatSunk };
     this.ashore = stage.ride === boat ? 0 : this.ashore + dt;
-    if (this.ashore > RULES.awaySeconds) return { failed: 'You left the boat, and Dace has it back.' };
+    if (this.ashore > RULES.awaySeconds) return { failed: WORDS.boatLeft };
     const close = this.launches.filter((h) => this.fleet.awake(h.id) && gapBetween(h.vehicle, boat) < ALONGSIDE).length;
     this.boarded = clamp(this.boarded + (close > 0 ? close * 0.24 : -0.12) * dt, 0, 1);
-    return this.boarded >= 1 ? { failed: 'The harbour patrol climbed aboard. They were very wet about it.' } : null;
+    return this.boarded >= 1 ? { failed: WORDS.boatBoarded } : null;
   }
 
   meters(): Meter[] {
@@ -448,7 +450,7 @@ class Escape extends AtSea implements Task {
   }
 
   marks(): Mark[] {
-    return [this.stage.mark(...this.s.at, 'gate', 'Up the river', 6)];
+    return [this.stage.mark(...this.s.at, 'gate', WORDS.waterWay, 6)];
   }
 }
 

@@ -27,6 +27,10 @@ const DROP = 150;
 
 const EXCLUDE_SENSORS = RAPIER.QueryFilterFlags.EXCLUDE_SENSORS;
 
+/** Barriers that only stop vehicles are in a group of their own, and nothing else looks for that group. */
+const BARRIER = 0x00080004;
+export const ON_FOOT = 0xfffffff7;
+
 /** Loading twice at once would leave earlier worlds pointing into the wrong memory, so it happens only once. */
 let ready: Promise<void> | null = null;
 
@@ -88,6 +92,11 @@ export class PhysicsWorld {
     this.add(desc, tag);
   }
 
+  /** Something a person can pass between, and nothing on wheels can. */
+  addBarrier(centre: Vec3, half: Vec3): void {
+    this.add(RAPIER.ColliderDesc.cuboid(half.x, half.y, half.z).setTranslation(centre.x, centre.y, centre.z).setCollisionGroups(BARRIER));
+  }
+
   addHull(points: readonly Vec3[], tag?: SolidTag): void {
     const desc = RAPIER.ColliderDesc.convexHull(new Float32Array(points.flatMap((p) => [p.x, p.y, p.z])));
     if (!desc) throw new Error('Degenerate convex hull');
@@ -100,7 +109,7 @@ export class PhysicsWorld {
 
   ray(origin: Vec3, dir: Vec3, maxDistance: number, exclude?: RAPIER.Collider, filter = EXCLUDE_SENSORS): RayHit | null {
     const hit = this.world.castRayAndGetNormal(
-      new RAPIER.Ray(origin, dir), maxDistance, true, filter, undefined, exclude,
+      new RAPIER.Ray(origin, dir), maxDistance, true, filter, ON_FOOT, exclude,
     );
     if (!hit) return null;
     const d = hit.timeOfImpact;
@@ -125,7 +134,7 @@ export class PhysicsWorld {
     const shape = new RAPIER.Capsule(height / 2 - radius, radius);
     const centre = { x: feet.x, y: feet.y + height / 2, z: feet.z };
     const hit = this.world.intersectionWithShape(
-      centre, { x: 0, y: 0, z: 0, w: 1 }, shape, EXCLUDE_SENSORS, undefined, exclude,
+      centre, { x: 0, y: 0, z: 0, w: 1 }, shape, EXCLUDE_SENSORS, ON_FOOT, exclude,
     );
     return hit !== null;
   }

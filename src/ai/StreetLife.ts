@@ -13,6 +13,7 @@ import data from '../data/police.json';
 import type { Damage } from '../vehicles/Damage';
 import type { Vehicle, VehicleControls } from '../vehicles/Vehicle';
 import type { Streets } from '../world/Area';
+import { holyAt } from '../world/town/Holy';
 import type { Conditions } from '../world/Sky';
 import { LaneGraph } from './LaneGraph';
 import { addPerson, addVehicle, type Disc } from './Obstacles';
@@ -63,8 +64,9 @@ export class StreetLife {
     this.people = new Pedestrians(pavements, this.signals, OUTFITS, CIVILIANS, events, new Rng(seed + 12), sees, (push) => {
       if (!player.invulnerable) player.throwBy(push);
     }, undefined, data.units.officerPool);
-    this.shots = new Shots(physics, events, new Rng(seed + 14), player, suspect.health, damage, this.people);
-    this.combat = new Combat(physics, events, player, this.people, this.traffic, damage, this.shots, this.smoke);
+    this.shots = new Shots(physics, events, new Rng(seed + 14), player, suspect.health, damage, this.people, streets.holy);
+    this.combat = new Combat(physics, events, player, this.people, this.traffic, damage, this.shots, this.smoke, streets.holy);
+    this.people.haven = (x, z) => holyAt(streets.holy, x, z) !== null;
     this.pickups = new Pickups(events, this.combat.arsenal, (x, z) => pavements.heightAt(x, z, 0));
     this.police = new Police({ streets, lanes, pavements, people: this.people, traffic: this.traffic, physics, events, damage, shots: this.shots, smoke: this.smoke, rng: new Rng(seed + 13), waterAt }, patrol, suspect);
     events.on('driver:out', ({ x, z, why }) => {

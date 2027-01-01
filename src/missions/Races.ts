@@ -1,10 +1,10 @@
-import data from '../data/sideJobs.json';
+import { CITY } from '../data/city';
 import type { Vehicle } from '../vehicles/Vehicle';
 import type { Pair } from '../world/Kit';
 import type { Order } from './Fleet';
 import type { Mark, Stage } from './Stage';
 
-const R = data.races;
+const R = CITY.sides.races;
 export interface RaceSpec {
   id: string;
   name: string;

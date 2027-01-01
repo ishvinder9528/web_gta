@@ -19,6 +19,8 @@ const SHIN = 0.45;
 /** What the officers are told each step. */
 export interface Orders {
   tier: number;
+  /** She is in a holy place, where they do not go. */
+  haven: boolean;
   /** The police know where she is right now. */
   spotted: boolean;
   /** Last known place, once lost. */
@@ -52,7 +54,7 @@ interface Notes {
 
 /** Officers on foot: chasing, searching, arresting, and shooting when they are allowed to. */
 export class Constables {
-  orders: Orders = { tier: 0, spotted: false, known: null, since: 0, vehicle: null, gun: false };
+  orders: Orders = { tier: 0, haven: false, spotted: false, known: null, since: 0, vehicle: null, gun: false };
   /** Officers with a hand on her at the moment. */
   holding = 0;
   private readonly notes = new Map<Person, Notes>();
@@ -60,6 +62,7 @@ export class Constables {
   constructor(
     private readonly people: Pedestrians, private readonly graph: PavementGraph, private readonly physics: PhysicsWorld, private readonly rng: Rng,
     private readonly canSee: (p: Person) => boolean, private readonly shoot: (from: Vec3) => void,
+    private readonly holy: (x: number, z: number) => boolean = () => false,
   ) {}
 
   /** On duty only while there is someone to look for. */
@@ -83,9 +86,30 @@ export class Constables {
   private work(p: Person, player: PlayerSight, dt: number): [number, number] {
     const n = this.noteOf(p), { orders } = this;
     p.arms = 'down';
-    if (orders.spotted) return this.chase(p, n, player, dt);
+    // One who was knocked in there walks straight out again.
+    if (this.holy(p.x, p.z)) return this.leave(p);
+    const [x, z] = orders.spotted && !orders.haven ? this.chase(p, n, player, dt) : orders.spotted ? this.wait(p, n, player, dt) : this.search(p, n, dt);
+    return this.holy(p.x + x * 0.25, p.z + z * 0.25) ? [0, 0] : [x, z];
+  }
+
+  /** Stands on the pavement outside and watches her. */
+  private wait(p: Person, n: Notes, player: PlayerSight, dt: number): [number, number] {
     n.aimed = 0;
-    return this.search(p, n, dt);
+    n.cover = null;
+    if (!n.goal || n.goalIn <= 0) {
+      const a = this.rng.range(0, Math.PI * 2), spot = this.graph.nearest(player.x + Math.cos(a) * 24, player.z + Math.sin(a) * 24);
+      n.goal = spot ? { x: spot.x, z: spot.z } : { x: p.x, z: p.z };
+      n.goalIn = 12;
+    }
+    n.goalIn -= dt;
+    if (Math.hypot(n.goal.x - p.x, n.goal.z - p.z) > 1.5) return this.towards(p, n, n.goal, 2.4, dt);
+    this.people.turn(p, Math.atan2(player.x - p.x, player.z - p.z));
+    return [0, 0];
+  }
+
+  private leave(p: Person): [number, number] {
+    const out = this.graph.nearest(p.x, p.z), x = (out?.x ?? p.x) - p.x, z = (out?.z ?? p.z) - p.z, d = Math.hypot(x, z) || 1;
+    return [(x / d) * 2.4, (z / d) * 2.4];
   }
 
   private chase(p: Person, n: Notes, player: PlayerSight, dt: number): [number, number] {
@@ -177,6 +201,7 @@ export class Constables {
 
   /** Goes to where she was last, then looks around further and further out. */
   private search(p: Person, n: Notes, dt: number): [number, number] {
+    n.aimed = 0;
     const { known, since } = this.orders;
     if (!known) return [0, 0];
     n.goalIn -= dt;
@@ -221,10 +246,14 @@ export class Constables {
     return way;
   }
 
+  private open(x: number, z: number): boolean {
+    return this.graph.open(x, z) && !this.holy(x, z);
+  }
+
   private clear(p: Person, goal: { x: number; z: number }): boolean {
     const dx = goal.x - p.x, dz = goal.z - p.z, d = Math.hypot(dx, dz);
     if (d > 40) return false;
-    for (let s = 1; s < d; s += 1) if (!this.graph.open(p.x + (dx / d) * s, p.z + (dz / d) * s)) return false;
+    for (let s = 1; s < d; s += 1) if (!this.open(p.x + (dx / d) * s, p.z + (dz / d) * s)) return false;
     return d < 1 || this.physics.ray({ x: p.x, y: p.y + SHIN, z: p.z }, { x: dx / d, y: 0, z: dz / d }, d - 0.4, undefined, FIXED) === null;
   }
 
@@ -233,7 +262,7 @@ export class Constables {
     n.bias = Math.abs(n.bias) < dt ? 0 : n.bias - Math.sign(n.bias) * dt;
     for (const turn of TURNS) {
       const a = n.bias < 0 ? -turn : turn, c = Math.cos(a), s = Math.sin(a), x = dx * c + dz * s, z = dz * c - dx * s;
-      if (!this.graph.open(p.x + x * 0.8, p.z + z * 0.8)) continue;
+      if (!this.open(p.x + x * 0.8, p.z + z * 0.8)) continue;
       if (this.physics.ray({ x: p.x, y: p.y + SHIN, z: p.z }, { x, y: 0, z }, 1.1, undefined, SOLID)) continue;
       if (turn !== 0) n.bias = Math.sign(a) * 0.8;
       return [x * speed, z * speed];

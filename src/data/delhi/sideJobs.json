@@ -1,0 +1,554 @@
+{
+  "fares": {
+    "model": "rickshaw",
+    "find": [
+      55,
+      140
+    ],
+    "trip": [
+      160,
+      620
+    ],
+    "stopWithin": 6.5,
+    "base": 22,
+    "perHundred": 16,
+    "tip": 0.5,
+    "speed": 6.2,
+    "spare": 16,
+    "waitSeconds": 100,
+    "bumpLimit": 9,
+    "places": [
+      {
+        "name": "Chandni Chowk",
+        "at": [
+          -62,
+          -457
+        ]
+      },
+      {
+        "name": "the Red Fort",
+        "at": [
+          103,
+          -430
+        ]
+      },
+      {
+        "name": "Kashmere Gate",
+        "at": [
+          40,
+          -537
+        ]
+      },
+      {
+        "name": "Civil Lines",
+        "at": [
+          -29,
+          -620
+        ]
+      },
+      {
+        "name": "Paharganj",
+        "at": [
+          -263,
+          -270
+        ]
+      },
+      {
+        "name": "Karol Bagh",
+        "at": [
+          -450,
+          -228
+        ]
+      },
+      {
+        "name": "New Delhi Station",
+        "at": [
+          -103,
+          -315
+        ]
+      },
+      {
+        "name": "Connaught Place",
+        "at": [
+          -97,
+          -180
+        ]
+      },
+      {
+        "name": "Mandi House",
+        "at": [
+          5,
+          -222
+        ]
+      },
+      {
+        "name": "India Gate",
+        "at": [
+          13,
+          -8
+        ]
+      },
+      {
+        "name": "Pragati Maidan",
+        "at": [
+          127,
+          -120
+        ]
+      },
+      {
+        "name": "Khan Market",
+        "at": [
+          7,
+          62
+        ]
+      },
+      {
+        "name": "Lodhi Garden",
+        "at": [
+          -130,
+          110
+        ]
+      },
+      {
+        "name": "Chanakyapuri",
+        "at": [
+          -327,
+          110
+        ]
+      },
+      {
+        "name": "Sarojini Nagar",
+        "at": [
+          -218,
+          160
+        ]
+      },
+      {
+        "name": "AIIMS",
+        "at": [
+          -130,
+          293
+        ]
+      },
+      {
+        "name": "Nizamuddin",
+        "at": [
+          133,
+          150
+        ]
+      },
+      {
+        "name": "Lajpat Nagar",
+        "at": [
+          133,
+          345
+        ]
+      },
+      {
+        "name": "Hauz Khas",
+        "at": [
+          -280,
+          488
+        ]
+      },
+      {
+        "name": "Green Park",
+        "at": [
+          -140,
+          393
+        ]
+      },
+      {
+        "name": "Greater Kailash",
+        "at": [
+          -57,
+          530
+        ]
+      },
+      {
+        "name": "Nehru Place",
+        "at": [
+          190,
+          488
+        ]
+      },
+      {
+        "name": "Kalkaji",
+        "at": [
+          263,
+          540
+        ]
+      },
+      {
+        "name": "Saket",
+        "at": [
+          -160,
+          653
+        ]
+      },
+      {
+        "name": "Okhla",
+        "at": [
+          407,
+          570
+        ]
+      },
+      {
+        "name": "Laxmi Nagar",
+        "at": [
+          560,
+          -222
+        ]
+      },
+      {
+        "name": "Gandhi Nagar",
+        "at": [
+          407,
+          -470
+        ]
+      },
+      {
+        "name": "Mayur Vihar",
+        "at": [
+          540,
+          193
+        ]
+      },
+      {
+        "name": "Daryaganj",
+        "at": [
+          150,
+          -342
+        ]
+      }
+    ],
+    "greetings": [
+      "%s, please. I am late, so drive as if it were your fault.",
+      "%s. By the meter. I have brought my own meter.",
+      "Take me to %s. My umbrella went to Gurgaon without me.",
+      "%s, and mind the puddles. One of them has a name.",
+      "%s. My last driver stopped for tea and retired."
+    ],
+    "thanks": [
+      "Quick and nearly dry. Keep the change.",
+      "You know a short cut. I thought they were a myth.",
+      "You drive like my mother in law. That is respect."
+    ],
+    "late": "I could have taken the Metro. Everyone told me. Let me out."
+  },
+  "races": {
+    "gateRadius": 12,
+    "countdown": 3,
+    "leftSeconds": 10,
+    "grid": 7,
+    "list": [
+      {
+        "id": "circus",
+        "name": "Connaught Circus",
+        "fee": 40,
+        "prizes": [
+          250,
+          110,
+          40
+        ],
+        "start": [
+          20,
+          -225
+        ],
+        "heading": -1.5708,
+        "tops": [
+          14.4,
+          13.6,
+          12.8
+        ],
+        "gates": [
+          [
+            -36,
+            -225
+          ],
+          [
+            -100,
+            -161
+          ],
+          [
+            -164,
+            -225
+          ],
+          [
+            -100,
+            -289
+          ],
+          [
+            -36,
+            -225
+          ],
+          [
+            45,
+            -225
+          ],
+          [
+            10,
+            -130
+          ],
+          [
+            -38,
+            -82
+          ],
+          [
+            -90,
+            -82
+          ]
+        ]
+      },
+      {
+        "id": "lutyens",
+        "name": "The Lutyens Loop",
+        "fee": 60,
+        "prizes": [
+          400,
+          170,
+          60
+        ],
+        "start": [
+          -215,
+          75
+        ],
+        "heading": 3.1416,
+        "tops": [
+          18.2,
+          17,
+          15.8
+        ],
+        "gates": [
+          [
+            -215,
+            20
+          ],
+          [
+            -215,
+            -82
+          ],
+          [
+            -215,
+            -150
+          ],
+          [
+            -100,
+            -161
+          ],
+          [
+            -100,
+            -82
+          ],
+          [
+            -100,
+            20
+          ],
+          [
+            10,
+            20
+          ],
+          [
+            10,
+            107
+          ],
+          [
+            -60,
+            107
+          ],
+          [
+            -205,
+            107
+          ]
+        ]
+      },
+      {
+        "id": "ring-road",
+        "name": "Ring Road Express",
+        "fee": 100,
+        "prizes": [
+          700,
+          300,
+          100
+        ],
+        "start": [
+          240,
+          -170
+        ],
+        "heading": 0,
+        "tops": [
+          19.8,
+          18.6,
+          17.2
+        ],
+        "gates": [
+          [
+            240,
+            -82
+          ],
+          [
+            290,
+            60
+          ],
+          [
+            330,
+            290
+          ],
+          [
+            130,
+            290
+          ],
+          [
+            -60,
+            290
+          ],
+          [
+            -215,
+            290
+          ],
+          [
+            -440,
+            290
+          ],
+          [
+            -540,
+            290
+          ],
+          [
+            -540,
+            107
+          ],
+          [
+            -540,
+            -225
+          ],
+          [
+            -540,
+            -460
+          ],
+          [
+            -260,
+            -640
+          ],
+          [
+            -26,
+            -640
+          ],
+          [
+            200,
+            -540
+          ],
+          [
+            200,
+            -345
+          ],
+          [
+            240,
+            -235
+          ]
+        ]
+      }
+    ]
+  },
+  "lanterns": {
+    "reach": 1.7,
+    "each": 25,
+    "searchFrom": 10,
+    "searchReach": 42,
+    "sets": [
+      {
+        "count": 10,
+        "cash": 300,
+        "note": "Ten lanterns. Nimmo Chachi has circled the rest on your map, with a thumb in the pickle."
+      },
+      {
+        "count": 20,
+        "cash": 1000,
+        "coat": "lantern",
+        "note": "All twenty lit. There is a coat for you at the tailor's, paid for by nobody."
+      }
+    ],
+    "at": [
+      [
+        132,
+        -424
+      ],
+      [
+        205,
+        -14
+      ],
+      [
+        228,
+        128
+      ],
+      [
+        -113,
+        74
+      ],
+      [
+        -464,
+        592
+      ],
+      [
+        307,
+        419
+      ],
+      [
+        -110,
+        -209
+      ],
+      [
+        24,
+        -70
+      ],
+      [
+        -113,
+        -142
+      ],
+      [
+        181,
+        -287
+      ],
+      [
+        -96,
+        -476
+      ],
+      [
+        -580,
+        -60
+      ],
+      [
+        -160,
+        -675
+      ],
+      [
+        474,
+        452
+      ],
+      [
+        618,
+        130
+      ],
+      [
+        540,
+        -620
+      ],
+      [
+        -570,
+        690
+      ],
+      [
+        -130,
+        600
+      ],
+      [
+        330,
+        690
+      ],
+      [
+        -500,
+        380
+      ]
+    ]
+  }
+}

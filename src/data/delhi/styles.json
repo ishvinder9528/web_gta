@@ -1,0 +1,642 @@
+{
+  "old": {
+    "lamp": "#ffb45c",
+    "fill": 0.02,
+    "clutter": {
+      "count": 0.004,
+      "kinds": [
+        "crates",
+        "barrels",
+        "sacks",
+        "planters",
+        "bench"
+      ]
+    },
+    "trees": {
+      "count": 0.0008,
+      "kinds": [
+        "rainTree",
+        "shrub"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 7,
+        "form": "plain",
+        "width": [
+          5,
+          9
+        ],
+        "depth": [
+          7,
+          11
+        ],
+        "storeys": [
+          2,
+          4
+        ],
+        "floor": 3.1,
+        "wall": "plaster",
+        "colors": [
+          "#d98a5a",
+          "#e3b565",
+          "#c9705c",
+          "#dcc79c",
+          "#a8b59a",
+          "#b98a76"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#a89c8c",
+          "#94908c"
+        ],
+        "rise": 0.6,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#8b3f3a",
+          "#3f4d86",
+          "#5b4438"
+        ],
+        "awning": 0.75,
+        "awnings": [
+          "#cf4f3c",
+          "#e9a52c",
+          "#2f8f90",
+          "#5b63a0"
+        ],
+        "sign": 0.7,
+        "lit": 0.6
+      },
+      {
+        "weight": 2,
+        "form": "plain",
+        "width": [
+          6,
+          9
+        ],
+        "depth": [
+          6,
+          9
+        ],
+        "storeys": [
+          1,
+          2
+        ],
+        "floor": 3,
+        "wall": "brick",
+        "colors": [
+          "#b5533e",
+          "#a9604a"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#a89c8c"
+        ],
+        "rise": 0.6,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#5b4438"
+        ],
+        "awning": 0.6,
+        "awnings": [
+          "#e9a52c",
+          "#2f8f90"
+        ],
+        "sign": 0.5,
+        "lit": 0.5
+      }
+    ]
+  },
+  "centre": {
+    "lamp": "#ffd08a",
+    "fill": 0.012,
+    "clutter": {
+      "count": 0.004,
+      "kinds": [
+        "crates",
+        "barrels",
+        "sacks",
+        "planters",
+        "bench"
+      ]
+    },
+    "trees": {
+      "count": 0.0018,
+      "kinds": [
+        "rainTree",
+        "shrub"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 5,
+        "form": "plain",
+        "width": [
+          9,
+          15
+        ],
+        "depth": [
+          9,
+          13
+        ],
+        "storeys": [
+          2,
+          5
+        ],
+        "floor": 3.1,
+        "wall": "plaster",
+        "colors": [
+          "#d9d2bd",
+          "#c9b79a",
+          "#b9c0b6",
+          "#d9b48e",
+          "#bfae9a"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#a89c8c",
+          "#94908c"
+        ],
+        "rise": 0.6,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#8b3f3a",
+          "#3f4d86",
+          "#5b4438"
+        ],
+        "awning": 0.45,
+        "awnings": [
+          "#cf4f3c",
+          "#e9a52c",
+          "#2f8f90",
+          "#5b63a0"
+        ],
+        "sign": 0.6,
+        "lit": 0.6
+      }
+    ]
+  },
+  "lutyens": {
+    "lamp": "#ffe0a8",
+    "fill": 0.0012,
+    "clutter": {
+      "count": 0.0009,
+      "kinds": [
+        "bench",
+        "planters"
+      ]
+    },
+    "trees": {
+      "count": 0.0075,
+      "kinds": [
+        "rainTree",
+        "rainTree",
+        "rainTree",
+        "shrub",
+        "palm"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 3,
+        "form": "plain",
+        "width": [
+          11,
+          17
+        ],
+        "depth": [
+          9,
+          12
+        ],
+        "storeys": [
+          1,
+          1
+        ],
+        "floor": 3.8,
+        "wall": "plaster",
+        "colors": [
+          "#f0e8d4",
+          "#ece0c6",
+          "#f2ead9"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#cfc4a8",
+          "#b9b4a0"
+        ],
+        "rise": 0.6,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#6b4a86"
+        ],
+        "awning": 0,
+        "awnings": [
+          "#cf4f3c"
+        ],
+        "sign": 0,
+        "lit": 0.35
+      }
+    ]
+  },
+  "colony": {
+    "lamp": "#ffc46b",
+    "fill": 0.01,
+    "clutter": {
+      "count": 0.0022,
+      "kinds": [
+        "planters",
+        "washing",
+        "bench",
+        "crates"
+      ]
+    },
+    "trees": {
+      "count": 0.004,
+      "kinds": [
+        "rainTree",
+        "rainTree",
+        "shrub",
+        "palm"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 5,
+        "form": "stepped",
+        "width": [
+          8,
+          13
+        ],
+        "depth": [
+          9,
+          13
+        ],
+        "storeys": [
+          2,
+          4
+        ],
+        "floor": 3.1,
+        "wall": "plaster",
+        "colors": [
+          "#e8c49a",
+          "#dfa98a",
+          "#d9cfae",
+          "#a9c0ae",
+          "#e5d6a8",
+          "#c99a92"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#b9b4a0",
+          "#a89c8c"
+        ],
+        "rise": 0.5,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#8b3f3a",
+          "#3f4d86"
+        ],
+        "awning": 0.1,
+        "awnings": [
+          "#cf4f3c",
+          "#2f8f90"
+        ],
+        "sign": 0.05,
+        "lit": 0.35
+      },
+      {
+        "weight": 3,
+        "form": "plain",
+        "width": [
+          8,
+          12
+        ],
+        "depth": [
+          9,
+          13
+        ],
+        "storeys": [
+          2,
+          4
+        ],
+        "floor": 3.1,
+        "wall": "plaster",
+        "colors": [
+          "#d9c6a4",
+          "#c98f72",
+          "#b9c4b0",
+          "#e2d2b0"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#b9b4a0",
+          "#a89c8c"
+        ],
+        "rise": 0.5,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#8b3f3a",
+          "#3f4d86"
+        ],
+        "awning": 0.1,
+        "awnings": [
+          "#cf4f3c",
+          "#2f8f90"
+        ],
+        "sign": 0.05,
+        "lit": 0.45
+      }
+    ]
+  },
+  "village": {
+    "lamp": "#ffc46b",
+    "fill": 0.011,
+    "clutter": {
+      "count": 0.0022,
+      "kinds": [
+        "planters",
+        "washing",
+        "bench",
+        "crates"
+      ]
+    },
+    "trees": {
+      "count": 0.005,
+      "kinds": [
+        "rainTree",
+        "shrub",
+        "shrub"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 4,
+        "form": "plain",
+        "width": [
+          7,
+          11
+        ],
+        "depth": [
+          9,
+          13
+        ],
+        "storeys": [
+          1,
+          3
+        ],
+        "floor": 3.1,
+        "wall": "plaster",
+        "colors": [
+          "#c98a68",
+          "#d9b98a",
+          "#a9b59a",
+          "#d6a07c"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#b9b4a0",
+          "#a89c8c"
+        ],
+        "rise": 0.5,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#8b3f3a",
+          "#3f4d86"
+        ],
+        "awning": 0.1,
+        "awnings": [
+          "#cf4f3c",
+          "#2f8f90"
+        ],
+        "sign": 0.05,
+        "lit": 0.35
+      }
+    ]
+  },
+  "east": {
+    "lamp": "#ffb45c",
+    "fill": 0.02,
+    "clutter": {
+      "count": 0.004,
+      "kinds": [
+        "crates",
+        "barrels",
+        "sacks",
+        "planters",
+        "bench"
+      ]
+    },
+    "trees": {
+      "count": 0.0015,
+      "kinds": [
+        "rainTree",
+        "shrub"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 6,
+        "form": "plain",
+        "width": [
+          6,
+          10
+        ],
+        "depth": [
+          7,
+          11
+        ],
+        "storeys": [
+          2,
+          4
+        ],
+        "floor": 3.1,
+        "wall": "plaster",
+        "colors": [
+          "#cf8f6a",
+          "#e0c084",
+          "#9fb0a8",
+          "#c9a2a0",
+          "#b8b38e"
+        ],
+        "roof": "flat",
+        "roofColors": [
+          "#a89c8c",
+          "#94908c"
+        ],
+        "rise": 0.6,
+        "door": "shop",
+        "doorColors": [
+          "#2f6f73",
+          "#8b3f3a",
+          "#3f4d86",
+          "#5b4438"
+        ],
+        "awning": 0.45,
+        "awnings": [
+          "#cf4f3c",
+          "#e9a52c",
+          "#2f8f90",
+          "#5b63a0"
+        ],
+        "sign": 0.4,
+        "lit": 0.6
+      }
+    ]
+  },
+  "works": {
+    "lamp": "#e8d9a0",
+    "fill": 0.006,
+    "clutter": {
+      "count": 0.006,
+      "kinds": [
+        "bales",
+        "bales",
+        "drums",
+        "crates",
+        "pipes",
+        "barrels"
+      ]
+    },
+    "trees": {
+      "count": 0.0022,
+      "kinds": [
+        "rainTree",
+        "shrub",
+        "shrub"
+      ]
+    },
+    "buildings": [
+      {
+        "weight": 3,
+        "form": "plain",
+        "width": [
+          14,
+          24
+        ],
+        "depth": [
+          10,
+          15
+        ],
+        "storeys": [
+          1,
+          2
+        ],
+        "floor": 4,
+        "wall": "brick",
+        "colors": [
+          "#a9553f",
+          "#9c5a50",
+          "#b5644a"
+        ],
+        "roof": "sawtooth",
+        "roofColors": [
+          "#6b7680",
+          "#7d6a62"
+        ],
+        "rise": 1.8,
+        "door": "roller",
+        "doorColors": [
+          "#3f6f8f",
+          "#5b4438"
+        ],
+        "awning": 0,
+        "awnings": [
+          "#cf4f3c"
+        ],
+        "sign": 0.3,
+        "lit": 0.3
+      },
+      {
+        "weight": 3,
+        "form": "plain",
+        "width": [
+          12,
+          20
+        ],
+        "depth": [
+          9,
+          14
+        ],
+        "storeys": [
+          1,
+          1
+        ],
+        "floor": 4.8,
+        "wall": "corrugated",
+        "colors": [
+          "#5f8f92",
+          "#8a6f5e",
+          "#7c8f7a",
+          "#a06a50"
+        ],
+        "roof": "gable",
+        "roofColors": [
+          "#4d6f7c",
+          "#7a5148",
+          "#5d6f66"
+        ],
+        "rise": 1.7,
+        "door": "roller",
+        "doorColors": [
+          "#d8a23c",
+          "#c9503c",
+          "#3f6f8f"
+        ],
+        "awning": 0,
+        "awnings": [
+          "#cf4f3c"
+        ],
+        "sign": 0.35,
+        "lit": 0.25
+      }
+    ]
+  },
+  "lawn": {
+    "lamp": "#ffe0a8",
+    "fill": 0,
+    "clutter": {
+      "count": 0.0006,
+      "kinds": [
+        "bench"
+      ]
+    },
+    "trees": {
+      "count": 0.0035,
+      "kinds": [
+        "rainTree",
+        "rainTree",
+        "shrub"
+      ]
+    },
+    "buildings": []
+  },
+  "ridge": {
+    "lamp": "#d9e0b0",
+    "fill": 0,
+    "clutter": {
+      "count": 0.0006,
+      "kinds": [
+        "bench",
+        "sacks"
+      ]
+    },
+    "trees": {
+      "count": 0.011,
+      "kinds": [
+        "rainTree",
+        "rainTree",
+        "rainTree",
+        "shrub",
+        "shrub"
+      ]
+    },
+    "buildings": []
+  }
+}

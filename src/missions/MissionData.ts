@@ -1,10 +1,9 @@
-import castData from '../data/cast.json';
-import data from '../data/missions.json';
+import { CITY } from '../data/city';
 import type { Pair } from '../world/Kit';
 import type { WeatherId } from '../world/Sky';
 
 export interface Line {
-  /** Id of someone in cast.json. */
+  /** Id of someone in the cast. */
   who: string;
   text: string;
 }
@@ -109,10 +108,11 @@ export interface CastSpec {
   outfit?: { name: string };
 }
 
+const data = CITY.missions;
 export const RULES = data.rules;
 export const MISSIONS = data.missions as unknown as MissionSpec[];
 export const FLEET: readonly FleetSpec[] = data.fleet;
-export const CAST = castData as unknown as CastSpec[];
+export const CAST = CITY.cast as CastSpec[];
 
 export function castMember(id: string): CastSpec {
   const found = CAST.find((c) => c.id === id);

@@ -1,5 +1,5 @@
 import { Rng } from '../../core/Rng';
-import townData from '../../data/town.json';
+import { CITY } from '../../data/city';
 import { MeshBuilder, type FaceStyle } from '../../render/MeshBuilder';
 import type { Surface } from '../../render/shaders/common';
 import type { PhysicsWorld } from '../../physics/PhysicsWorld';
@@ -40,8 +40,13 @@ interface TownData {
   /** Everything drawn, and the smaller part you can reach. */
   bounds: Rect;
   play: Rect;
+  /** The land goes on past the part you can reach, so it is built up there as well. */
+  inland?: boolean;
+  /** Ground to keep free, where something happens. */
+  clear?: Rect[];
   water: { surface: number; bed: number };
-  districts: { id: string; name: string; areas: Rect[] }[];
+  /** Several may share the looks of one style. Without one, the id names it. */
+  districts: { id: string; name: string; style?: string; areas: Rect[] }[];
   land: LandPatch[];
   roads: RoadData;
   parking: ParkingData[];
@@ -66,14 +71,14 @@ export interface Town extends Area {
   bays: Bay[];
 }
 
-export const TOWN = townData as unknown as TownData;
+export const TOWN = CITY.town as TownData;
 
 const CHUNK = 48;
 /** Half the width of the square kept clear of buildings around a lane's junctions. */
 const CORNER = 8;
 const WATER: FaceStyle = { color: '#2f8f92', surface: 'water' };
 
-/** Kesar Ghat. Built in the order it was planned: ground, roads, reserved places, plots, then props. */
+/** The town. Built in the order it was planned: ground, roads, reserved places, plots, then props. */
 export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
   const chunks = new Map<string, MeshBuilder>();
   const kit = new Kit(physics, new Rng(data.seed), (x, z) => {
@@ -83,7 +88,11 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
     return m;
   });
   const map = new GroundMap(data.bounds);
-  const districtAt = (x: number, z: number): string => data.districts.find((d) => d.areas.some((a) => inside(a, x, z)))?.id ?? '';
+  const placeAt = (x: number, z: number) => data.districts.find((d) => d.areas.some((a) => inside(a, x, z)));
+  const districtAt = (x: number, z: number): string => {
+    const d = placeAt(x, z);
+    return d?.style ?? d?.id ?? '';
+  };
 
   layGround(kit, map, data);
   // The ground and the edges of the map always exist. Everything standing on it comes and goes.
@@ -119,7 +128,8 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
   for (const l of data.landmarks) drawLandmark(kit, l, AFLOAT.has(l.kind) ? Infinity : heightLimit(map, landmarkArea(l)));
 
   for (const p of data.props) for (const [x, z] of p.at) map.mark({ min: [x - 1, z - 1], max: [x + 1, z + 1] }, USE.reserved);
-  const plan = planTown(roads, map, districtAt, new Rng(data.seed + 7), data.play);
+  for (const r of data.clear ?? []) map.mark(r, USE.reserved);
+  const plan = planTown(roads, map, districtAt, new Rng(data.seed + 7), data.inland ? data.bounds : data.play);
   for (const plot of plan.plots) raise(kit, plot);
   for (const w of plan.walls) kit.wall(w, 0.8, kit.rng.pick(['#c98a5a', '#b9a78a', '#8fa79a']));
   for (const c of plan.clutter) drawClutter(kit, c.kind, c.at);
@@ -155,8 +165,8 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
     waterSurfaceAt: (x, z) => (map.isLand(x, z) ? null : data.water.surface),
     surfaceAt: (x, z) => map.surfaceAt(x, z),
     raisedAt: (x, z) => ramps.some((r) => inside(r, x, z)),
-    placeAt: (x, z) => data.districts.find((d) => d.id === districtAt(x, z))?.name ?? null,
-    roads, map, plan, bays, streets: { roads, map, plan, lights },
+    placeAt: (x, z) => placeAt(x, z)?.name ?? null,
+    roads, map, plan, bays, streets: { roads, map, plan, lights, holy: data.landmarks.filter((l) => l.holy).map((l) => ({ name: l.name ?? 'Holy place', ...landmarkArea(l) })) },
   };
 }
 
@@ -289,7 +299,9 @@ function lightStreets(kit: Kit, roads: RoadGraph, map: GroundMap, districtAt: (x
       const gaps = Math.max(1, Math.round((edge.end - edge.start - 12) / kind.lamps)), step = (edge.end - edge.start - 12) / gaps;
       for (let i = 0; i <= gaps; i++) {
         const p = pointAt(edge.points, edge.start + 6 + i * step), side = i % 2 ? -1 : 1;
-        const at = offset(p, side * (kind.width / 2 + 0.55)), use = map.useAt(at.x, at.z);
+        // At corners and on bends they stand well back, behind the people walking, where nobody who cuts it fine will hit one.
+        const turns = i === 0 || i === gaps || [-12, -6, 6, 12].some((d) => { const q = pointAt(edge.points, p.s + d); return Math.abs(q.tx * p.tz - q.tz * p.tx) > 0.05; });
+        const at = offset(p, side * (kind.width / 2 + (turns ? Math.max(0.55, kind.pavement - 0.2) : 0.55))), use = map.useAt(at.x, at.z);
         if (use === USE.lane || use === USE.built) continue;
         kit.lamp([at.x, at.z], DISTRICTS[districtAt(at.x, at.z)]?.lamp ?? '#ffd27a', [-side * p.tz, side * p.tx], p.y);
       }

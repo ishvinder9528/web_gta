@@ -9,6 +9,7 @@ import weapons from '../data/weapons.json';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Damage } from '../vehicles/Damage';
 import type { Vehicle } from '../vehicles/Vehicle';
+import { holyAt, type Holy } from '../world/town/Holy';
 import type { Gun } from './Arsenal';
 
 const S = data.shot, E = weapons.ember;
@@ -47,7 +48,7 @@ export class Shots {
 
   constructor(
     private readonly physics: PhysicsWorld, private readonly events: EventBus, private readonly rng: Rng,
-    private readonly player: PlayerController, private readonly health: Health, private readonly damage: Damage, private readonly people: Pedestrians,
+    private readonly player: PlayerController, private readonly health: Health, private readonly damage: Damage, private readonly people: Pedestrians, private readonly holy: readonly Holy[] = [],
   ) {
     events.on('vehicle:renewed', ({ id }) => this.holed.delete(id));
   }
@@ -90,6 +91,8 @@ export class Shots {
   }
 
   private advance(shot: Shot, dt: number, driven: Vehicle | null, vehicles: readonly Vehicle[]): boolean {
+    // Nothing that is fired gets into a holy place.
+    if (holyAt(this.holy, shot.p.x + shot.v.x * dt, shot.p.z + shot.v.z * dt)) return false;
     const { p, v } = shot, hers = shot.by === 'zoya', { player } = this;
     v.y -= shot.gravity * dt;
     const speed = Math.hypot(v.x, v.y, v.z) || 1, reach = speed * dt, dir = { x: v.x / speed, y: v.y / speed, z: v.z / speed };

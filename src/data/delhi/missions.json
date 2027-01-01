@@ -1,0 +1,1050 @@
+{
+  "rules": {
+    "clockShare": 0.5,
+    "ramHurt": 26,
+    "ramFrom": 2.6,
+    "ramFloor": 24,
+    "pushHurt": 2.5,
+    "awaySeconds": 9,
+    "escortSeconds": 30,
+    "axleWear": 0.045,
+    "patchUp": 0.012,
+    "shoveSeconds": 1.5,
+    "fallBackSeconds": 2.6
+  },
+  "fleet": [
+    {
+      "id": "urns",
+      "model": "rickshaw",
+      "color": "#2f9f5f"
+    },
+    {
+      "id": "van",
+      "model": "van",
+      "color": "#8a4a8f",
+      "driver": "Clerk"
+    },
+    {
+      "id": "truck",
+      "model": "truck",
+      "color": "#d8563a",
+      "driver": "Singer"
+    },
+    {
+      "id": "jeep1",
+      "model": "jeep",
+      "color": "#e9a52c",
+      "driver": "Night watchman"
+    },
+    {
+      "id": "jeep2",
+      "model": "jeep",
+      "color": "#e9a52c",
+      "driver": "Night watchman"
+    },
+    {
+      "id": "jeep3",
+      "model": "jeep",
+      "color": "#e9a52c",
+      "driver": "Night watchman"
+    },
+    {
+      "id": "skiff",
+      "model": "speedboat",
+      "color": "#eeb02e"
+    },
+    {
+      "id": "launch1",
+      "model": "speedboat",
+      "color": "#8a4a8f",
+      "driver": "Boatman"
+    },
+    {
+      "id": "launch2",
+      "model": "speedboat",
+      "color": "#8a4a8f",
+      "driver": "Boatman"
+    },
+    {
+      "id": "launch3",
+      "model": "speedboat",
+      "color": "#8a4a8f",
+      "driver": "Boatman"
+    },
+    {
+      "id": "rival1",
+      "model": "saloon",
+      "color": "#5b63a0",
+      "driver": "Clerk"
+    },
+    {
+      "id": "rival2",
+      "model": "hatch",
+      "color": "#e0a94a",
+      "driver": "Clerk"
+    },
+    {
+      "id": "rival3",
+      "model": "coupe",
+      "color": "#d8563a",
+      "driver": "Clerk"
+    },
+    {
+      "id": "loaner",
+      "model": "saloon",
+      "color": "#e6dcc0"
+    },
+    {
+      "id": "boss",
+      "model": "saloon",
+      "color": "#f0eadb",
+      "driver": "Clerk"
+    }
+  ],
+  "missions": [
+    {
+      "id": "breakfast",
+      "name": "Breakfast Rush",
+      "giver": "nimmo",
+      "needs": [],
+      "reward": 300,
+      "about": "Nimmo Chachi's stove is dead and Chandni Chowk is hungry. Find what it needs.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "You are the mechanic? Good. My stove is dead and the queue is alive."
+        },
+        {
+          "who": "zoya",
+          "text": "I came to Delhi to rest, Chachi."
+        },
+        {
+          "who": "nimmo",
+          "text": "Rest after breakfast. Nobody in this city has ever been polite before breakfast."
+        }
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "text": "Look at the dhaba's stove",
+          "at": [
+            14,
+            -471
+          ],
+          "radius": 3,
+          "label": "Look at the stove",
+          "seconds": 1.2
+        },
+        {
+          "do": "collect",
+          "text": "Find three things for the stove",
+          "checkpoint": true,
+          "clock": {
+            "name": "Breakfast",
+            "seconds": 300,
+            "late": "Breakfast is over. The queue has eaten the menu."
+          },
+          "say": [
+            {
+              "who": "zoya",
+              "text": "No pump, no igniter, no flour. This is not a stove. This is a cupboard."
+            },
+            {
+              "who": "nimmo",
+              "text": "Flour is in Khari Baoli. Sneeze once and they charge you for pepper."
+            },
+            {
+              "who": "nimmo",
+              "text": "The pump is at Old Delhi Station. The igniter is down in Chawri Bazar."
+            }
+          ],
+          "items": [
+            {
+              "kind": "crate",
+              "name": "Sack of flour",
+              "at": [
+                -165,
+                -454.4
+              ]
+            },
+            {
+              "kind": "pump",
+              "name": "Stove pump",
+              "at": [
+                -88,
+                -476
+              ]
+            },
+            {
+              "kind": "coil",
+              "name": "Igniter",
+              "at": [
+                12,
+                -405.6
+              ]
+            }
+          ]
+        },
+        {
+          "do": "use",
+          "text": "Take it all back and fix the stove",
+          "checkpoint": true,
+          "at": [
+            14,
+            -471
+          ],
+          "radius": 3,
+          "label": "Fix the stove",
+          "seconds": 3,
+          "say": [
+            {
+              "who": "nimmo",
+              "text": "Hurry. A man here has begun to eat his newspaper."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "zoya",
+          "text": "Lit. Please do not lean over it. Or near it. Or in this street."
+        },
+        {
+          "who": "nimmo",
+          "text": "Sit. Eat. Then we discuss the man who sold my old pump: Rajan Vohra."
+        }
+      ]
+    },
+    {
+      "id": "cutting-chai",
+      "name": "Cutting Chai",
+      "giver": "nimmo",
+      "needs": [
+        "breakfast"
+      ],
+      "reward": 350,
+      "bonus": 200,
+      "about": "Take tea from Chandni Chowk to New Delhi by rickshaw. Bring most of it.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "Connaught Place, Khan Market, Sarojini Nagar. Three orders, two urns, and you."
+        },
+        {
+          "who": "zoya",
+          "text": "That is half of Delhi."
+        },
+        {
+          "who": "nimmo",
+          "text": "It is the half that pays. Mind the roundabouts. Tea does not like going round."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "urns",
+          "at": [
+            26,
+            -451.4
+          ],
+          "heading": 1.5708
+        }
+      ],
+      "cargo": {
+        "name": "Tea",
+        "from": 0.7,
+        "rate": 24,
+        "bump": 2.2,
+        "least": 35,
+        "lost": "The road has had more tea than the customers."
+      },
+      "steps": [
+        {
+          "do": "board",
+          "text": "Get in the tea rickshaw",
+          "vehicle": "urns"
+        },
+        {
+          "do": "deliver",
+          "text": "Take tea to Connaught Place. Brake gently",
+          "vehicle": "urns",
+          "at": [
+            -100,
+            -280
+          ],
+          "radius": 8,
+          "clock": {
+            "name": "Tea goes cold",
+            "seconds": 240,
+            "late": "The tea is cold. In Delhi that is called a drink for enemies."
+          },
+          "say": [
+            {
+              "who": "nimmo",
+              "text": "Slow in the corners. Fast everywhere else. Honk as if you mean well."
+            }
+          ]
+        },
+        {
+          "do": "deliver",
+          "text": "Take tea to Khan Market car park",
+          "checkpoint": true,
+          "vehicle": "urns",
+          "at": [
+            0,
+            44
+          ],
+          "radius": 8,
+          "say": [
+            {
+              "who": "zoya",
+              "text": "Connaught Place is served. I went round it twice, for my health."
+            },
+            {
+              "who": "biju",
+              "text": "Everyone does. My uncle has been going round since the year of the big flood."
+            }
+          ]
+        },
+        {
+          "do": "deliver",
+          "text": "Take tea to Sarojini Nagar",
+          "checkpoint": true,
+          "vehicle": "urns",
+          "at": [
+            -225,
+            232
+          ],
+          "radius": 8,
+          "say": [
+            {
+              "who": "biju",
+              "text": "Khan Market paid in full! They thought it was expensive, so they liked it."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "zoya",
+          "text": "Done. A man in Sarojini tried to bargain. For free tea."
+        },
+        {
+          "who": "nimmo",
+          "text": "And what did the shopkeepers say? Vohra is charging them to stand still. I knew it."
+        }
+      ]
+    },
+    {
+      "id": "dead-signal",
+      "name": "Dead Signal",
+      "giver": "biju",
+      "needs": [
+        "breakfast"
+      ],
+      "reward": 450,
+      "paid": true,
+      "about": "Biju's new mast in Nehru Place has gone quiet. Follow the noise and stop it.",
+      "intro": [
+        {
+          "who": "biju",
+          "text": "Zoya! I moved to Nehru Place for the electronics. Now my mast only plays parking announcements."
+        },
+        {
+          "who": "zoya",
+          "text": "You followed me to Delhi, and so did your problems."
+        },
+        {
+          "who": "biju",
+          "text": "Take the meter. If it climbs, go on. If I scream, that is just the prices here."
+        }
+      ],
+      "steps": [
+        {
+          "do": "go",
+          "text": "Reach the radio mast in Nehru Place",
+          "at": [
+            276,
+            472
+          ],
+          "radius": 16,
+          "say": [
+            {
+              "who": "biju",
+              "text": "My mast is across Captain Gaur Marg. Red, tall, and behind with the rent."
+            }
+          ]
+        },
+        {
+          "do": "signal",
+          "text": "Follow the signal to the jammer",
+          "checkpoint": true,
+          "vehicle": "van",
+          "reach": 24,
+          "range": 420,
+          "hides": [
+            {
+              "at": [
+                100,
+                571.4
+              ],
+              "heading": -1.5708,
+              "near": "M Block Market, in Greater Kailash"
+            },
+            {
+              "at": [
+                190,
+                391.4
+              ],
+              "heading": -1.5708,
+              "near": "Central Market, in Lajpat Nagar"
+            },
+            {
+              "at": [
+                40,
+                201.4
+              ],
+              "heading": -1.5708,
+              "near": "Defence Colony Market, by the kebabs"
+            }
+          ],
+          "say": [
+            {
+              "who": "zoya",
+              "text": "The mast is healthy. Somebody nearby is shouting over it."
+            },
+            {
+              "who": "biju",
+              "text": "Then find him. Ask nicely. Then ask with the front of the car."
+            }
+          ]
+        },
+        {
+          "do": "chase",
+          "text": "Ram the jammer van until it stops",
+          "vehicle": "van",
+          "top": 12.6,
+          "lose": 88,
+          "route": [
+            [
+              -60,
+              570
+            ],
+            [
+              260,
+              570
+            ],
+            [
+              260,
+              485
+            ],
+            [
+              260,
+              390
+            ],
+            [
+              130,
+              390
+            ],
+            [
+              130,
+              290
+            ],
+            [
+              130,
+              200
+            ],
+            [
+              -60,
+              200
+            ],
+            [
+              -60,
+              290
+            ],
+            [
+              130,
+              290
+            ],
+            [
+              260,
+              290
+            ],
+            [
+              260,
+              390
+            ],
+            [
+              260,
+              485
+            ],
+            [
+              130,
+              485
+            ],
+            [
+              -60,
+              485
+            ]
+          ],
+          "say": [
+            {
+              "who": "biju",
+              "text": "He is moving! He is indicating left! He is lying!"
+            }
+          ]
+        },
+        {
+          "do": "use",
+          "text": "Rip out the jammer",
+          "checkpoint": true,
+          "vehicle": "van",
+          "radius": 3.4,
+          "label": "Rip out the jammer",
+          "seconds": 2,
+          "by": "foot",
+          "say": [
+            {
+              "who": "zoya",
+              "text": "Stopped. The driver has gone to look for a lawyer, or a bus."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "biju",
+          "text": "I can hear songs again! Zoya, this box has a receipt on it. For parking."
+        },
+        {
+          "who": "zoya",
+          "text": "Signed R. Vohra. He charges even his own jammer by the hour."
+        }
+      ]
+    },
+    {
+      "id": "band-baaja",
+      "name": "The Wedding Band",
+      "giver": "nimmo",
+      "needs": [
+        "cutting-chai",
+        "dead-signal"
+      ],
+      "reward": 600,
+      "paid": true,
+      "weather": "storm",
+      "about": "See the wedding band's truck from Karol Bagh to Mehrauli while Vohra's jeeps try to tow it.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "My niece is marrying in Mehrauli tonight. The band is stuck in Karol Bagh."
+        },
+        {
+          "who": "zoya",
+          "text": "Stuck in traffic?"
+        },
+        {
+          "who": "nimmo",
+          "text": "Stuck in Vohra. He says their truck owes nine years of parking. It is two years old."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "truck",
+          "at": [
+            -478.6,
+            -285
+          ],
+          "heading": 0
+        }
+      ],
+      "steps": [
+        {
+          "do": "go",
+          "text": "Meet the band in Ajmal Khan Road",
+          "at": [
+            -479,
+            -294
+          ],
+          "radius": 14,
+          "by": "wheels",
+          "say": [
+            {
+              "who": "biju",
+              "text": "Look for the truck with eleven trombones. If you see two such trucks, call me."
+            }
+          ]
+        },
+        {
+          "do": "defend",
+          "text": "Keep the jeeps off the truck. Ram them",
+          "checkpoint": true,
+          "vehicle": "truck",
+          "top": 11.5,
+          "route": [
+            [
+              -480,
+              -225
+            ],
+            [
+              -540,
+              -225
+            ],
+            [
+              -540,
+              107
+            ]
+          ],
+          "waves": [
+            {
+              "from": 0.15,
+              "jeeps": 1
+            },
+            {
+              "from": 0.5,
+              "jeeps": 2
+            }
+          ],
+          "say": [
+            {
+              "who": "biju",
+              "text": "Tow jeeps behind you on the Ring Road! They have brought their own receipts."
+            }
+          ]
+        },
+        {
+          "do": "defend",
+          "text": "Bring the band to Mehrauli",
+          "checkpoint": true,
+          "vehicle": "truck",
+          "top": 12,
+          "route": [
+            [
+              -540,
+              290
+            ],
+            [
+              -540,
+              485
+            ],
+            [
+              -430,
+              650
+            ]
+          ],
+          "waves": [
+            {
+              "from": 0.08,
+              "jeeps": 1
+            },
+            {
+              "from": 0.42,
+              "jeeps": 2
+            }
+          ],
+          "say": [
+            {
+              "who": "vohra",
+              "text": "Madam. That truck is parked on my road. It is moving, but very illegally."
+            },
+            {
+              "who": "zoya",
+              "text": "Then follow it to the wedding, Mr Vohra. Bring an envelope."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "nimmo",
+          "text": "They are playing! Badly, loudly, all night. It is perfect."
+        },
+        {
+          "who": "zoya",
+          "text": "He sent six jeeps after a trombone. What is he hiding?"
+        },
+        {
+          "who": "nimmo",
+          "text": "Ledgers. Down at Okhla, by the water. Eat first."
+        }
+      ]
+    },
+    {
+      "id": "yamuna",
+      "name": "Down the Yamuna",
+      "giver": "nimmo",
+      "needs": [
+        "band-baaja"
+      ],
+      "reward": 900,
+      "paid": true,
+      "about": "Take a boat down to Okhla, lift Vohra's ledgers and get them home past his launches.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "Vohra keeps two sets of ledgers. One for the tax man, one for laughing at."
+        },
+        {
+          "who": "zoya",
+          "text": "And the second one is at Okhla."
+        },
+        {
+          "who": "nimmo",
+          "text": "On his jetty. Go by river. It is the only road he does not charge for."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "skiff",
+          "at": [
+            246,
+            -423.6
+          ],
+          "heading": 1.5708
+        }
+      ],
+      "steps": [
+        {
+          "do": "board",
+          "text": "Take the yellow boat at Yamuna Ghat",
+          "vehicle": "skiff"
+        },
+        {
+          "do": "go",
+          "text": "Go south by river to Vohra's jetty at Okhla",
+          "at": [
+            504,
+            441
+          ],
+          "radius": 9,
+          "by": "boat",
+          "say": [
+            {
+              "who": "biju",
+              "text": "Downstream all the way! Under two bridges. Duck, if you are feeling tall."
+            }
+          ]
+        },
+        {
+          "do": "use",
+          "text": "Stop beside the jetty and take the ledgers",
+          "checkpoint": true,
+          "at": [
+            504,
+            441
+          ],
+          "radius": 15,
+          "label": "Haul the ledgers aboard",
+          "seconds": 2.5,
+          "by": "boat",
+          "loads": true,
+          "say": [
+            {
+              "who": "vohra",
+              "text": "You cannot stop there! There is a fee for stopping there!"
+            },
+            {
+              "who": "zoya",
+              "text": "Put it in the ledger. I will read it on the way home."
+            }
+          ]
+        },
+        {
+          "do": "steer",
+          "text": "Go back up the river and stay ahead",
+          "checkpoint": true,
+          "vehicle": "skiff",
+          "radius": 17,
+          "gates": [
+            [
+              552,
+              400
+            ],
+            [
+              530,
+              320
+            ],
+            [
+              478,
+              252
+            ],
+            [
+              412,
+              190
+            ],
+            [
+              374,
+              110
+            ],
+            [
+              374,
+              20
+            ],
+            [
+              368,
+              -50
+            ],
+            [
+              332,
+              -150
+            ],
+            [
+              324,
+              -205
+            ],
+            [
+              308,
+              -320
+            ]
+          ],
+          "hunters": [
+            {
+              "vehicle": "launch1",
+              "at": [
+                575,
+                470
+              ],
+              "heading": 3.1416,
+              "from": 0
+            },
+            {
+              "vehicle": "launch2",
+              "at": [
+                600,
+                330
+              ],
+              "heading": -1.5708,
+              "from": 1
+            },
+            {
+              "vehicle": "launch3",
+              "at": [
+                425,
+                -40
+              ],
+              "heading": 0,
+              "from": 4
+            }
+          ],
+          "say": [
+            {
+              "who": "biju",
+              "text": "Three launches! Upstream, past Nizamuddin Bridge, past everything! I am under my desk again."
+            }
+          ]
+        },
+        {
+          "do": "escape",
+          "text": "Lose Vohra's launches",
+          "vehicle": "skiff",
+          "beyond": 48,
+          "seconds": 3,
+          "at": [
+            298,
+            -480
+          ],
+          "say": [
+            {
+              "who": "zoya",
+              "text": "The old city is close. Let us see if they have paid for this stretch."
+            }
+          ]
+        },
+        {
+          "do": "go",
+          "text": "Land at the steps of Yamuna Ghat",
+          "at": [
+            254,
+            -460
+          ],
+          "radius": 9,
+          "by": "boat"
+        }
+      ],
+      "outro": [
+        {
+          "who": "nimmo",
+          "text": "Look at this. He charged a cow for parking. The cow paid."
+        },
+        {
+          "who": "vohra",
+          "text": "Those books are private! They are also fiction! Both!"
+        },
+        {
+          "who": "zoya",
+          "text": "He is running. Good. I have never liked a story without a car in it."
+        }
+      ]
+    },
+    {
+      "id": "no-parking",
+      "name": "No Parking",
+      "giver": "nimmo",
+      "needs": [
+        "yamuna"
+      ],
+      "reward": 1200,
+      "paid": true,
+      "about": "Vohra's cash is leaving by car through the middle of New Delhi. Stop it.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "His driver is waiting below Raisina Hill with every rupee he took from this street."
+        },
+        {
+          "who": "zoya",
+          "text": "Parked?"
+        },
+        {
+          "who": "nimmo",
+          "text": "On the grandest road in India. Without a ticket. The cheek of the man."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "boss",
+          "at": [
+            -240,
+            -82
+          ],
+          "heading": 1.5708
+        }
+      ],
+      "steps": [
+        {
+          "do": "go",
+          "text": "Reach Vijay Chowk, below Raisina Hill",
+          "at": [
+            -215,
+            -82
+          ],
+          "radius": 40,
+          "by": "wheels",
+          "say": [
+            {
+              "who": "biju",
+              "text": "White car, between North Block and South Block. He is polishing it. In the rain."
+            }
+          ]
+        },
+        {
+          "do": "chase",
+          "text": "Ram Vohra's car until it stops",
+          "checkpoint": true,
+          "vehicle": "boss",
+          "top": 13,
+          "lose": 80,
+          "route": [
+            [
+              -215,
+              -82
+            ],
+            [
+              -100,
+              -82
+            ],
+            [
+              -38,
+              -82
+            ],
+            [
+              10,
+              -130
+            ],
+            [
+              45,
+              -225
+            ],
+            [
+              130,
+              -225
+            ],
+            [
+              130,
+              -165
+            ],
+            [
+              130,
+              -82
+            ],
+            [
+              58,
+              -82
+            ],
+            [
+              10,
+              -34
+            ],
+            [
+              10,
+              20
+            ],
+            [
+              -100,
+              20
+            ],
+            [
+              -215,
+              20
+            ]
+          ],
+          "say": [
+            {
+              "who": "vohra",
+              "text": "Drive! Anywhere! Not there, that is a one hundred rupee zone!"
+            },
+            {
+              "who": "zoya",
+              "text": "Round India Gate we go. Everyone else is on holiday, and I am at work."
+            }
+          ]
+        },
+        {
+          "do": "use",
+          "text": "Take back the money",
+          "checkpoint": true,
+          "vehicle": "boss",
+          "radius": 3.4,
+          "label": "Take back the money",
+          "seconds": 2,
+          "by": "foot",
+          "say": [
+            {
+              "who": "zoya",
+              "text": "End of the road, and look, a no parking sign."
+            }
+          ]
+        },
+        {
+          "do": "talk",
+          "text": "Take the money back to Chandni Chowk",
+          "checkpoint": true,
+          "who": "nimmo",
+          "lines": [
+            {
+              "who": "zoya",
+              "text": "Every shop in the ledger gets its money back. I have a list."
+            },
+            {
+              "who": "nimmo",
+              "text": "And I have a hot pan. Sit down, mechanic."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "biju",
+          "text": "He is on the radio! He is asking if anybody knows where he left his car!"
+        },
+        {
+          "who": "vohra",
+          "text": "I would like to report a theft. Of a theft."
+        },
+        {
+          "who": "nimmo",
+          "text": "Paranthas are free for you, for ever. For ever means until Thursday."
+        }
+      ]
+    }
+  ]
+}

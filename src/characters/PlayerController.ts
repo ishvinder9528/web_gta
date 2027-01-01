@@ -2,7 +2,7 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import type { EventBus } from '../core/EventBus';
 import { approach, clamp, lerp, wrapAngle, type Vec3 } from '../core/math';
 import tuning from '../data/player.json';
-import type { PhysicsWorld } from '../physics/PhysicsWorld';
+import { ON_FOOT, type PhysicsWorld } from '../physics/PhysicsWorld';
 import { Stamina } from './Stamina';
 import { probeVault, type VaultPlan } from './VaultProbe';
 
@@ -313,11 +313,11 @@ export class PlayerController {
     return grounded;
   }
 
-  /** Corrects the few centimetres by which the mover lets the feet sink or hover on level ground. */
+  /** Corrects the few centimetres by which the mover lets the feet hover on level ground, or sink in, which is up to a step deep off a kerb. */
   private standOnFloor(): void {
     const { x, y, z } = this.position, above = 0.5;
     const floor = this.physics.ray({ x, y: y + above, z }, { x: 0, y: -1, z: 0 }, above + 0.1, this.collider);
-    if (!floor || floor.normal.y < 0.999 || floor.distance < above - 0.12) return;
+    if (!floor || floor.normal.y < 0.999 || floor.distance < above - tuning.stepHeight) return;
     const level = floor.point.y + CONTACT_OFFSET + 0.001;
     if (y < level || y - level < 0.035) this.position.y = level;
   }
@@ -329,7 +329,7 @@ export class PlayerController {
     this.mover.computeColliderMovement(
       this.collider,
       { x: this.velocity.x * dt, y: this.velocity.y * dt - lift, z: this.velocity.z * dt },
-      RAPIER.QueryFilterFlags.EXCLUDE_SENSORS,
+      RAPIER.QueryFilterFlags.EXCLUDE_SENSORS, ON_FOOT,
     );
     const m = this.mover.computedMovement();
     return { x: m.x, y: m.y + lift, z: m.z };

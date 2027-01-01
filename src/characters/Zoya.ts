@@ -1,5 +1,6 @@
 import type { EventBus } from '../core/EventBus';
 import type { Vec3 } from '../core/math';
+import { CITY } from '../data/city';
 import COATS from '../data/coats.json';
 import data from '../data/police.json';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -127,7 +128,7 @@ export class Zoya {
   }
 
   private release(fate: Fate): void {
-    const [x, z] = (fate === 'arrested' ? A.station : A.clinic) as [number, number], paid = Math.min(this.cash, this.fine);
+    const [x, z] = fate === 'arrested' ? CITY.station : CITY.clinic, paid = Math.min(this.cash, this.fine);
     this.cash -= paid;
     this.fate = null;
     this.health.restore();

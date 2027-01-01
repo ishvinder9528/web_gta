@@ -1,3 +1,4 @@
+import { CITY } from '../data/city';
 import data from '../data/lessons.json';
 import type { Line } from './MissionData';
 import type { Stage } from './Stage';
@@ -10,7 +11,7 @@ interface Lesson {
   touch: string;
   say: Line[];
 }
-export const LESSONS = data as Lesson[];
+export const LESSONS: Lesson[] = data.map((l) => ({ ...l, say: l.say.map((s) => ({ ...s, text: CITY.lessons[l.id] ?? s.text })) }));
 const LINES = new Set(LESSONS.flatMap((l) => l.say));
 
 /** Metres to walk, to run and to drive before it counts as learnt. */

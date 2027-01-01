@@ -1,4 +1,5 @@
 import { ACTIONS, assign, keyName, padName, standardBindings, type Action, type Bindings } from '../core/Bindings';
+import { CITY, OTHER } from '../data/city';
 import type { Input } from '../core/Input';
 import type { Menu, MenuItem } from '../missions/Menu';
 import { CHANNELS, GRAPHICS, TEXT_SIZES, type Channel, type Graphics, type Settings, type SettingsData, type TextSize } from '../save/Settings';
@@ -16,6 +17,8 @@ export interface Controls {
   openMap(): void;
   startOver(): void;
   toTitle(): void;
+  /** Saves, and loads the other city. */
+  travel(): void;
   /** Plays a sound on a channel, so that a slider can be heard. */
   sample(channel: Channel): void;
 }
@@ -34,10 +37,11 @@ export class Screens {
 
   title(): Menu {
     const { saved } = this.game, menu: Menu = {
-      title: 'Monsoon Mile', text: 'Kesar Ghat, by the river. It has rained for eleven days. Zoya Rane has a coat, a debt and no umbrella.',
+      title: 'Monsoon Mile', text: CITY.about,
       items: [
-        { label: saved ? 'Carry on' : 'Start', pick: () => null },
-        ...(saved ? [{ label: 'New game', pick: () => this.sure('New game', 'This wipes the saved game: cash, coats, jobs done and all.', menu) }] : []),
+        { label: saved ? 'Carry on' : 'Start', note: CITY.name, pick: () => null },
+        { label: `Go to ${OTHER.name}`, note: 'Another city, with its own jobs and its own saved game.', pick: () => { this.game.travel(); return menu; } },
+        ...(saved ? [{ label: 'New game', pick: () => this.sure('New game', `This wipes the saved game in ${CITY.name}: cash, coats, jobs done and all.`, menu) }] : []),
         { label: 'Settings', pick: () => this.options(menu) },
       ],
     };
@@ -53,7 +57,8 @@ export class Screens {
         { label: 'Settings', pick: () => this.options(menu) },
         ...(job ? [{ label: `Leave this job: ${job}`, note: 'Go back to whoever gave it to you to start again.', pick: () => { this.game.leaveJob(); return null; } }] : []),
         ...(lessons === null ? [] : [{ label: lessons ? 'Skip the lessons' : 'Teach me the basics', pick: () => { this.game.teach(!lessons); return null; } }]),
-        { label: 'New game', pick: () => this.sure('New game', 'This wipes the saved game: cash, coats, jobs done and all.', menu) },
+        { label: 'New game', pick: () => this.sure('New game', `This wipes the saved game in ${CITY.name}: cash, coats, jobs done and all.`, menu) },
+        { label: `Travel to ${OTHER.name}`, note: `${CITY.name} is saved, and waits for you.`, pick: () => { this.game.travel(); return menu; } },
         { label: 'Save and go to the title', pick: () => { this.game.toTitle(); return menu; } },
       ],
     };

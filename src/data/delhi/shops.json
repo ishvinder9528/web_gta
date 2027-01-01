@@ -1,0 +1,90 @@
+[
+  {
+    "id": "old-garage",
+    "kind": "garage",
+    "name": "Kashmere Gate Motors",
+    "at": [
+      90,
+      -497
+    ]
+  },
+  {
+    "id": "khan-garage",
+    "kind": "garage",
+    "name": "Khan Market Garage",
+    "at": [
+      1,
+      44
+    ]
+  },
+  {
+    "id": "sarojini-garage",
+    "kind": "garage",
+    "name": "Sarojini Auto Works",
+    "at": [
+      -226,
+      232
+    ]
+  },
+  {
+    "id": "okhla-garage",
+    "kind": "garage",
+    "name": "Okhla Lorry Garage",
+    "at": [
+      417,
+      536
+    ]
+  },
+  {
+    "id": "chandler",
+    "kind": "chandler",
+    "name": "Chawri Bazar Hardware",
+    "at": [
+      -62,
+      -394.4
+    ]
+  },
+  {
+    "id": "tailor",
+    "kind": "tailor",
+    "name": "Kinari Bazar Tailors",
+    "at": [
+      32,
+      -465.6
+    ]
+  },
+  {
+    "id": "haveli",
+    "kind": "house",
+    "name": "The Haveli Room",
+    "price": 1200,
+    "at": [
+      -70,
+      -454.6
+    ],
+    "bay": {
+      "at": [
+        -80,
+        -451
+      ],
+      "heading": -1.5708
+    }
+  },
+  {
+    "id": "barsati",
+    "kind": "house",
+    "name": "The Defence Colony Barsati",
+    "price": 2600,
+    "at": [
+      30,
+      205
+    ],
+    "bay": {
+      "at": [
+        42,
+        205.2
+      ],
+      "heading": 1.5708
+    }
+  }
+]

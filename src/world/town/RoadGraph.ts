@@ -183,8 +183,7 @@ export class RoadGraph {
       const b = j.arms[(i + 1) % j.arms.length] as Arm;
       const run = (extraA: number, extraB: number): Pair[] => {
         const wa = a.edge.kind.width / 2 + extraA, wb = b.edge.kind.width / 2 + extraB;
-        const from: Pair = [j.at[0] + a.x * a.trim + a.z * wa, j.at[1] + a.z * a.trim - a.x * wa];
-        const to: Pair = [j.at[0] + b.x * b.trim - b.z * wb, j.at[1] + b.z * b.trim + b.x * wb];
+        const from = mouth(a, wa), to = mouth(b, -wb);
         const t = meeting(a, b, wa, wb);
         const mid: Pair = t === null ? [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2] : [j.at[0] + a.x * t + a.z * wa, j.at[1] + a.z * t - a.x * wa];
         const n = t === null ? 1 : 6;
@@ -213,6 +212,12 @@ export class RoadGraph {
       else a.edge.end = a.edge.length - a.trim;
     }
   }
+}
+
+/** Where one side of an arm's road begins, `left` metres to the left as seen from the junction. On a bend that is not straight out. */
+function mouth({ edge, atStart, trim }: Arm, left: number): Pair {
+  const p = offset(pointAt(edge.points, atStart ? trim : edge.length - trim), atStart ? left : -left);
+  return [p.x, p.z];
 }
 
 /** How far out along the first arm its left side meets the right side of the next. Null if they run straight on. */

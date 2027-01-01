@@ -11,6 +11,7 @@ import { rotate, type Vehicle } from '../vehicles/Vehicle';
 import { Arsenal, FISTS, type Gun, type Melee, type Thrown, type ToolId } from './Arsenal';
 import type { Shots } from './Shots';
 import type { Smoke } from './Smoke';
+import { holyAt, type Holy } from '../world/town/Holy';
 
 /** What the player asks for this step. */
 export interface FightIntent {
@@ -69,11 +70,15 @@ export class Combat {
   private burst = 0;
   private burstIn = 0;
   private crimeIn = 0;
+  /** The holy place she is in. Tools stay in her bag there, and blows are not struck. */
+  sanctuary: Holy | null = null;
+  private bagged: ToolId | null = null;
+  private remindIn = 0;
 
   constructor(
     private readonly physics: PhysicsWorld, private readonly events: EventBus, readonly player: PlayerController,
     private readonly people: Pedestrians, private readonly traffic: Traffic, private readonly damage: Damage,
-    private readonly shots: Shots, private readonly smoke: Smoke,
+    private readonly shots: Shots, private readonly smoke: Smoke, private readonly holy: readonly Holy[] = [],
   ) {}
 
   /** Whether officers should treat her as armed. */
@@ -97,6 +102,17 @@ export class Combat {
     this.comboLeft = Math.max(0, this.comboLeft - dt);
     this.fly(dt);
     player.aim = null;
+    this.remindIn = Math.max(0, this.remindIn - dt);
+    this.visit(holyAt(this.holy, p.x, p.z));
+    if (this.sanctuary) {
+      this.target = this.swing = null;
+      this.burst = this.wanted = this.drawn = 0;
+      if (able && (intent.pressed || intent.select || intent.cycle !== 0) && this.remindIn === 0) {
+        this.remindIn = 2.5;
+        this.events.emit('news', { text: 'No fighting in a holy place' });
+      }
+      return;
+    }
     if (!able) {
       this.target = null;
       this.swing = null;
@@ -131,6 +147,22 @@ export class Combat {
     // She turns to what she aims at: always with a gun up, and for the length of a blow without one.
     // With nothing to aim at she faces the way she goes, or she could never turn round.
     if ((this.aiming || this.swing) && (pointing || turned)) player.aim = this.heading;
+  }
+
+  /** Puts away whatever she holds as she goes in, and takes it out again as she leaves. */
+  private visit(place: Holy | null): void {
+    if (place === this.sanctuary) return;
+    const { arsenal } = this, was = this.sanctuary;
+    this.sanctuary = place;
+    if (place && !was) {
+      this.bagged = arsenal.current;
+      if (arsenal.current) arsenal.select(null);
+    }
+    if (place) this.events.emit('news', { text: this.hunted ? `${place.name}. The police will not come in` : `${place.name}. Everyone is welcome` });
+    else {
+      if (this.bagged) arsenal.select(this.bagged);
+      this.bagged = null;
+    }
   }
 
   private isFoe(q: Person): boolean {
@@ -228,7 +260,7 @@ export class Combat {
     const p = this.player.position;
     let best: Person | null = null, least = melee.reach;
     for (const q of this.people.people) {
-      if (!q.active || q.mood === 'tumble' || q.mood === 'down' || Math.abs(q.y - p.y) > 1) continue;
+      if (!q.active || q.mood === 'tumble' || q.mood === 'down' || Math.abs(q.y - p.y) > 1 || holyAt(this.holy, q.x, q.z)) continue;
       const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz);
       if (d >= least || (d > 0.4 && Math.abs(wrapAngle(Math.atan2(dx, dz) - this.heading)) > (melee.arc * Math.PI) / 180)) continue;
       least = d;
@@ -313,6 +345,7 @@ export class Combat {
       c.t += dt;
       if (c.t < c.airtime) continue;
       this.canisters.splice(i, 1);
+      if (holyAt(this.holy, c.to.x, c.to.z, thrown.radius)) continue;
       this.smoke.add(c.to, thrown.radius, thrown.seconds);
       this.events.emit('smoke:burst', { ...c.to });
     }

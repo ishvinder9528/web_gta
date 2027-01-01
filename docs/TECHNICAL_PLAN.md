@@ -177,6 +177,20 @@ The large map redraws the town as shapes at every zoom, so it stays sharp. A cli
 there along the lane graph and both maps draw it. Her own mark comes before the job's. Lanterns are counted by district, and once
 half are found each of the rest gets a circle that contains it, off centre.
 
+## Delhi
+
+A second city, chosen on the title or from the pause menu, or with `?city=delhi`. `data/city.ts` is the only place that knows which one
+is open: it hands the same systems another town, cast, set of jobs and save key. Each city has its own saved game.
+
+- **The map follows the real one, shrunk.** Ring Road, Connaught Place, Kartavya Path, the Yamuna and its bridges lie in their real order and
+  directions, and districts, roads and monuments have their real names. Distances are squeezed, more so towards the edges. People, firms and jobs are invented.
+- **Holy places** are landmarks with `holy: true`: gurdwaras, mandirs, mosques, a dargah, churches, the Lotus Temple, Akshardham and Raj Ghat. All
+  can be walked into. Inside, tools go into the bag, blows are refused, shots from outside vanish at the wall and smoke does not burst.
+  Officers never cross the boundary; they wait on the pavement, and the Heat cools as usual once she is out of sight.
+- **Gates** have bollards with a barrier between them in a collision group that only vehicles look for, as a scooter is no wider than a person.
+- **No figures are shown** in any of them: a canopy and covered throne in the gurdwaras, a closed curtain and lamps in the mandirs.
+- **Lamp posts stand back** on bends and at corners in both cities, where cars that cut it fine used to hit them.
+
 ## Lessons
 
 `Lessons` gives a new player six small things to do, one at a time, in `lessons.json`. Each is done once and saved. The text names
@@ -222,13 +236,15 @@ src/
     shaders/   common, surface, sprite, beam, post
   physics/     PhysicsWorld
   world/       Area (levels from data), TrackPath, LapTimer, LooseProps, FloraArt, Wetness, Sky, Kit (building parts)
-    town/      Town, RoadGraph, RoadPainter, GroundMap, PlotPlanner, Landmarks, Clutter
+    town/      Town, RoadGraph, RoadPainter, GroundMap, PlotPlanner, Landmarks, Clutter,
+               Monuments and Shrines (Delhi), Shapes (domes, halls, stairs they share), Holy (where nobody fights)
   characters/  PlayerController, Zoya (health, cash, coat, arrests), Health, VaultProbe, Stamina, PlayerSprite, ZoyaArt, PeopleArt, Pose
   ui/          Hud, StoryHud (objective, dialogue, arrow), Screens (title, pause, settings), MenuView,
                MiniMap, MapView, MapArt, TouchPad, DebugPanel, TuningPanel
   data/        render, camera, player, bindings, palette, vehicles, tuningRanges, testTrack, testYard, town, districts,
                traffic, people, outfits, uniforms, coats, police, weapons, pickups, sky,
-               missions, cast, sideJobs, shops, sounds, radio
+               missions, cast, sideJobs, shops, sounds, radio, city (which city is open)
+    delhi/     town, missions, cast, sideJobs, shops, pickups, styles
   vehicles/    Vehicle and Boat (physics), Driving (doors), VehicleMesh, BodyKit, VehicleView, VehicleFx, SkidMarks,
                Headlights, Damage (rules), DamageView, Dents, Debris
   ai/          LaneGraph, Path, Signals, Obstacles, Traffic, TrafficPool, PavementGraph, Pedestrians, Emotes,
@@ -268,5 +284,5 @@ npm run build
 npm run phone       builds, then serves the game to phones on the same network
 npm run verify      browser checks against the build; needs Google Chrome; screenshots go to .verify/
                     (node tools/verify.mjs town runs one section: yard, track, fleet, town, streets, police, combat, sky, story, menus, maps,
-                    touch, sound, page; a scripted run, ?test, takes &save to let it save, &title for the title and &sound for sound)
+                    delhi, touch, sound, page; a scripted run, ?test, takes &save to let it save, &title for the title and &sound for sound)
 ```

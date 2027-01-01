@@ -1,10 +1,10 @@
 import { Rng } from '../core/Rng';
-import data from '../data/sideJobs.json';
+import { CITY } from '../data/city';
 import { inside, type Pair } from '../world/Kit';
 import { TOWN } from '../world/town/Town';
 import type { Stage } from './Stage';
 
-const L = data.lanterns;
+const L = CITY.sides.lanterns;
 export const LANTERNS = L.at as Pair[];
 
 /** A circle to search, and the lantern is somewhere in it. */

@@ -5,7 +5,8 @@ import type { MarkKind } from '../missions/Stage';
 import type { Streets } from '../world/Area';
 import type { Pair } from '../world/Kit';
 import { TOWN } from '../world/town/Town';
-import { drawHero, drawLantern, drawMark, drawPolice, drawRoute, drawSearches, EDGE, INK, paintTown, spanOf } from './MapArt';
+import { CITY } from '../data/city';
+import { drawHero, drawLantern, drawMark, drawPolice, drawRoute, drawSearches, EDGE, HOLY, INK, paintTown, spanOf } from './MapArt';
 import type { MapState } from './MiniMap';
 
 const KINDS: Partial<Record<MarkKind, string>> = {
@@ -123,9 +124,9 @@ export class MapView {
     this.root.className = 'map';
     this.root.hidden = true;
     this.root.setAttribute('role', 'dialog');
-    this.root.setAttribute('aria-label', 'Map of Kesar Ghat');
+    this.root.setAttribute('aria-label', `Map of ${CITY.name}`);
     const title = document.createElement('h2'), foot = document.createElement('footer'), buttons = document.createElement('div');
-    title.textContent = 'Kesar Ghat';
+    title.textContent = CITY.name;
     this.tally.className = 'tally';
     const button = (text: string, name: string, act: () => void): HTMLButtonElement => {
       const b = document.createElement('button');
@@ -308,10 +309,11 @@ export class MapView {
         c.stroke();
       }),
       ...(lanterns.lit.length > 0 ? [row('Lantern you found', (c) => drawLantern(c, 0, 1, 7))] : []),
+      ...(TOWN.landmarks.some((l) => l.holy) ? [row('Holy place: no fighting, no police', (c) => { c.fillStyle = HOLY; c.fillRect(-7, -7, 14, 14); })] : []),
       ...(lanterns.searches.length > 0 ? [row('A lantern is in here', (c) => drawSearches(c, [{ x: 0, z: 0, r: 8 }], 1.6))] : []),
     );
     const { tally } = lanterns, sum = (key: 'found' | 'all'): number => tally.reduce((n, t) => n + t[key], 0);
-    this.tally.textContent = `Lanterns ${sum('found')} of ${sum('all')}:  ${tally.map((t) => `${t.name} ${t.found}/${t.all}`).join(',  ')}`;
+    this.tally.textContent = `Lanterns ${sum('found')} of ${sum('all')}:  ${tally.filter((t) => t.all > 0).map((t) => `${t.name} ${t.found}/${t.all}`).join(',  ')}`;
   }
 
   private draw(): void {
@@ -360,6 +362,16 @@ export class MapView {
       if (!fit) continue;
       taken.push(fit);
       write(c, m.name, fit.x, fit.y + fit.h / 2, names, INK);
+    }
+    // Sights stand out without a mark, so their names are enough.
+    const small = 11 * this.textScale;
+    c.font = `700 ${small}px ${FONT}`;
+    for (const l of TOWN.landmarks) {
+      if (!l.name || scale < 0.75 || TOWN.districts.some((d) => d.name === l.name)) continue;
+      const [x, y] = frame.at(...l.at), w = c.measureText(l.name).width, box: Box = { x: x - w / 2, y: y - small / 2, w, h: small };
+      if (box.x < page.x || box.x + w > page.x + page.w || taken.some((t) => over(t, box))) continue;
+      taken.push(box);
+      write(c, l.name, box.x, y, small, '#bfeee0', 4);
     }
     // Districts are written large and faint across whatever room is left near their middle.
     const large = Math.max(16, Math.min(26, width / 60)) * this.textScale;

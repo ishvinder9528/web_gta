@@ -1,5 +1,5 @@
 import type { Rng } from '../../core/Rng';
-import districts from '../../data/districts.json';
+import { CITY } from '../../data/city';
 import type { FloraKind } from '../FloraArt';
 import type { Building, Pair, Rect } from '../Kit';
 import type { Surface } from '../../render/shaders/common';
@@ -43,7 +43,7 @@ export interface TownPlan {
   clutter: { at: Pair; kind: string }[];
 }
 
-export const DISTRICTS: Record<string, District> = districts;
+export const DISTRICTS: Record<string, District> = CITY.styles as Record<string, District>;
 
 /** The camera looks down at 36.87 degrees along the diagonal: a metre back in x and z hides this much height. */
 const RISE_PER_METRE = Math.SQRT2 * 0.75;

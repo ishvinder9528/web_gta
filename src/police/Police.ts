@@ -22,6 +22,7 @@ import { Constables } from './Constables';
 import { Heat } from './Heat';
 import { PatrolBoat } from './PatrolBoat';
 import { PatrolCar } from './PatrolCar';
+import { holyAt } from '../world/town/Holy';
 import { findBlock } from './Roadblock';
 
 const U = data.units, S = data.sight, J = data.jeep, O = data.officer, B = data.boat;
@@ -86,6 +87,8 @@ export class Police {
   paid = false;
   /** Some officer knows exactly where she is. */
   spotted = false;
+  /** She is in a holy place. They may watch the gates, but not go in, shoot or lay a hand on her. */
+  private haven = false;
   private readonly constables: Constables;
   private readonly byVehicle = new Map<object, Unit>();
   private tier = 0;
@@ -112,7 +115,7 @@ export class Police {
     for (const u of this.units) this.byVehicle.set(u.vehicle, u);
     this.shots = shots;
     this.barriers = new Barriers(physics, streets.roads, lanes);
-    this.constables = new Constables(people, pavements, physics, rng, (p) => this.sees({ x: p.x, y: p.y + 1.5, z: p.z }), (from) => this.fire(from));
+    this.constables = new Constables(people, pavements, physics, rng, (p) => this.sees({ x: p.x, y: p.y + 1.5, z: p.z }), (from) => this.fire(from), (x, z) => holyAt(streets.holy, x, z, 0.6) !== null);
     events.on('crime:reported', ({ kind, x, z }) => { if (!this.paid) this.heat.report(kind, x, z); });
     events.on('crime:committed', ({ kind, x, z }) => {
       if (kind === 'officerHurt' || (!this.paid && this.witnessed(x, z))) this.heat.report(kind, x, z);
@@ -163,7 +166,8 @@ export class Police {
     for (const [id, ago] of this.touched) if (ago > 20) this.touched.delete(id);
       else this.touched.set(id, ago + dt);
     heat.look = { coat: this.suspect.coat, vehicle: driven?.id ?? null };
-    const pace = driven ? driven.speed : this.suspect.player.speed;
+    this.haven = holyAt(this.at.streets.holy, here.x, here.z) !== null;
+    const pace = this.haven ? 0 : driven ? driven.speed : this.suspect.player.speed;
     this.lookOut(dt, here);
     heat.step(dt, this.spotted, pace > 4);
     if (heat.tier !== this.tier) this.changeTier();
@@ -176,7 +180,7 @@ export class Police {
       this.send(here, eye);
     }
     this.constables.orders = {
-      tier: this.tier, gun: this.wary, spotted: this.spotted, known: heat.known, since: heat.unseen,
+      tier: this.tier, haven: this.haven, gun: this.wary, spotted: this.spotted, known: heat.known, since: heat.unseen,
       vehicle: driven ? { x: here.x, z: here.z, half: driven.spec.size.width / 2, speed: driven.speed } : null,
     };
     this.drive(dt, here, driven, discs);
@@ -330,7 +334,7 @@ export class Police {
 
   private fire(from: Vec3, ignore = 0): void {
     // They take turns, so a crowd of officers is frightening but not a firing squad.
-    if (this.volley > 0) return;
+    if (this.volley > 0 || this.haven) return;
     const { player } = this.suspect, body = this.driven?.current.position ?? player.position, v = this.driven?.velocity ?? player.velocity;
     const t = Math.hypot(body.x - from.x, body.z - from.z) / data.shot.speed;
     // Aims a little ahead of a runner, but not far enough to be unfair.
@@ -450,7 +454,7 @@ export class Police {
     for (const u of this.units) {
       if (u.vehicle.wrecked && (u.job === 'chase' || u.job === 'leave')) u.job = 'left';
       if ((u.job !== 'chase' && u.job !== 'leave') || !this.near.includes(u.vehicle)) continue;
-      const hunting = u.job === 'chase' && this.spotted, p = u.vehicle.current.position;
+      const hunting = u.job === 'chase' && this.spotted && !this.haven, p = u.vehicle.current.position;
       if (!hunting) this.pickGoal(u, dt);
       const goal = hunting ? here : (u.goal ?? { x: p.x, z: p.z });
       if (u.boat) {

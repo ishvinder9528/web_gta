@@ -1,3 +1,4 @@
+import { CITY } from '../data/city';
 import COATS from '../data/coats.json';
 import { TOOLS } from '../combat/Arsenal';
 import { FLEET, MISSIONS } from '../missions/MissionData';
@@ -10,7 +11,8 @@ import { vehicleSpec } from '../vehicles/VehicleData';
 import { WEATHERS, type WeatherId } from '../world/Sky';
 
 export const VERSION = 2;
-const KEY = 'monsoon-mile.save';
+/** One saved game for each city. The first one keeps the name it always had. */
+const KEY = CITY.id === 'kesar' ? 'monsoon-mile.save' : `monsoon-mile.save.${CITY.id}`;
 
 /** Everything worth keeping between visits. */
 export interface SaveData {

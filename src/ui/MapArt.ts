@@ -8,9 +8,10 @@ import { landmarkArea } from '../world/town/Landmarks';
 
 /** Pixels of the stored picture for each metre of town. */
 export const DETAIL = 2;
-const SEA = '#14505b', SHORE = '#0c3a44', PLOT = '#27525a', ROAD = '#d9d2b8', LANE = '#a9aa98', DIRT = '#b59a6c', LOT = '#8c9a96', DECK = '#8f7a5c';
+const SEA = '#14505b', SHORE = '#0c3a44', PLOT = '#27525a', ROAD = '#d9d2b8', LANE = '#a9aa98', DIRT = '#b59a6c', LOT = '#8c9a96', DECK = '#8f7a5c', SIGHT = '#a8705a';
+export const HOLY = '#d9a93f';
 /** Muted, so that marks stand out on all of them. */
-const LAND: Record<string, string> = { terrace: '#4a7a70', bazaar: '#5b7560', ferry: '#466f7c', mill: '#6b6d72', marsh: '#4b7a55' };
+const LAND: Record<string, string> = { terrace: '#4a7a70', bazaar: '#5b7560', ferry: '#466f7c', mill: '#6b6d72', marsh: '#4b7a55', old: '#7a6a55', lutyens: '#4f7d5a', centre: '#6d7a6a', colony: '#4f7468', east: '#66706f', works: '#6b6d72', village: '#5d7350', ridge: '#3f6f4b', lawn: '#548a5c' };
 export const INK = '#e9efe2', EDGE = '#0b2c34', LANTERN = '#ffb04a';
 
 /** A rectangle of the world, in metres. */
@@ -54,7 +55,7 @@ export function paintTown(c: CanvasRenderingContext2D, { roads, plan }: Streets)
     c.beginPath();
     c.rect(area.min[0], area.min[1], area.max[0] - area.min[0], area.max[1] - area.min[1]);
     c.clip();
-    c.fillStyle = LAND[d.id] ?? LAND['ferry'] as string;
+    c.fillStyle = LAND[d.style ?? d.id] ?? LAND['ferry'] as string;
     for (const l of TOWN.land) box(l);
     c.restore();
   }
@@ -62,6 +63,11 @@ export function paintTown(c: CanvasRenderingContext2D, { roads, plan }: Streets)
   for (const p of plan.plots) box(p);
   c.fillStyle = DECK;
   for (const l of TOWN.landmarks) if (['jetty', 'ferry'].includes(l.kind)) box(landmarkArea(l));
+  // Sights, so that the big ones can be found by their shape.
+  for (const l of TOWN.landmarks) if (l.name) {
+    c.fillStyle = l.holy ? HOLY : SIGHT;
+    box(landmarkArea(l));
+  }
   c.fillStyle = LOT;
   for (const p of TOWN.parking) {
     box(p);

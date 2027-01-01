@@ -1,0 +1,102 @@
+[
+  {
+    "id": "zoya",
+    "name": "Zoya"
+  },
+  {
+    "id": "nimmo",
+    "name": "Nimmo Chachi",
+    "at": [
+      8,
+      -471.2
+    ],
+    "heading": 0.4,
+    "outfit": {
+      "name": "Nimmo Chachi",
+      "body": "draped",
+      "hair": "bun",
+      "headwear": null,
+      "bag": null,
+      "umbrella": false,
+      "colors": {
+        "skin": "#b57a50",
+        "hair": "#8f8a96",
+        "top": "#c9503c",
+        "trim": "#f6d46a",
+        "legs": "#2f7f86",
+        "shoes": "#5b3a28",
+        "drape": "#2f9f8f",
+        "hat": "#c9503c",
+        "band": "#f6d46a",
+        "bag": "#8d5f36",
+        "strap": "#5b3a28",
+        "umbrella": "#2f7f86",
+        "panel": "#2f7f86"
+      }
+    }
+  },
+  {
+    "id": "biju",
+    "name": "Biju",
+    "at": [
+      185,
+      468
+    ],
+    "heading": 0.5,
+    "outfit": {
+      "name": "Biju",
+      "body": "slim",
+      "hair": "curly",
+      "headwear": null,
+      "bag": "satchel",
+      "umbrella": false,
+      "colors": {
+        "skin": "#8a5636",
+        "hair": "#2a2136",
+        "top": "#6fc2b4",
+        "trim": "#e9efe2",
+        "legs": "#5a4a6c",
+        "shoes": "#c9503c",
+        "drape": "#e9efe2",
+        "hat": "#d8563a",
+        "band": "#e9efe2",
+        "bag": "#d8563a",
+        "strap": "#3b2a2c",
+        "umbrella": "#6fc2b4",
+        "panel": "#3f8f90"
+      }
+    }
+  },
+  {
+    "id": "vohra",
+    "name": "Rajan Vohra",
+    "at": [
+      471,
+      441
+    ],
+    "heading": 0.6,
+    "outfit": {
+      "name": "Rajan Vohra",
+      "body": "broad",
+      "hair": "short",
+      "headwear": null,
+      "bag": "satchel",
+      "umbrella": false,
+      "colors": {
+        "skin": "#c08a5e",
+        "hair": "#1f1a26",
+        "top": "#e9e4f2",
+        "trim": "#8a4a8f",
+        "legs": "#5b3f6b",
+        "shoes": "#e0a94a",
+        "drape": "#8a4a8f",
+        "hat": "#e9e4f2",
+        "band": "#8a4a8f",
+        "bag": "#8a4a8f",
+        "strap": "#e0a94a",
+        "umbrella": "#8a4a8f",
+        "panel": "#5b3f6b"
+      }
+    }
+  }
+]

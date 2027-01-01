@@ -1,6 +1,6 @@
 import type { EventBus } from '../core/EventBus';
 import type { Vec3 } from '../core/math';
-import places from '../data/pickups.json';
+import { CITY } from '../data/city';
 import data from '../data/weapons.json';
 import { TOOLS, type Arsenal, type ToolId } from './Arsenal';
 
@@ -20,7 +20,7 @@ export class Pickups {
   readonly list: Pickup[];
 
   constructor(private readonly events: EventBus, private readonly arsenal: Arsenal, heightAt: (x: number, z: number) => number) {
-    this.list = places.map(({ tool, at }) => {
+    this.list = CITY.pickups.map(({ tool, at }) => {
       const [x, z] = at as [number, number];
       return { x, y: heightAt(x, z), z, tool: tool as ToolId, rounds: packOf(tool as ToolId), away: 0, dropped: false };
     });

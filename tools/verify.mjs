@@ -9,7 +9,7 @@ import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const SECTIONS = ['yard', 'track', 'fleet', 'town', 'streets', 'police', 'combat', 'sky', 'story', 'menus', 'maps', 'touch', 'sound', 'page'];
+const SECTIONS = ['yard', 'track', 'fleet', 'town', 'streets', 'police', 'combat', 'sky', 'story', 'menus', 'maps', 'delhi', 'touch', 'sound', 'page'];
 const asked = process.argv.slice(2), sections = asked.length > 0 ? asked : SECTIONS;
 if (sections.some((s) => !SECTIONS.includes(s))) throw new Error(`Sections are ${SECTIONS.join(', ')}`);
 const wanted = (name) => sections.includes(name);
@@ -1264,6 +1264,73 @@ try {
     check('Lanterns are counted, and the rest circled', /Lanterns 12 of 20/.test(await page.locator('.map .tally').innerText()) && /A lantern is in here/.test(await page.locator('.map ul').innerText()));
     await page.screenshot({ path: `${OUT}/maps-lanterns.png` });
     await press('m');
+  }
+
+  if (wanted('delhi')) {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const began = Date.now();
+    await page.goto(`${url}?test&city=delhi`);
+    await page.waitForFunction(() => window.monsoon?.adventure && document.querySelector('#view').width === 1920, null, { timeout: 20000 });
+    check('Delhi is ready soon after opening', Date.now() - began < 12000, `${((Date.now() - began) / 1000).toFixed(1)} s`);
+    const timed = (x, z) => page.evaluate(([x, z]) => {
+      const g = window.monsoon, gl = g.pipeline.renderer.getContext(), px = new Uint8Array(4), times = [];
+      g.player.teleport({ x, y: 0.3, z });
+      g.rig.cut({ x, y: 1, z });
+      for (let i = 0; i < 700; i++) {
+        const t = performance.now();
+        g.frame(1 / 60);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        if (i >= 300) times.push(performance.now() - t);
+      }
+      times.sort((a, b) => a - b);
+      return { median: times[200], p99: times[396] };
+    }, [x, z]);
+    for (const [name, x, z] of [['Chandni Chowk', -20, -454], ['Connaught Place', -60, -232], ['India Gate', 90, -76], ['the Lotus Temple', 325, 470]]) {
+      const { median, p99 } = await timed(x, z);
+      check(`A frame at ${name} fits in 16.7 ms`, p99 < 16.7, `median ${median.toFixed(1)} ms, p99 ${p99.toFixed(1)} ms on this machine`);
+      await page.screenshot({ path: `${OUT}/delhi-${name.replace(/^the /, '').replace(/ /g, '-').toLowerCase()}.png` });
+    }
+
+    // Up to the south gate of Sis Ganj Sahib with a spanner in hand, and in.
+    await place(20, 0.2, -420);
+    await page.evaluate(() => { window.monsoon.street.combat.arsenal.current = 'wrench'; });
+    await page.keyboard.down('w');
+    await page.keyboard.down('d');
+    await run(150);
+    await page.keyboard.up('w');
+    await page.keyboard.up('d');
+    const within = () => page.evaluate(() => ({ place: window.monsoon.street.combat.sanctuary?.name ?? null, tool: window.monsoon.street.combat.arsenal.current, swing: window.monsoon.street.combat.swing !== null }));
+    const calm = await within();
+    check('She walks into a gurdwara, and her spanner goes away', calm.place === 'Gurdwara Sis Ganj Sahib' && calm.tool === null, JSON.stringify(calm));
+    await page.screenshot({ path: `${OUT}/delhi-gurdwara.png` });
+    await page.mouse.move(1100, 500);
+    await page.mouse.down();
+    await run(3);
+    const still = await within();
+    await page.mouse.up();
+    await run(2);
+    check('A click there is not a blow', !still.swing && still.tool === null && /No fighting/.test(await page.locator('body').innerText()));
+
+    await page.keyboard.press('m');
+    await run(2);
+    check('The map names holy places', /Holy place/.test(await page.locator('.map ul').innerText()));
+    await page.screenshot({ path: `${OUT}/delhi-map.png` });
+    await page.keyboard.press('m');
+
+    await page.goto(`${url}?test&title&save`);
+    await page.waitForFunction(() => window.monsoon, null, { timeout: 20000 });
+    await run(3);
+    for (const [to, label] of [['delhi', 'Go to Delhi'], ['kesar', 'Go to Kesar Ghat']]) {
+      await page.evaluate(() => { window.before = true; });
+      await page.locator('.menu button', { hasText: label }).click();
+      // The choice is acted on in the next frame, and the page may be gone before that returns.
+      await run(2).catch(() => {});
+      await page.waitForFunction(() => !window.before && window.monsoon, null, { timeout: 20000 });
+      await run(3);
+      const title = await page.locator('.menu').innerText();
+      check(`The title can go to ${to === 'delhi' ? 'Delhi' : 'Kesar Ghat'}`, title.includes(to === 'delhi' ? 'Go to Kesar Ghat' : 'Go to Delhi'));
+      await page.screenshot({ path: `${OUT}/delhi-title-${to}.png` });
+    }
   }
 
   if (wanted('touch')) {

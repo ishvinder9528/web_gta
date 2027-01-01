@@ -17,7 +17,7 @@ export class Playground {
   /** A game in which these missions are behind her. */
   open(done: string[] = [], parked: ConstructorParameters<typeof LiveTown>[3] = [], seed = 5): Bot {
     if (!this.physics || !this.town) throw new Error('Build it first');
-    const live = this.live = new LiveTown(this.physics, this.town, { x: -212, y: 0.2, z: 348 }, parked, seed), game = live.withStory();
+    const live = this.live = new LiveTown(this.physics, this.town, this.town.spawn, parked, seed), game = live.withStory();
     for (const m of done) game.missions.done.add(m);
     return new Bot(live, game);
   }

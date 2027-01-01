@@ -2,15 +2,25 @@ import { COMMON_COATS } from '../../characters/Zoya';
 import COATS from '../../data/coats.json';
 import type { FaceStyle } from '../../render/MeshBuilder';
 import type { Kit, Pair, Rect } from '../Kit';
+import { MONUMENTS } from './Monuments';
+import { SHRINES } from './Shrines';
 
 export interface LandmarkData {
   kind: string;
   at: Pair;
   size?: Pair;
   color?: string;
+  /** For shrines: a second colour, how many towers, and whether there is a pool. */
+  trim?: string;
+  towers?: number;
+  pool?: boolean;
+  /** Written on the map, for the famous ones. */
+  name?: string;
+  /** All the ground it stands on is holy: no fighting, and no police. */
+  holy?: boolean;
 }
 
-interface Landmark {
+export interface Landmark {
   /** Ground it takes up, so nothing else is built there. */
   size: Pair;
   draw(kit: Kit, l: LandmarkData, r: Rect, limit: number): void;
@@ -22,6 +32,8 @@ const DECK = '#a37f5a', TIMBER = '#5b4438', CREAM = '#e6d5b8';
 
 /** One-off structures. Each is placed by a line of data in town.json. */
 const LANDMARKS: Record<string, Landmark> = {
+  ...MONUMENTS,
+  ...SHRINES,
   crane: {
     size: [8, 8],
     draw(kit, { at: [x, z] }) {

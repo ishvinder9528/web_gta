@@ -1,5 +1,6 @@
 import { TOOLS, type ToolId } from '../combat/Arsenal';
 import COATS from '../data/coats.json';
+import { CITY } from '../data/city';
 import data from '../data/shops.json';
 import { AS_BUILT, type Fittings, type Vehicle } from '../vehicles/Vehicle';
 import type { Pair } from '../world/Kit';
@@ -16,7 +17,7 @@ export interface Shop {
   bay?: { at: Pair; heading: number };
 }
 
-export const SHOPS = data.list as unknown as Shop[];
+export const SHOPS = CITY.shops as Shop[];
 type Part = keyof Fittings;
 const G = data.garage;
 const BAY = 4.5;

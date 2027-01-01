@@ -65,6 +65,8 @@
     "zoya": { "pitch": 250, "wave": "triangle" },
     "biju": { "pitch": 205, "wave": "square", "handset": true },
     "oriel": { "pitch": 165, "wave": "triangle" },
-    "dace": { "pitch": 112, "wave": "sawtooth" }
+    "dace": { "pitch": 112, "wave": "sawtooth" },
+    "nimmo": { "pitch": 190, "wave": "triangle" },
+    "vohra": { "pitch": 132, "wave": "sawtooth" }
   }
 }

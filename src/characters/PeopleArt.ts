@@ -2,6 +2,7 @@ import type { Vec3 } from '../core/math';
 import { regionIndex, type RegionColors } from '../render/SpriteBatch';
 import { ball, limb, SpriteAtlasData, type Blob, type Figure, type Frame } from '../render/SpriteRaster';
 import cast from '../data/cast.json';
+import delhi from '../data/delhi/cast.json';
 import outfits from '../data/outfits.json';
 import uniforms from '../data/uniforms.json';
 import { REST, Skeleton, stride, type Pose } from './Pose';
@@ -38,7 +39,9 @@ const SHARED: RegionColors = { eyes: '#1c1628', metal: '#b9d3d0' };
 
 /** How many rows are ordinary clothes. The police's uniforms follow them, then the people with names. */
 export const CIVILIANS = outfits.length;
-export const OUTFITS = [...outfits, ...uniforms, ...cast.flatMap((c) => c.outfit ?? [])] as unknown as Outfit[];
+/** Whoever lives in both cities dresses the same in both. */
+const visitors = delhi.filter((c) => !cast.some((k) => k.id === c.id));
+export const OUTFITS = [...outfits, ...uniforms, ...[...cast, ...visitors].flatMap((c) => c.outfit ?? [])] as unknown as Outfit[];
 export const outfitNamed = (name: string): number => OUTFITS.findIndex((o) => o.name === name);
 export const UNIFORM = { constable: CIVILIANS, armed: CIVILIANS + 1 } as const;
 /** One palette row per outfit. */

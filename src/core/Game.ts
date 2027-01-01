@@ -9,6 +9,7 @@ import { PlayerController, type PlayerIntent } from '../characters/PlayerControl
 import { PlayerAnimator } from '../characters/PlayerSprite';
 import { drawZoya, type ActorArt } from '../characters/ZoyaArt';
 import { Zoya } from '../characters/Zoya';
+import { travel } from '../data/city';
 import COATS from '../data/coats.json';
 import palette from '../data/palette.json';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -290,6 +291,10 @@ export class Game {
       toTitle: () => {
         this.saveNow();
         location.reload();
+      },
+      travel: () => {
+        this.saveNow();
+        travel();
       },
       sample: (channel) => this.sound.sample(channel),
     });
