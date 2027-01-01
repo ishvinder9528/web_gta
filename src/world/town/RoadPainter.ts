@@ -1,14 +1,20 @@
 import type { Vec3 } from '../../core/math';
+import type { Rng } from '../../core/Rng';
+import { CITY } from '../../data/city';
 import type { FaceStyle } from '../../render/MeshBuilder';
 import type { Kit, Pair } from '../Kit';
 import { offset, pointAt, slice, type Junction, type PathPoint, type RoadEdge, type RoadGraph } from './RoadGraph';
+import { write } from './Signs';
 
 const KERB = 0.14;
 const LIFT = 0.02;
 const PAINT = 0.012;
-const LINE = '#d9d6bb', CENTRE = '#e9c56a';
-const PAVING: FaceStyle = { color: '#a9a798', surface: 'paving' };
+const { look } = CITY;
+const LINE = look?.line ?? '#d9d6bb', CENTRE = look?.centre ?? '#e9c56a';
+const PAVING: FaceStyle = { color: look?.paving ?? '#a9a798', surface: 'paving' };
 const KERBSTONE: FaceStyle = { color: '#c4c2ae', surface: 'kerb' };
+/** Length of one kerbstone, where they are painted in turns. */
+const STONE = 1.7;
 const DECK_DEPTH = 0.7;
 /** How far the crossing and its stop line reach back from the junction. */
 export const CROSSING_LENGTH = 4;
@@ -52,6 +58,37 @@ function paintEdge(kit: Kit, edge: RoadEdge, roads: RoadGraph): void {
       strip(a, b, -0.09, 0.09, LIFT + PAINT, { color: CENTRE, surface: 'paint' });
     }
   }
+}
+
+/** Patches, mended trenches and speed breakers: what a road looks like once a city has used it. */
+export function wearRoads(kit: Kit, roads: RoadGraph, rng: Rng): void {
+  for (const edge of roads.edges) {
+    const { kind } = edge, half = kind.width / 2;
+    if (kind.surface !== 'asphalt') continue;
+    const patch = (s: number, length: number, right: number, left: number, up: number, style: FaceStyle): void => {
+      const a = pointAt(edge.points, s), b = pointAt(edge.points, s + length);
+      kit.begin(a.x, a.z);
+      kit.m.face([offset(a, right, up), offset(b, right, up), offset(b, left, up), offset(a, left, up)], style);
+    };
+    for (let s = edge.start + 6; s < edge.end - 8; s += rng.range(5, 19)) {
+      const wide = rng.range(0.8, 2.6), right = rng.range(-half + 0.6, half - 0.6 - wide);
+      patch(s, rng.range(0.9, 3.4), right, right + wide, LIFT + 0.005, { color: rng.pick(['#4a4c56', '#50525c', '#72727a']), surface: 'asphalt' });
+    }
+    if (edge.data.kind !== 'street' || edge.end - edge.start < 46) continue;
+    // Painted across the road where children cross, or used to.
+    const s = (edge.start + edge.end) / 2 + rng.range(-6, 6);
+    for (let i = 0; i < 8; i++) for (const k of [0, 1]) patch(s + k * 0.45, 0.45, -half + 0.4 + i * (kind.width - 0.8) / 8, -half + 0.4 + (i + 1) * (kind.width - 0.8) / 8, LIFT + PAINT + 0.003, { color: (i + k) % 2 ? '#2c2c36' : '#eec23a', surface: 'paint' });
+    for (const way of [1, -1]) slow(kit, edge, s + 0.45 - way * 7, way);
+  }
+}
+
+/** The word for "slowly", painted on the side of the road that it is meant for. */
+function slow(kit: Kit, edge: RoadEdge, s: number, way: number): void {
+  const p = pointAt(edge.points, s), on = { x: p.tx * way, y: 0, z: p.tz * way };
+  // Traffic keeps left.
+  const at = offset(p, way * edge.kind.width / 4, LIFT + PAINT + 0.003);
+  kit.begin(at.x, at.z);
+  write(kit, 'dheere', at, { x: -on.z, y: 0, z: on.x }, on, 0.11, { color: '#f2f0e4', surface: 'paint' }, 2);
 }
 
 /** Crossings go wherever a road with pavements meets a proper junction. */
@@ -113,8 +150,13 @@ function pavement(kit: Kit, kerb: readonly [Vec3, Vec3], back: readonly [Vec3, V
     return { x: p.x + (q.x - p.x) * t, y: p.y + KERB + 0.006, z: p.z + (q.z - p.z) * t };
   };
   const lip = (p: Vec3): Vec3 => ({ x: p.x, y: p.y + KERB + 0.006, z: p.z });
-  kit.m.face([lip(a), lip(b), towards(b, c), towards(a, d)], KERBSTONE);
-  kit.m.face([b, a, up(a), up(b)], KERBSTONE);
+  const stones = look ? Math.max(1, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / STONE)) : 1, mix = (p: Vec3, q: Vec3, t: number): Vec3 => ({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t, z: p.z + (q.z - p.z) * t });
+  const ends = [towards(a, d), towards(b, c)] as const, turn = Math.floor((a.x + a.z) / STONE);
+  for (let i = 0; i < stones; i++) {
+    const t = i / stones, u = (i + 1) / stones, p = mix(a, b, t), q = mix(a, b, u), stone: FaceStyle = look ? { ...KERBSTONE, color: look.kerb[(turn + i) & 1] as string } : KERBSTONE;
+    kit.m.face([lip(p), lip(q), mix(...ends, u), mix(...ends, t)], stone);
+    kit.m.face([q, p, up(p), up(q)], stone);
+  }
   kit.m.face([d, c, up(c), up(d)], KERBSTONE);
   const base = (p: Vec3): Vec3 => ({ x: p.x, y: p.y - 0.3, z: p.z });
   kit.physics.addHull([a, b, c, d].flatMap((p) => [up(p), base(p)]));

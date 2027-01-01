@@ -1,5 +1,5 @@
 import { InstancedMesh, Matrix4, type RawShaderMaterial, type Scene } from 'three';
-import { drawPeople, OUTFITS, outfitPalette, PEOPLE_CLIPS, wornSheets, type PeopleArt, type PeopleClip } from '../characters/PeopleArt';
+import { drawPeople, outfitNamed, OUTFITS, outfitPalette, PEOPLE_CLIPS, wornSheets, type PeopleArt, type PeopleClip } from '../characters/PeopleArt';
 import { facing } from '../characters/PlayerSprite';
 import type { EventBus } from '../core/EventBus';
 import { hexToRgb, lerp, type Vec3 } from '../core/math';
@@ -10,15 +10,18 @@ import { LAYER, type PixelPipeline } from '../render/PixelPipeline';
 import { SpriteBatch } from '../render/SpriteBatch';
 import type { VehicleView } from '../vehicles/VehicleView';
 import { SIGNAL } from '../world/Kit';
+import type { Folk } from '../world/town/Bazaar';
 import { drawEmotes, EMOTE_COLORS, type Emote } from './Emotes';
 import type { Person } from './Pedestrians';
 import type { Light } from './Signals';
 import type { StreetLife } from './StreetLife';
 
-const PERSON_IDS = 60000, GUEST_IDS = 60900, RIDER_IDS = 60500, EMOTE_IDS = 61000;
+const PERSON_IDS = 60000, GUEST_IDS = 60900, RIDER_IDS = 60500, EMOTE_IDS = 61000, FOLK_IDS = 61200;
 const MOST_LAYERS = 5;
 const MOST_EMOTES = 64;
 const MOST_GUESTS = 8;
+/** People at the stalls in view at once. */
+const MOST_FOLK = 70;
 /** Further than this from the middle of the view is off screen. */
 const REACH = 42;
 const LIGHTS: Record<Light, { color: string; lamp: number }> = { red: { color: '#ff5a4a', lamp: 0 }, amber: { color: '#ffb84a', lamp: 1 }, green: { color: '#5af0a0', lamp: 2 } };
@@ -37,6 +40,7 @@ export class StreetView {
   private readonly lamps = new Map<Light, InstancedMesh>();
   private readonly dry = OUTFITS.map((o) => wornSheets(o, false));
   private readonly wet = OUTFITS.map((o) => wornSheets(o, true));
+  private readonly folk: readonly (Folk & { wears: number })[];
   private readonly horns = new Map<number, number>();
   private readonly matrix = new Matrix4();
   private bubblesShown = 0;
@@ -45,7 +49,8 @@ export class StreetView {
   constructor(private readonly life: StreetLife, private readonly views: readonly VehicleView[], pipeline: PixelPipeline, events: EventBus) {
     const { people } = life.people, { shared, scene, instancedSurface } = pipeline, seats = life.traffic.cars.length + life.police.units.length;
     this.directions = people.map(() => 0);
-    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
+    this.folk = life.streets.plan.folk.map((f) => ({ ...f, wears: outfitNamed(f.outfit) }));
+    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
     this.emotes = new SpriteBatch(MOST_EMOTES, this.bubbles.atlas, [EMOTE_COLORS], shared, 3, false);
     this.addSprites(scene, this.crowd, true);
     this.addSprites(scene, this.emotes, false);
@@ -69,6 +74,12 @@ export class StreetView {
       const beat = time * (g.clip === 'talk' ? 1.3 : 0.6) + i * 0.4;
       this.person(g, g.outfit, g.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[g.clip]), facing(0, g.heading), raining, GUEST_IDS + i);
       if (g.clip === 'talk') this.bubble('talk', { x: g.x, y: g.y + 2.1, z: g.z });
+    });
+    let standing = 0;
+    this.folk.forEach((f, i) => {
+      if (standing >= MOST_FOLK || !seen(f.x, f.z)) return;
+      const beat = time * (f.clip === 'talk' ? 1.1 : 0.55) + i * 0.37;
+      this.person({ x: f.x, y: 0, z: f.z }, f.wears, f.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[f.clip]), facing(0, f.heading), raining, FOLK_IDS + standing++);
     });
     for (const view of this.views) {
       const car = this.life.traffic.carOf(view.vehicle), { seat } = view.vehicle.spec;

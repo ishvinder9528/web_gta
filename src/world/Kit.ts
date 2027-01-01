@@ -1,6 +1,7 @@
 import type { Vec3 } from '../core/math';
 import { FADE_PARTS } from '../render/shaders/common';
 import type { Rng } from '../core/Rng';
+import { CITY } from '../data/city';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { BoxStyle, FaceStyle, MeshBuilder } from '../render/MeshBuilder';
 import type { Lamp } from '../render/PixelPipeline';
@@ -49,6 +50,7 @@ export interface Halo {
 }
 
 export const WARM = '#ffd27a';
+const [TANK, LID] = CITY.look?.tank ?? ['#3d5fa0', '#5b7cba'];
 export const inside = (r: Rect, x: number, z: number): boolean => x >= r.min[0] && x <= r.max[0] && z >= r.min[1] && z <= r.max[1];
 
 /** Shape of a traffic light: heights above the ground, with the red lamp first. */
@@ -218,7 +220,7 @@ export class Kit {
       }
       // Rooftop tank and vent, so flat roofs are not blank.
       const tx = x0 + w * 0.3, tz = (z0 + z1) / 2;
-      if (b.tank !== false) this.m.cylinder({ x: tx, y: y + b.height, z: tz }, 0.85, 0.85, 1.5, 8, { color: '#3d5fa0', id, outline: true, top: { color: '#5b7cba' } });
+      if (b.tank !== false) this.m.cylinder({ x: tx, y: y + b.height, z: tz }, 0.85, 0.85, 1.5, 8, { color: TANK, id, outline: true, top: { color: LID } });
       if (b.tank !== false) this.boxAt(x1 - w * 0.35, tz - 0.6, x1 - w * 0.35 + 1.3, tz + 0.6, y + b.height, 0.7, { color: '#a9b8ae', surface: 'corrugated', id, outline: true });
     }
 

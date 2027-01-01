@@ -20,6 +20,7 @@ import { RACES, Races } from './Races';
 import { Shops } from './Shops';
 import { Stage, type Mark, type Meter, type Setting } from './Stage';
 import { Talk } from './Talk';
+import { Tapris } from './Tapris';
 
 const TALK_REACH = 2.8;
 /** Close enough to a place she marked herself. */
@@ -42,6 +43,7 @@ export class Adventure implements Guests {
   readonly races: Races;
   readonly lanterns: Lanterns;
   readonly shops: Shops;
+  readonly tapris: Tapris;
   readonly lessons: Lessons;
   /** Open over the game, which stands still meanwhile. */
   menu: Menu | null = null;
@@ -71,6 +73,7 @@ export class Adventure implements Guests {
     this.fares = new Fares(this.stage);
     this.races = new Races(this.stage);
     this.shops = new Shops(this.stage, (v) => painter.colorOf(v), (v, color) => painter.repaint(v, color));
+    this.tapris = new Tapris(this.stage);
     this.lanterns = new Lanterns(this.stage, (id) => this.shops.coats.add(id));
     this.lessons = new Lessons(this.stage);
     events.on('mission:failed', () => { this.menu = null; });
@@ -108,6 +111,7 @@ export class Adventure implements Guests {
     fares.step(dt);
     races.step(dt);
     this.lanterns.step();
+    this.tapris.step(dt);
     if (this.pin && this.stage.away(...this.pin) < ARRIVED) {
       this.pin = null;
       this.stage.news('Here you are');
@@ -158,6 +162,8 @@ export class Adventure implements Guests {
     if (shop) return { text: shops.prompt(shop), act: () => { this.menu = shops.open(shop); } };
     const fare = missions.running || races.running ? '' : fares.prompt();
     if (fare) return { text: fare, act: () => fares.toggle() };
+    const treat = races.running ? null : this.tapris.here;
+    if (treat) return { text: this.tapris.prompt(treat), act: () => this.tapris.take(treat) };
     return talk.current ? { text: '', act: () => { talk.skip(); } } : null;
   }
 

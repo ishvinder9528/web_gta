@@ -1,0 +1,142 @@
+{
+  "tapri": {
+    "text": "Cutting chai",
+    "price": 10,
+    "mend": 30,
+    "lines": [
+      "Ginger, cardamom and no regrets.",
+      "Strong enough to resurface a road.",
+      "Two sips in, you agree with everyone here.",
+      "The glass is small. The opinions are not.",
+      "Half the city's plans were made at this counter."
+    ]
+  },
+  "paan": {
+    "text": "Meetha paan",
+    "price": 20,
+    "mend": 10,
+    "lines": [
+      "Rose, coconut, and a green tongue until Thursday.",
+      "He folds it like a secret.",
+      "You are now unable to speak. Useful."
+    ]
+  },
+  "golgappe": {
+    "text": "Golgappe, one plate",
+    "price": 30,
+    "mend": 20,
+    "lines": [
+      "Six. Then the free dry one, which is a right.",
+      "Your eyes water. You ask for more chilli.",
+      "Conversation is impossible. That is the point."
+    ]
+  },
+  "phal": {
+    "text": "Mangoes",
+    "price": 40,
+    "mend": 35,
+    "lines": [
+      "You bargained for five minutes. You still overpaid.",
+      "He chose the good ones and looked away for one.",
+      "There is juice on the coat. It was already mustard."
+    ]
+  },
+  "juice": {
+    "text": "Ganne ka ras",
+    "price": 25,
+    "mend": 30,
+    "lines": [
+      "Cane, lemon, mint and a little engine oil.",
+      "Cold, green and entirely sugar.",
+      "The machine is older than the metro."
+    ]
+  },
+  "bhutta": {
+    "text": "Roasted bhutta",
+    "price": 20,
+    "mend": 25,
+    "lines": [
+      "Lemon, salt, chilli, rain. Nothing else is needed.",
+      "It is in your teeth until next monsoon."
+    ]
+  },
+  "dhaba": {
+    "text": "Dal makhani and roti",
+    "price": 80,
+    "mend": 100,
+    "lines": [
+      "The dal has been on since yesterday. So has the cook.",
+      "Butter was added. Then, out of concern, more butter.",
+      "You lie on the charpai. The case can wait."
+    ]
+  },
+  "matka": {
+    "text": "Cold water",
+    "price": 0,
+    "mend": 8,
+    "lines": [
+      "Free, cold, and tasting faintly of earth."
+    ]
+  },
+  "nai": {
+    "text": "Head massage",
+    "price": 50,
+    "mend": 60,
+    "lines": [
+      "Your neck clicked in three languages.",
+      "He has solved your problems and cricket's."
+    ]
+  },
+  "phool": {
+    "text": "Marigold garland",
+    "price": 20,
+    "mend": 5,
+    "lines": [
+      "You smell like somebody's wedding.",
+      "For luck. The seller says double for police."
+    ]
+  },
+  "akhbar": {
+    "text": "Newspaper",
+    "price": 5,
+    "mend": 0,
+    "lines": [
+      "Front page: potholes. Back page: more potholes.",
+      "Your stars say avoid white saloons."
+    ]
+  },
+  "cow": {
+    "text": "Greet the cow",
+    "price": 0,
+    "mend": 3,
+    "lines": [
+      "She has the right of way. She always did.",
+      "She considers you, and resumes chewing."
+    ]
+  },
+  "cows": {
+    "text": "Greet the cows",
+    "price": 0,
+    "mend": 3,
+    "lines": [
+      "A meeting is in progress. You are not on the agenda."
+    ]
+  },
+  "dogs": {
+    "text": "Pat the dog",
+    "price": 0,
+    "mend": 3,
+    "lines": [
+      "He guards this street from everyone but you.",
+      "One ear moves. You have been approved."
+    ]
+  },
+  "peepal": {
+    "text": "Tie a thread",
+    "price": 0,
+    "mend": 5,
+    "lines": [
+      "One wish. You spend it on parking."
+    ]
+  }
+}

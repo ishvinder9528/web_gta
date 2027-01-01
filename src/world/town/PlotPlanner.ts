@@ -3,6 +3,7 @@ import { CITY } from '../../data/city';
 import type { FloraKind } from '../FloraArt';
 import type { Building, Pair, Rect } from '../Kit';
 import type { Surface } from '../../render/shaders/common';
+import type { Folk, Stall } from './Bazaar';
 import { USE, type GroundMap } from './GroundMap';
 import { offset, pointAt, type RoadGraph } from './RoadGraph';
 
@@ -41,6 +42,9 @@ export interface TownPlan {
   walls: Rect[];
   trees: { at: Pair; kind: FloraKind; wet: boolean }[];
   clutter: { at: Pair; kind: string }[];
+  /** What stands along the pavements, and who is at it. */
+  stalls: Stall[];
+  folk: Folk[];
 }
 
 export const DISTRICTS: Record<string, District> = CITY.styles as Record<string, District>;
@@ -71,7 +75,7 @@ export function heightLimit(map: GroundMap, r: Rect): number {
 
 /** Second and third steps of the layout: buildings along the roads, then behind them, then trees. */
 export function planTown(roads: RoadGraph, map: GroundMap, districtAt: (x: number, z: number) => string, rng: Rng, area: Rect): TownPlan {
-  const plan: TownPlan = { plots: [], walls: [], trees: [], clutter: [] };
+  const plan: TownPlan = { plots: [], walls: [], trees: [], clutter: [], stalls: [], folk: [] };
   const open = (use: number): boolean => use === USE.open;
 
   const recipeAt = (x: number, z: number): Recipe | null => {

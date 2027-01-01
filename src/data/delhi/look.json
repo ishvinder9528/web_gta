@@ -1,0 +1,95 @@
+{
+  "paving": "#b98a70",
+  "kerb": ["#eec23a", "#2c2c36"],
+  "line": "#e8e6da",
+  "centre": "#f2f0e4",
+  "tank": ["#2c2c36", "#3f4050"],
+  "hood": "#f2c22e",
+  "paint": {
+    "rickshaw": ["#2f8f4a", "#338a45", "#2a7f4f"]
+  },
+  "streets": {
+    "old": {
+      "gap": [9, 24],
+      "wires": true,
+      "bunting": true,
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "phal", "phal", "phal", "phool", "phool", "phool", "juice", "juice", "bhutta", "bhutta", "akhbar", "nai", "nai", "dhaba", "dhaba", "cycle", "cycle", "cycle", "cycle", "cycle", "cow", "cow", "cow", "cows", "dogs", "dogs", "matka", "peepal"]
+    },
+    "east": {
+      "gap": [12, 30],
+      "wires": true,
+      "bunting": true,
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "phal", "phal", "phal", "juice", "bhutta", "nai", "dhaba", "dhaba", "cycle", "cycle", "cycle", "cycle", "cow", "cow", "cow", "cows", "dogs", "dogs", "matka", "peepal"]
+    },
+    "village": {
+      "gap": [14, 34],
+      "wires": true,
+      "bunting": false,
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "paan", "phal", "phal", "dhaba", "dhaba", "nai", "bhutta", "cow", "cow", "cow", "cow", "cows", "cows", "cows", "dogs", "dogs", "matka", "peepal", "peepal", "cycle", "post"]
+    },
+    "centre": {
+      "gap": [18, 40],
+      "wires": false,
+      "bunting": false,
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "juice", "juice", "bhutta", "akhbar", "akhbar", "phool", "metro", "metro", "barricade", "post", "cycle", "dogs", "cow"]
+    },
+    "colony": {
+      "gap": [18, 42],
+      "wires": true,
+      "bunting": false,
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "phal", "phal", "phal", "phal", "golgappe", "golgappe", "phool", "paan", "bhutta", "akhbar", "nai", "metro", "post", "peepal", "cow", "cow", "dogs", "dogs", "matka", "cycle"]
+    },
+    "lutyens": {
+      "gap": [34, 70],
+      "wires": false,
+      "bunting": false,
+      "kinds": ["tapri", "tapri", "bhutta", "bhutta", "golgappe", "matka", "post", "barricade", "barricade", "peepal", "metro", "phal", "dogs"]
+    },
+    "lawn": {
+      "gap": [16, 34],
+      "wires": false,
+      "bunting": false,
+      "kinds": ["golgappe", "golgappe", "golgappe", "bhutta", "bhutta", "bhutta", "tapri", "tapri", "juice", "phal", "barricade", "dogs"]
+    },
+    "ridge": {
+      "gap": [34, 70],
+      "wires": false,
+      "bunting": false,
+      "kinds": ["tapri", "tapri", "bhutta", "cow", "cows", "dogs", "peepal", "dhaba", "post"]
+    },
+    "works": {
+      "gap": [22, 46],
+      "wires": true,
+      "bunting": false,
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "dhaba", "dhaba", "dhaba", "paan", "cow", "cows", "dogs", "dogs", "cycle", "matka", "nai"]
+    }
+  },
+  "names": {
+    "chandni-chowk": "chandni",
+    "red-fort": "lalqila",
+    "jama-masjid": "jama",
+    "connaught-place": "connaught",
+    "india-gate": "indiagate",
+    "karol-bagh": "karol",
+    "paharganj": "paharganj",
+    "kashmere-gate": "kashmere",
+    "raj-ghat": "rajghat",
+    "lodhi-garden": "lodhi",
+    "nizamuddin": "nizamuddin",
+    "aiims": "aiims",
+    "hauz-khas": "hauzkhas",
+    "saket": "saket",
+    "mehrauli": "mehrauli",
+    "nehru-place": "nehru",
+    "okhla": "okhla",
+    "laxmi-nagar": "laxmi",
+    "civil-lines": "civil",
+    "ito": "ito",
+    "kalkaji": "kalkaji",
+    "sadar-bazar": "sadar",
+    "lajpat-nagar": "lajpat",
+    "dhaula-kuan": "dhaula",
+    "r-k-puram": "rkpuram",
+    "chanakyapuri": "chanakya"
+  }
+}

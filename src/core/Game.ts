@@ -9,7 +9,7 @@ import { PlayerController, type PlayerIntent } from '../characters/PlayerControl
 import { PlayerAnimator } from '../characters/PlayerSprite';
 import { drawZoya, type ActorArt } from '../characters/ZoyaArt';
 import { Zoya } from '../characters/Zoya';
-import { travel } from '../data/city';
+import { CITY, travel } from '../data/city';
 import COATS from '../data/coats.json';
 import palette from '../data/palette.json';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -187,7 +187,7 @@ export class Game {
       wetness: () => this.wetness.level,
     };
     const rng = new Rng(data.seed + 1);
-    const show = (vehicle: Vehicle, color = rng.pick(vehicle.spec.colors)): void => {
+    const show = (vehicle: Vehicle, color = rng.pick(CITY.look?.paint[vehicle.spec.id] ?? vehicle.spec.colors)): void => {
       const view = new VehicleView(vehicle, buildVehicle(vehicle.spec, color, VEHICLE_IDS + this.views.length * 2), color, surfaceMaterial, shadowMaterial);
       this.vehicles.push(vehicle);
       this.views.push(view);

@@ -90,33 +90,29 @@ export class SpriteAtlasData {
       const reach = Math.max(b.r.x, b.r.y, b.r.z) * scale + 1;
       const x0 = Math.max(0, Math.floor(px - reach)), x1 = Math.min(w - 1, Math.ceil(px + reach));
       const y0 = Math.max(0, Math.floor(py - reach)), y1 = Math.min(h - 1, Math.ceil(py + reach));
-      const axes: [V, number][] = [[ax, b.r.x], [ay, b.r.y], [az, b.r.z]];
+      // Along the view, the ray crosses each axis at the same rate everywhere.
+      const { x: rx, y: ry, z: rz } = b.r;
+      const dx = (-SIN_PITCH * ax[1] + COS_PITCH * ax[2]) / rx, dy = (-SIN_PITCH * ay[1] + COS_PITCH * ay[2]) / ry, dz = (-SIN_PITCH * az[1] + COS_PITCH * az[2]) / rz;
+      const A = dx * dx + dy * dy + dz * dz;
       const centreDepth = -c[1] * SIN_PITCH + c[2] * COS_PITCH;
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
           const u = (x + 0.5 - px) / scale, v = (y + 0.5 - py) / scale;
           // Ray from the blob centre plane along the view, measured in unit-sphere space.
-          const o: V = [u, v * COS_PITCH, v * SIN_PITCH];
-          let A = 0, B = 0, C = -1;
-          for (const [axis, r] of axes) {
-            const oi = (o[0] * axis[0] + o[1] * axis[1] + o[2] * axis[2]) / r;
-            const di = (-SIN_PITCH * axis[1] + COS_PITCH * axis[2]) / r;
-            A += di * di; B += oi * di; C += oi * oi;
-          }
+          const o1 = v * COS_PITCH, o2 = v * SIN_PITCH;
+          const ox = (u * ax[0] + o1 * ax[1] + o2 * ax[2]) / rx, oy = (u * ay[0] + o1 * ay[1] + o2 * ay[2]) / ry, oz = (u * az[0] + o1 * az[1] + o2 * az[2]) / rz;
+          const B = ox * dx + oy * dy + oz * dz, C = -1 + ox * ox + oy * oy + oz * oz;
           const disc = B * B - A * C;
           if (disc < 0) continue;
           const t = (-B - Math.sqrt(disc)) / A;
           const d = centreDepth + t - (b.lift ?? 0);
           const at = y * w + x;
           if (d >= (depth[at] as number)) continue;
-          const hit: V = [o[0], o[1] - SIN_PITCH * t, o[2] + COS_PITCH * t];
-          const n: V = [0, 0, 0];
-          for (const [axis, r] of axes) {
-            const k = (hit[0] * axis[0] + hit[1] * axis[1] + hit[2] * axis[2]) / (r * r);
-            n[0] += axis[0] * k; n[1] += axis[1] * k; n[2] += axis[2] * k;
-          }
-          const size = Math.hypot(n[0], n[1], n[2]);
-          let vx = n[0] / size, vy = (n[1] * COS_PITCH + n[2] * SIN_PITCH) / size;
+          const h1 = o1 - SIN_PITCH * t, h2 = o2 + COS_PITCH * t;
+          const kx = (u * ax[0] + h1 * ax[1] + h2 * ax[2]) / (rx * rx), ky = (u * ay[0] + h1 * ay[1] + h2 * ay[2]) / (ry * ry), kz = (u * az[0] + h1 * az[1] + h2 * az[2]) / (rz * rz);
+          const n0 = ax[0] * kx + ay[0] * ky + az[0] * kz, n1 = ax[1] * kx + ay[1] * ky + az[1] * kz, n2 = ax[2] * kx + ay[2] * ky + az[2] * kz;
+          const size = Math.sqrt(n0 * n0 + n1 * n1 + n2 * n2);
+          let vx = n0 / size, vy = (n1 * COS_PITCH + n2 * SIN_PITCH) / size;
           if (b.rough) {
             const tx = Math.floor(x / SUB / 2) + frame.x, ty = Math.floor(y / SUB / 1.5) + frame.y;
             vx += (cellNoise(tx, ty) - 0.5) * 2 * b.rough;

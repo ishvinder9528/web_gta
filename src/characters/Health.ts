@@ -34,6 +34,11 @@ export class Health {
     if (this.quiet > H.regenDelay) this.value = Math.min(H.max, this.value + H.regen * dt);
   }
 
+  /** Gives some back at once, as a meal does. */
+  mend(amount: number): void {
+    if (!this.down) this.value = Math.min(H.max, this.value + amount);
+  }
+
   restore(): void {
     this.value = H.max;
     this.quiet = 0;

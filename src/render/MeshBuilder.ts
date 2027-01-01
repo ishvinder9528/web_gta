@@ -24,12 +24,23 @@ const GROUNDING_HEIGHT = 1.7;
 const distance = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t) });
 
+/** Few colours paint a whole city, so each is worked out once: three numbers up to 255. */
+const known = new Map<string, readonly [number, number, number]>();
+function rgbOf(color: string): readonly [number, number, number] {
+  let rgb = known.get(color);
+  if (!rgb) known.set(color, (rgb = hexToRgb(color).map((v) => Math.round(v * 255)) as [number, number, number]));
+  return rgb;
+}
+
 /** Bakes many simple shapes into one mesh with colour, surface kind and object id per vertex. */
 export class MeshBuilder {
-  private readonly positions: number[] = [];
-  private readonly normals: number[] = [];
-  private readonly colors: number[] = [];
-  private readonly meta: number[] = [];
+  /** Room for this many corners. It doubles when they run out. */
+  private room = 256;
+  private corners = 0;
+  private positions = new Float32Array(this.room * 3);
+  private normals = new Float32Array(this.room * 3);
+  private colors = new Uint8Array(this.room * 4);
+  private meta = new Uint8Array(this.room * 4);
   private readonly indices: number[] = [];
 
   /**
@@ -65,17 +76,33 @@ export class MeshBuilder {
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
     const size = Math.hypot(nx, ny, nz) || 1;
     nx /= size; ny /= size; nz /= size;
-    const [r, g, bl] = hexToRgb(style.color);
-    const id = style.id ?? 0;
+    const [r, g, bl] = rgbOf(style.color);
+    const id = style.id ?? 0, glow = Math.round((style.emissive ?? 0) * 255);
     const flags = SURFACES[style.surface ?? 'plain'] + (style.outline ? 128 : 0);
-    const first = this.positions.length / 3;
-    points.forEach((p, i) => {
-      this.positions.push(p.x, p.y, p.z);
-      this.normals.push(nx, ny, nz);
-      this.colors.push(r * 255, g * 255, bl * 255, (style.emissive ?? 0) * 255);
-      this.meta.push(flags, id & 255, id >> 8, (occlusion[i] ?? 0) * 255);
-    });
+    const first = this.corners;
+    if (first + points.length > this.room) this.grow();
+    const { positions, normals, colors, meta } = this;
+    for (let i = 0, v = first * 3, c = first * 4; i < points.length; i++, v += 3, c += 4) {
+      const p = points[i] as Vec3;
+      positions[v] = p.x; positions[v + 1] = p.y; positions[v + 2] = p.z;
+      normals[v] = nx; normals[v + 1] = ny; normals[v + 2] = nz;
+      colors[c] = r; colors[c + 1] = g; colors[c + 2] = bl; colors[c + 3] = glow;
+      meta[c] = flags; meta[c + 1] = id & 255; meta[c + 2] = id >> 8; meta[c + 3] = Math.round((occlusion[i] ?? 0) * 255);
+    }
+    this.corners += points.length;
     for (let i = 2; i < points.length; i++) this.indices.push(first, first + i - 1, first + i);
+  }
+
+  private grow(): void {
+    this.room *= 2;
+    const wider = <T extends Float32Array | Uint8Array>(old: T, fresh: T): T => {
+      fresh.set(old);
+      return fresh;
+    };
+    this.positions = wider(this.positions, new Float32Array(this.room * 3));
+    this.normals = wider(this.normals, new Float32Array(this.room * 3));
+    this.colors = wider(this.colors, new Uint8Array(this.room * 4));
+    this.meta = wider(this.meta, new Uint8Array(this.room * 4));
   }
 
   /** Flat rectangle facing up. */
@@ -142,10 +169,10 @@ export class MeshBuilder {
 
   build(): BufferGeometry {
     const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
-    g.setAttribute('normal', new BufferAttribute(new Float32Array(this.normals), 3));
-    g.setAttribute('aColor', new BufferAttribute(new Uint8Array(this.colors.map(Math.round)), 4, true));
-    g.setAttribute('aMeta', new BufferAttribute(new Uint8Array(this.meta.map(Math.round)), 4, false));
+    g.setAttribute('position', new BufferAttribute(this.positions.slice(0, this.corners * 3), 3));
+    g.setAttribute('normal', new BufferAttribute(this.normals.slice(0, this.corners * 3), 3));
+    g.setAttribute('aColor', new BufferAttribute(this.colors.slice(0, this.corners * 4), 4, true));
+    g.setAttribute('aMeta', new BufferAttribute(this.meta.slice(0, this.corners * 4), 4, false));
     g.setIndex(this.indices);
     g.computeBoundingSphere();
     return g;

@@ -1,8 +1,10 @@
+import { CITY } from '../data/city';
 import type { FaceStyle } from '../render/MeshBuilder';
 import { BodyKit, CHROME, DARK, RUBBER, type VehicleGeometry } from './BodyKit';
 import type { ModelId, VehicleSpec } from './VehicleData';
 
 const CREAM = '#e6dcc0', AMBER = '#e98a35', SEAT = '#6b4a3c', CANVAS = '#b9a878', TIMBER = '#a9794a', LEAD = '#7d8791';
+const HOOD = CITY.look?.hood ?? CREAM;
 
 /** Low-poly model of a vehicle. Origin at ground level under the middle, facing +z. */
 export function buildVehicle(spec: VehicleSpec, color: string, id: number): VehicleGeometry {
@@ -39,8 +41,8 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.panel({ x: W - 0.12, y: 0.92, z: 0.62 }, { x: -W + 0.12, y: 0.92, z: 0.62 }, { x: -W + 0.16, y: H - 0.24, z: 0.44 }, { x: W - 0.16, y: H - 0.24, z: 0.44 }, k.glass, { x: 0, y: 1.1, z: -0.4 });
     for (const [x, z] of [[W - 0.09, 0.5], [W - 0.07, -0.42], [W - 0.07, -L + 0.12]] as const) k.pair(x, 1.2, z, 0.06, 0.62, 0.06, { color: DARK, id: k.id });
     k.loose(14, () => {
-      k.loft([{ z: -L + 0.02, low: H - 0.28, high: H - 0.08, wide: W, narrow: W - 0.14 }, { z: -L + 0.3, low: H - 0.26, high: H, wide: W + 0.02, narrow: W - 0.12 }, { z: 0.3, low: H - 0.26, high: H, wide: W + 0.02, narrow: W - 0.14 }, { z: 0.62, low: H - 0.26, high: H - 0.12, wide: W - 0.06, narrow: W - 0.2 }], { color: CREAM, id: k.id, outline: true });
-      k.box(0, 1.16, -L + 0.06, W * 1.7, 0.5, 0.05, { color: CREAM, id: k.id, outline: true });
+      k.loft([{ z: -L + 0.02, low: H - 0.28, high: H - 0.08, wide: W, narrow: W - 0.14 }, { z: -L + 0.3, low: H - 0.26, high: H, wide: W + 0.02, narrow: W - 0.12 }, { z: 0.3, low: H - 0.26, high: H, wide: W + 0.02, narrow: W - 0.14 }, { z: 0.62, low: H - 0.26, high: H - 0.12, wide: W - 0.06, narrow: W - 0.2 }], { color: HOOD, id: k.id, outline: true });
+      k.box(0, 1.16, -L + 0.06, W * 1.7, 0.5, 0.05, { color: HOOD, id: k.id, outline: true });
     });
     k.loose(5, () => k.box(0, 0.6, L - 0.02, 0.3, 0.24, 0.12, { color: '#fff0b8', id: k.id, emissive: 0.8, outline: true }));
     k.loose(6, () => k.box(0, 0.36, -L - 0.02, W * 1.8, 0.1, 0.1, { color: CHROME, id: k.id, outline: true }));

@@ -1,6 +1,7 @@
 import type { Pair } from '../world/Kit';
 import kesarCast from './cast.json';
 import delhiCast from './delhi/cast.json';
+import delhiLook from './delhi/look.json';
 import delhiMissions from './delhi/missions.json';
 import delhiPickups from './delhi/pickups.json';
 import delhiShops from './delhi/shops.json';
@@ -8,6 +9,7 @@ import delhiSides from './delhi/sideJobs.json';
 import delhiStyles from './delhi/styles.json';
 import delhiTown from './delhi/town.json';
 import kesarStyles from './districts.json';
+import type { Look } from './look';
 import kesarMissions from './missions.json';
 import kesarPickups from './pickups.json';
 import police from './police.json';
@@ -50,6 +52,8 @@ export interface City {
   words: Words;
   /** Lines that replace those of a lesson. */
   lessons: Record<string, string>;
+  /** Its own way with streets, if it has one. */
+  look?: Look;
 }
 
 export const CITIES: Record<CityId, City> = {
@@ -67,7 +71,7 @@ export const CITIES: Record<CityId, City> = {
   delhi: {
     id: 'delhi', name: 'Delhi', about: 'Delhi, in the monsoon. Every road is a river and every kerb belongs to somebody. Zoya Rane has come to ask whom.',
     town: delhiTown, styles: delhiStyles, cast: delhiCast, missions: delhiMissions, shops: delhiShops, sides: delhiSides as unknown as typeof kesarSides, pickups: delhiPickups,
-    station: [175, -229.4], clinic: [-183, 385.6],
+    look: delhiLook as unknown as Look, station: [175, -229.4], clinic: [-183, 385.6],
     lessons: {
       map: 'Look at the map. Real roads, real names. Only the distances have been sat on.',
       work: 'Nimmo Chachi at Chandni Chowk has work. She also has paranthas, so hurry.',

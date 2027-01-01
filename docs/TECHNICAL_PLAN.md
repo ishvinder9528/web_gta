@@ -191,6 +191,20 @@ is open: it hands the same systems another town, cast, set of jobs and save key.
 - **No figures are shown** in any of them: a canopy and covered throne in the gurdwaras, a closed curtain and lamps in the mandirs.
 - **Lamp posts stand back** on bends and at corners in both cities, where cars that cut it fine used to hit them.
 
+### Its streets
+
+`data/delhi/look.json` is what makes a street in Delhi look like one, and Kesar Ghat has no such file, so it is unchanged. It holds the colours
+of the pavements, kerbstones, tanks and three-wheelers, and for each style of district what stands at the roadside, how close together, and
+whether there are wires and bunting. Everything drawn from it has dice of its own.
+
+- `StallPlanner` puts tapris, carts, cows and name boards just behind the pavement before the buildings are planned, which then fit round them.
+  It keeps off the corners, the holy ground and the places a story needs, and never hides a road. `Bazaar` draws them, in a frame (`Spot`) where
+  every stall faces the same way, and says who stands there. Those people never move; `StreetView` draws the ones in view.
+- `Facades` adds ledges, balconies, coolers, painted walls and hoardings to a building. `Overhead` hangs wires and bunting. `RoadPainter`
+  adds patches, speed breakers and the word for "slowly".
+- `Signs` writes in Hindi from `words.json`, where each word is rows of pixels, so no font is needed.
+- `missions/Tapris` lets her stop at a stall. `tapris.json` has the price, the health it gives back and what is said about it.
+
 ## Lessons
 
 `Lessons` gives a new player six small things to do, one at a time, in `lessons.json`. Each is done once and saved. The text names

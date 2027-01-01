@@ -7,11 +7,15 @@ import { chooseModel, fitsBay } from '../../vehicles/VehicleData';
 import type { Area, AreaData, Streets } from '../Area';
 import { inside, Kit, type Pair, type Rect, type Triple } from '../Kit';
 import { GroundMap, USE } from './GroundMap';
+import { drawStall } from './Bazaar';
 import { drawClutter } from './Clutter';
+import { dressBuilding } from './Facades';
 import { AFLOAT, BOARDED, drawLandmark, landmarkArea, type LandmarkData } from './Landmarks';
+import { hangWires } from './Overhead';
 import { DISTRICTS, heightLimit, planTown, type Plot, type TownPlan } from './PlotPlanner';
 import { RoadGraph, offset, pointAt, type RoadData } from './RoadGraph';
-import { CROSSING_LENGTH, hasSignals, paintRoads } from './RoadPainter';
+import { CROSSING_LENGTH, hasSignals, paintRoads, wearRoads } from './RoadPainter';
+import { planStalls } from './StallPlanner';
 
 interface LandPatch extends Rect {
   surface: Surface;
@@ -129,8 +133,23 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
 
   for (const p of data.props) for (const [x, z] of p.at) map.mark({ min: [x - 1, z - 1], max: [x + 1, z + 1] }, USE.reserved);
   for (const r of data.clear ?? []) map.mark(r, USE.reserved);
+  // What is added to a plain city has dice of its own, so the plain one never changes.
+  const { look } = CITY, dice = new Rng(data.seed + 31);
+  const stalls = look ? planStalls(roads, map, (x, z) => {
+    const d = placeAt(x, z);
+    return d ? { id: d.id, name: d.name, style: d.style ?? d.id } : null;
+  }, look, dice) : [];
   const plan = planTown(roads, map, districtAt, new Rng(data.seed + 7), data.inland ? data.bounds : data.play);
-  for (const plot of plan.plots) raise(kit, plot);
+  plan.stalls.push(...stalls);
+  for (const plot of plan.plots) raise(kit, plot, look ? { dice, room: heightLimit(map, plot) } : null);
+  for (const s of stalls) {
+    plan.folk.push(...drawStall(kit, s, dice));
+    if (s.kind === 'peepal') plan.trees.push({ at: s.at, kind: 'rainTree', wet: false });
+  }
+  if (look) {
+    wearRoads(kit, roads, new Rng(data.seed + 37));
+    hangWires(kit, roads, map, districtAt, look, new Rng(data.seed + 41));
+  }
   for (const w of plan.walls) kit.wall(w, 0.8, kit.rng.pick(['#c98a5a', '#b9a78a', '#8fa79a']));
   for (const c of plan.clutter) drawClutter(kit, c.kind, c.at);
   lightStreets(kit, roads, map, districtAt);
@@ -258,10 +277,15 @@ function layRails(kit: Kit, { from, to, z, across = [] }: TownData['rails'][numb
   }
 }
 
-function raise(kit: Kit, { building: b, stepped, shopfront }: Plot): void {
-  if (!stepped) kit.building(b);
+function raise(kit: Kit, { building, stepped, shopfront }: Plot, dress: { dice: Rng; room: number } | null): void {
+  const b = { ...building }, floors = b.storeys ?? 1, floor = b.height / floors, id = kit.occluderId();
+  if (dress) {
+    // Of a building with terraces, only the ground floor fills the plot.
+    dressBuilding(kit, stepped ? { ...b, height: floor, storeys: 1, roof: 'gable' } : b, id, dress.room - b.height - b.rise, dress.dice);
+    delete b.sign;
+  }
+  if (!stepped) kit.building({ ...b, id });
   else {
-    const floors = b.storeys ?? 1, floor = b.height / floors, id = kit.occluderId();
     const back = Math.min(2.2, (b.max[0] - b.min[0] - 4) / (floors - 1), (b.max[1] - b.min[1] - 4) / (floors - 1));
     for (let i = 0; i < floors; i++) {
       const w = b.max[0] - b.min[0] - i * back;
