@@ -10,7 +10,7 @@ import uniforms from '../data/uniforms.json';
 import { REST, Skeleton, stride, type Pose } from './Pose';
 
 /** Frames per clip. */
-export const PEOPLE_CLIPS = { idle: 2, walk: 6, run: 6, talk: 2, phone: 1, shove: 1, ride: 1, tumble: 2, down: 1, aim: 1, grab: 1, crouch: 1, reel: 1 } as const;
+export const PEOPLE_CLIPS = { idle: 2, walk: 6, run: 6, talk: 2, phone: 1, shove: 1, ride: 1, tumble: 2, down: 1, aim: 1, grab: 1, crouch: 1, reel: 1, pray: 1, sit: 2 } as const;
 export type PeopleClip = keyof typeof PEOPLE_CLIPS;
 
 const BODIES = ['slim', 'broad', 'draped'] as const;
@@ -19,7 +19,8 @@ const HEADWEAR = ['cap', 'wrap', 'straw', 'hood', 'helmet'] as const;
 const BAGS = ['satchel', 'backpack', 'basket', 'sidearm'] as const;
 /** The right arm is a layer too, because it either swings or holds up an umbrella. */
 const HANDS = ['arm', 'umbrella'] as const;
-type Sheet = (typeof BODIES)[number] | (typeof HAIR)[number] | (typeof HEADWEAR)[number] | (typeof BAGS)[number] | (typeof HANDS)[number];
+const FACE = ['beard'] as const;
+type Sheet = (typeof BODIES)[number] | (typeof HAIR)[number] | (typeof HEADWEAR)[number] | (typeof BAGS)[number] | (typeof HANDS)[number] | (typeof FACE)[number];
 
 /** One way of dressing. Everyone in the street is one of these rows. */
 export interface Outfit {
@@ -29,6 +30,7 @@ export interface Outfit {
   headwear: (typeof HEADWEAR)[number] | null;
   bag: (typeof BAGS)[number] | null;
   umbrella: boolean;
+  beard?: boolean;
   colors: Record<keyof typeof SLOTS, string>;
 }
 
@@ -67,6 +69,14 @@ function arm(bones: Skeleton, i: 0 | 1, thick = 0.082): Blob[] {
   return [...limb(shoulder, elbow, thick + 0.01, thick, R.primary), ...limb(elbow, hand, thick - 0.008, thick - 0.016, R.primary), ball(hand.x, hand.y, hand.z, 0.07, R.skin, 0.03)];
 }
 
+/** Heads are drawn large and brought down to size about the neck, with everything worn on them. */
+const HEAD = 0.87;
+function head(k: Skeleton, blobs: Blob[]): Blob[] {
+  const n = k.up(0, 1.27, 0), to = (a: number, b: number): number => a + (b - a) * HEAD;
+  return blobs.map((b) => ({ ...b, c: { x: to(n.x, b.c.x), y: to(n.y, b.c.y), z: to(n.z, b.c.z) }, r: { x: b.r.x * HEAD, y: b.r.y * HEAD, z: b.r.z * HEAD } }));
+}
+const ON_HEAD = new Set<string>([...HAIR, ...HEADWEAR, 'beard', 'basket']);
+
 /** Body, face and left arm. Everything else is a layer. */
 function body(kind: (typeof BODIES)[number], bones: Skeleton): Blob[] {
   const b: Blob[] = [], up = (x: number, y: number, z: number): Vec3 => bones.up(x, y, z), wide = kind === 'broad' ? 1.18 : 1;
@@ -94,8 +104,14 @@ function body(kind: (typeof BODIES)[number], bones: Skeleton): Blob[] {
     if (i < 6) b.push(oval(up(0.15 - 0.03 * i, 1.14 - 0.1 * i, -0.17), 0.1, 0.07, 0.05, R.spare, 0.05));
   }
   b.push(...arm(bones, 0));
-  b.push(oval(up(0, 1.47, 0.05), 0.225, 0.235, 0.225, R.skin));
-  for (const x of [0.095, -0.095]) b.push(oval(up(x, 1.55, 0.255), 0.044, 0.055, 0.045, R.eyes, 0.12));
+  // A placket down the front of whatever they wear on top.
+  if (kind !== 'draped') for (let i = 0; i < 4; i++) b.push(oval(up(0, 0.9 + i * 0.085, 0.155), 0.026, 0.05, 0.04, R.secondary, 0.03));
+  b.push(...head(bones, [
+    oval(up(0, 1.47, 0.05), 0.215, 0.235, 0.215, R.skin),
+    ...[0.095, -0.095].map((x) => oval(up(x, 1.53, 0.245), 0.042, 0.052, 0.045, R.eyes, 0.12)),
+    // A moustache on the broad ones, a mouth on the rest.
+    kind === 'broad' ? oval(up(0, 1.425, 0.245), 0.105, 0.028, 0.04, R.hair, 0.1) : oval(up(0, 1.4, 0.24), 0.045, 0.02, 0.03, R.fruit, 0.08),
+  ]));
   return b;
 }
 
@@ -103,7 +119,7 @@ type Layer = Exclude<Sheet, (typeof BODIES)[number]>;
 const LAYERS: Record<Layer, (bones: Skeleton) => Blob[]> = {
   arm: (k) => arm(k, 1),
   umbrella: (k) => {
-    const up = (x: number, y: number, z: number): Vec3 => k.up(x, y, z), hand = up(-0.2, 1.08, 0.24), top = up(-0.08, 2.2, 0);
+    const up = (x: number, y: number, z: number): Vec3 => k.up(x, y, z), hand = up(-0.2, 1.08, 0.24), top = up(-0.08, 2.1, 0);
     const b = [...limb(up(-0.225, 1.1, 0), up(-0.29, 0.94, 0.12), 0.09, 0.08, R.primary), ...limb(up(-0.29, 0.94, 0.12), hand, 0.076, 0.07, R.primary), ball(hand.x, hand.y, hand.z, 0.072, R.skin, 0.03)];
     b.push(...limb(hand, top, 0.022, 0.022, R.metal));
     for (let i = 0; i < 8; i++) {
@@ -115,6 +131,7 @@ const LAYERS: Record<Layer, (bones: Skeleton) => Blob[]> = {
     b.push(ball(top.x, top.y + 0.07, top.z, 0.04, R.metal, 0.05));
     return b;
   },
+  beard: (k) => [oval(k.up(0, 1.34, 0.12), 0.17, 0.11, 0.14, R.hair, 0.02), oval(k.up(0, 1.24, 0.15), 0.1, 0.08, 0.08, R.hair, 0.03), oval(k.up(0, 1.425, 0.25), 0.11, 0.026, 0.04, R.hair, 0.1)],
   short: (k) => [oval(k.up(0, 1.58, -0.045), 0.245, 0.2, 0.225, R.hair), oval(k.up(0.04, 1.7, 0.09), 0.17, 0.07, 0.11, R.hair)],
   long: (k) => {
     const sway = Math.sin(k.pose.braid) * 0.05;
@@ -163,6 +180,9 @@ const STANCES: Record<PeopleClip, (t: number) => Stance> = {
   grab: () => ({ pose: { ...REST, arms: [1.2, 1.35], elbows: [0.35, 0.25], armSpread: 0.03, lean: 0.2, hips: [0.35, -0.3], knees: [0.3, 0.1] } }),
   crouch: () => ({ pose: { ...REST, sink: 0.3, hips: [1.3, 0.5], knees: [1.9, 1.8], arms: [0.9, 1.0], elbows: [1.1, 1.0], lean: 0.35 } }),
   reel: () => ({ pose: { ...REST, hips: [0.5, -0.25], knees: [0.4, 0.3], arms: [1.0, -0.7], elbows: [0.7, 0.4], armSpread: 0.15, lean: -0.4 } }),
+  pray: () => ({ pose: { ...REST, arms: [0.7, 0.7], elbows: [1.5, 1.5], armSpread: -0.11, lean: 0.1 } }),
+  // Cross-legged on the floor, hands in the lap.
+  sit: (t) => ({ pose: { ...REST, sink: t < 0.5 ? 0.54 : 0.55, hips: [1.45, 1.45], knees: [2.85, 2.85], arms: [0.35, 0.35], elbows: [0.95, 0.95], armSpread: -0.05 } }),
   ride: () => ({ pose: { ...REST, hips: [1.3, 1.3], knees: [1.35, 1.35], arms: [1.05, 1.05], elbows: [0.25, 0.25], armSpread: 0.03, lean: 0.12 } }),
   tumble: (t) => ({ pose: { ...REST, hips: [0.9, 0.3], knees: [1, 0.6], arms: [2, -1.2], elbows: [0.5, 0.5], armSpread: 0.16 }, pitch: t < 0.5 ? -0.7 : -1.9, pivotY: 0.7, offset: { x: 0, y: -0.15, z: 0 } }),
   down: () => ({ pose: { ...REST, hips: [0.25, -0.05], knees: [0.5, 0.1], arms: [0.5, -0.3], armSpread: 0.2 }, pitch: -Math.PI / 2, pivotY: 0.75, offset: { x: 0, y: -0.58, z: 0.3 } }),
@@ -180,7 +200,7 @@ export interface PeopleArt {
 
 /** Draws every body and every layer once, in grey areas that the outfit table colours in. */
 export function drawPeople(): PeopleArt {
-  const sheets: Sheet[] = [...BODIES, ...HANDS, ...HAIR, ...HEADWEAR, ...BAGS], half = Math.ceil(sheets.length / 2);
+  const sheets: Sheet[] = [...BODIES, ...HANDS, ...FACE, ...HAIR, ...HEADWEAR, ...BAGS], half = Math.ceil(sheets.length / 2);
   const atlas = new SpriteAtlasData(COLUMNS * CELL_W * 2, half * DIRECTIONS * CELL_H);
   const cell = (sheet: Sheet, column: number, d: number): Frame => {
     const n = sheets.indexOf(sheet);
@@ -192,7 +212,7 @@ export function drawPeople(): PeopleArt {
     first[clip] = column;
     for (let i = 0; i < PEOPLE_CLIPS[clip]; i++, column++) {
       const { pose, ...how } = STANCES[clip](i / PEOPLE_CLIPS[clip]), bones = new Skeleton(pose);
-      const shapes = sheets.map((sheet) => ({ sheet, blobs: sheet in LAYERS ? LAYERS[sheet as Layer](bones) : body(sheet as (typeof BODIES)[number], bones) }));
+      const shapes = sheets.map((sheet) => ({ sheet, blobs: sheet in LAYERS ? (ON_HEAD.has(sheet) ? head(bones, LAYERS[sheet as Layer](bones)) : LAYERS[sheet as Layer](bones)) : body(sheet as (typeof BODIES)[number], bones) }));
       // The right-hand views are the left-hand ones mirrored, which saves drawing three of the eight.
       for (let d = 0; d <= DIRECTIONS / 2; d++) {
         let worn: Float32Array | undefined;
@@ -215,6 +235,7 @@ export function drawPeople(): PeopleArt {
 export function wornSheets(o: Outfit, raining: boolean): Sheet[] {
   const list: Sheet[] = [o.body, raining && o.umbrella ? 'umbrella' : 'arm'];
   if (o.hair) list.splice(1, 0, o.hair);
+  if (o.beard) list.splice(1, 0, 'beard');
   if (o.headwear) list.splice(-1, 0, o.headwear);
   if (o.bag) list.splice(-1, 0, o.bag);
   return list;

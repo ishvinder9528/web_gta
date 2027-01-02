@@ -44,7 +44,7 @@ export class SpriteBatch {
 
   constructor(
     capacity: number, atlas: SpriteAtlasData, rows: readonly RegionColors[],
-    shared: Record<string, IUniform>, sunBias: number, fadesNearHero: boolean,
+    shared: Record<string, IUniform>, sunBias: number, fadesNearHero: boolean, glow = 0,
   ) {
     const g = this.geometry;
     g.setAttribute('aCorner', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1, 0, 2, 1, 2]), 2));
@@ -65,6 +65,7 @@ export class SpriteBatch {
       tAtlas: { value: pixelTexture(atlas.pixels, atlas.width, atlas.height) },
       tPalette: { value: paletteTexture(rows) },
       uSunBias: { value: sunBias },
+      uGlow: { value: glow },
     };
     if (!fadesNearHero) own['uHero'] = { value: [0, 0, 0, 0] };
     const material = (vertexShader: string, fragmentShader: string): RawShaderMaterial =>

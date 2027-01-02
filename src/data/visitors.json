@@ -1,0 +1,16 @@
+{
+  "margin": 4,
+  "piece": 42,
+  "survey": 260,
+  "come": 62,
+  "leave": 80,
+  "least": 0.7,
+  "walk": 1.15,
+  "run": 3.9,
+  "queue": 9,
+  "room": 0.85,
+  "wary": 4.5,
+  "dodge": 3.5,
+  "scare": 26,
+  "lasts": { "stand": [5, 16], "talk": [14, 45], "photo": [5, 14], "pray": [8, 25], "sit": [30, 90] }
+}

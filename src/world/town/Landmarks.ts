@@ -10,9 +10,7 @@ export interface LandmarkData {
   at: Pair;
   size?: Pair;
   color?: string;
-  /** For shrines: a second colour, how many towers, and whether there is a pool. */
-  trim?: string;
-  towers?: number;
+  /** For shrines: whether there is a pool, which moves the hall to the west. */
   pool?: boolean;
   /** Written on the map, for the famous ones. */
   name?: string;

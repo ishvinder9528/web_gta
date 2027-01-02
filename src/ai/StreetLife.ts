@@ -21,6 +21,7 @@ import { PavementGraph } from './PavementGraph';
 import { Pedestrians } from './Pedestrians';
 import { Signals } from './Signals';
 import { Traffic } from './Traffic';
+import { Visitors } from './Visitors';
 
 /** People and vehicles brought in by missions. They share the streets with everyone else. */
 export interface Guests {
@@ -42,6 +43,7 @@ export class StreetLife {
   readonly smoke = new Smoke();
   readonly combat: Combat;
   readonly pickups: Pickups;
+  readonly visitors: Visitors;
   guests: Guests | null = null;
   readonly lanes: LaneGraph;
   readonly pavements: PavementGraph;
@@ -69,6 +71,8 @@ export class StreetLife {
     this.people.haven = (x, z) => holyAt(streets.holy, x, z) !== null;
     this.pickups = new Pickups(events, this.combat.arsenal, (x, z) => pavements.heightAt(x, z, 0));
     this.police = new Police({ streets, lanes, pavements, people: this.people, traffic: this.traffic, physics, events, damage, shots: this.shots, smoke: this.smoke, rng: new Rng(seed + 13), waterAt }, patrol, suspect);
+    this.visitors = new Visitors(streets.sights, physics, map, new Rng(seed + 16), (v) => this.people.join(v, player.position));
+    for (const bad of ['shot:fired', 'vehicle:exploded', 'crime:committed'] as const) events.on(bad, ({ x, z }) => this.visitors.scare(x, z));
     events.on('driver:out', ({ x, z, why }) => {
       if (why === 'robbed') events.emit('crime:committed', { kind: 'carTheft', x, z });
     });
@@ -82,6 +86,7 @@ export class StreetLife {
     this.combat.arsenal.current = null;
     this.traffic.clear();
     this.people.clear();
+    this.visitors.clear();
     this.populate(here);
   }
 
@@ -125,6 +130,7 @@ export class StreetLife {
     this.traffic.step(dt, here, eye, discs);
     const { velocity } = driven ?? player;
     this.people.step(dt, here, eye, { x: here.x, y: here.y, z: here.z, vx: velocity.x, vz: velocity.z, onFoot: driven === null && player.state !== 'swim', vehicle: driven }, near);
+    this.visitors.step(dt, { here, onFoot: driven === null, menacing: this.combat.arsenal.current !== null, crowd, rain, vehicles: near });
     this.shots.step(dt, driven, near);
     this.smoke.step(dt);
     this.pickups.step(dt, driven ? null : player.position);

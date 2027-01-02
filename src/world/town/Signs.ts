@@ -44,7 +44,7 @@ function blocks(rows: readonly string[]): [number, number, number, number][] {
  * Writes on a flat surface. `middle` is the centre of the writing, `right` the way it is read and `up` the way the letters stand.
  * The reader looks against `right` x `up`.
  */
-export function write(kit: Kit, text: string, middle: Vec3, right: Vec3, up: Vec3, size: number, style: FaceStyle, stretch = 1): void {
+export function write(kit: Pick<Kit, 'm'>, text: string, middle: Vec3, right: Vec3, up: Vec3, size: number, style: FaceStyle, stretch = 1): void {
   const rows = pixels(text), w = widthOf(rows), h = rows.length, tall = size * stretch;
   const p = (x: number, y: number): Vec3 => {
     const a = (x - w / 2) * size, b = (h / 2 - y) * tall;

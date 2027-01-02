@@ -10,9 +10,9 @@
   "regions": ["none", "skin", "hair", "primary", "secondary", "belt", "legs", "boots", "metal", "accent", "eyes", "leaf", "leafDark", "bark", "fruit", "spare"],
   "actors": {
     "zoya": {
-      "skin": "#b8764c", "hair": "#2a2136", "primary": "#eeb02e", "secondary": "#c67f1f",
-      "belt": "#6d3b28", "legs": "#3a4378", "boots": "#1f5a60", "metal": "#b9d3d0",
-      "accent": "#d8563a", "eyes": "#1c1628"
+      "skin": "#c98657", "hair": "#2a2136", "primary": "#eeb02e", "secondary": "#c67f1f",
+      "belt": "#6d3b28", "legs": "#2f4a8f", "boots": "#5a2f2c", "metal": "#b9d3d0",
+      "accent": "#e0343c", "eyes": "#1c1628", "spare": "#fbf1d8", "fruit": "#ffd35c", "bark": "#a8433c", "leafDark": "#5b4a78"
     }
   },
   "flora": {

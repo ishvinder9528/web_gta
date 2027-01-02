@@ -1,6 +1,7 @@
 import type { FaceStyle } from '../../render/MeshBuilder';
 import type { Vec3 } from '../../core/math';
 import type { Kit, Pair } from '../Kit';
+import { chhatri, crest, lathe, onion } from './holy/Parts';
 import type { Landmark } from './Landmarks';
 import { arches, at, bench, bollards, DARK_RED, dome, hall, kiosk, MARBLE, precinct, RED, sanctum, SAND, SHADOW, stairs, WHITE, type Style } from './Shapes';
 
@@ -164,7 +165,7 @@ export const MONUMENTS: Record<string, Landmark> = {
       for (const [gx, gz, dx, dz] of [[x, c1 - 0.7, 1, 0], [a1 - 0.7, z, 0, 1], [x, c0 + 0.7, 1, 0]] as const) bollards(kit, gx, gz, dx, dz, 2.4, y);
       for (const [dz, r] of [[-6.4, 2], [0, 2.5], [6.4, 2]] as const) {
         kit.m.cylinder(at(a0 + 2.8, y + 4.3, z + dz), r * 0.92, r * 0.92, 0.7, 12, white);
-        dome(kit, a0 + 2.8, y + 5, z + dz, r, white, 1.25);
+        onion(kit, a0 + 2.8, y + 5, z + dz, r, white, { stripe: '#4a4654', sides: 32 });
       }
       for (const s of [c0 + 1.2, c1 - 1.2]) {
         for (let i = 0; i < 6; i++) kit.m.cylinder(at(a0 + 5, y + i * 1.7, s), 0.72 - i * 0.05, 0.67 - i * 0.05, 1.7, 8, i % 2 ? white : red);
@@ -346,6 +347,8 @@ export const MONUMENTS: Record<string, Landmark> = {
       // Black marble, and a flame that the rain has never put out. Nobody walks on it.
       kit.boxAt(x - 2.2, z - 2.2, x + 2.2, z + 2.2, 0, 0.5, { color: '#23222e', id, outline: true, top: { color: '#343444' } });
       kit.solid(x - 2.5, z - 2.5, x + 2.5, z + 2.5, 0, 3);
+      // Fresh garlands every morning: a ring of marigolds, with roses inside it.
+      for (const [n, r, colors] of [[18, 1.15, ['#f2a13a', '#e8772e']], [10, 0.6, ['#c9405a', '#f6f2e6']]] as const) for (let i = 0; i < n; i++) kit.m.cylinder(at(x + Math.sin((i / n) * Math.PI * 2) * r, 0.5, z + 0.3 + Math.cos((i / n) * Math.PI * 2) * r), 0.16, 0.12, 0.1, 5, { color: colors[i % 2] as string, id });
       kit.m.cylinder(at(x, 0.5, z - 1.5), 0.22, 0.05, 0.7, 6, { color: '#ffb04a', emissive: 1, id: kit.newId() });
       kit.halos.push({ position: at(x, 1, z - 1.4), size: 40, color: '#ffa04a', opacity: 0.6 });
     },
@@ -451,9 +454,21 @@ export const MONUMENTS: Record<string, Landmark> = {
       for (const [sx, sz, dx, dz] of [[x, z + 12, 0, 1], [x, z - 12, 0, -1], [x + 15, z, 1, 0], [x - 15, z, -1, 0]] as const) stairs(kit, sx, sz, dx, dz, 6, y, '#ecc9b0');
       const pink = hall(kit, [x - 12, z - 9, x + 12, z + 9], y, 5.2, '#cf8f78', { trim: '#ecc9b0', roof: '#e2b79c', floor: '#c9785f' }), pale: Style = { ...pink, color: '#ecc9b0' }, top = y + 5.5;
       for (const [dx, dz, r] of [[0, 0, 3.7], [-8, -5, 2], [8, -5, 2], [-8, 5, 2], [8, 5, 2], [0, 6.2, 1.5], [0, -6.2, 1.5]] as const) {
-        kit.m.cylinder(at(x + dx, top, z + dz), r * 1.08, r, r * 0.35, 12, pale);
-        dome(kit, x + dx, top + r * 0.35, z + dz, r, pink, 1.2);
+        // Each dome climbs in rings of carving, and small pavilions stand round the biggest.
+        const n = r > 3 ? 5 : 3, k = r * 1.1;
+        for (let i = 0; i < n; i++) {
+          const w = k * (1 - i * 0.1), y0 = top + i * r * 0.2;
+          lathe(kit, x + dx, y0, z + dz, [[w, 0], [w, r * 0.13], [w * 1.07, r * 0.13], [w * 1.07, r * 0.2], [w * 0.85, r * 0.2]], 16, [i % 2 ? pale : pink], 0.05);
+        }
+        onion(kit, x + dx, top + n * r * 0.2, z + dz, k * (1 - n * 0.1) + 0.25, pink, { stripe: '#ecc9b0', flute: 0.08, sides: 20, cap: '#ecc9b0' });
       }
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.4;
+        chhatri(kit, x + Math.sin(a) * 4.9, top, z + Math.cos(a) * 4.5, 0.55, pale, pink);
+      }
+      for (const dx of [-11, -4, 4, 11]) chhatri(kit, x + dx, top, z + 8.3, 0.8, pale, pink);
+      for (const dz of [-8.3, -2.8, 2.8]) chhatri(kit, x + 11.2, top, z + dz, 0.8, pale, pink);
+      crest(kit, [x - 12, z - 9, x + 12, z + 9], top, 0.5, pale);
       sanctum(kit, x - 7.5, z, y, '#e9b49a');
     },
   },

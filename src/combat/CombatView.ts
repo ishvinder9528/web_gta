@@ -114,7 +114,7 @@ export class CombatView {
     const up = combat.aiming, h = up ? combat.heading : player.heading, x = Math.sin(h), z = Math.cos(h);
     // Raised, the gun is out in front. Lowered, it hangs at her right side and swings a little as she runs.
     const out = up ? 0.4 - combat.kick * this.kick : 0.12, side = up ? 0.05 : 0.3, sway = up ? 0 : Math.sin(player.stride * 2.4) * 0.08;
-    const lower = arsenal.reloading > 0 && up ? 0.18 + Math.sin(time * 14) * 0.05 : 0, y = at.y + (up ? 1.0 : 0.68) - lower;
+    const lower = arsenal.reloading > 0 && up ? 0.18 + Math.sin(time * 14) * 0.05 : 0, y = at.y + (up ? 1.07 : 0.75) - lower;
     this.held.set(0, at.x + x * (out + sway) - z * side, y, at.z + z * (out + sway) + x * side, this.art.frame(tool, sixteenth(h)), 0, HELD_ID);
     this.held.count = 1;
   }

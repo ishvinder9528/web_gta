@@ -21,6 +21,7 @@ out vec2 vTexel;
 out float vHeight;
 flat out vec3 vAnchor;
 flat out vec2 vInfo;
+flat out vec4 vRect;
 void main() {
   vec4 clip = projectionMatrix * viewMatrix * vec4(iPos, 1.0);
   vec2 anchor = floor((clip.xy * 0.5 + 0.5) * uTarget + 0.5);
@@ -35,6 +36,7 @@ void main() {
   gl_Position = vec4(px / uTarget * 2.0 - 1.0, clip.z - (nearer + 0.06) * 2.0 / (FAR - NEAR), 1.0);
   vAnchor = iPos;
   vInfo = iInfo.zw;
+  vRect = iRect;
 }
 `;
 
@@ -44,16 +46,29 @@ ${LIGHTING}
 uniform sampler2D tAtlas;
 uniform sampler2D tPalette;
 uniform float uSunBias;
+uniform float uGlow;   // pale line round the outside, so that one figure stands out from any street
 uniform vec4 uHero;    // screen texel x, y, depth in metres, size (0 turns this off)
 in vec2 vTexel;
 in float vHeight;
 flat in vec3 vAnchor;
 flat in vec2 vInfo;
+flat in vec4 vRect;
 layout(location = 0) out vec4 oColor;
 layout(location = 1) out vec4 oData;
 void main() {
   vec4 s = texelFetch(tAtlas, ivec2(floor(vTexel)), 0);
-  if (s.a < 0.25) discard;
+  if (s.a < 0.25) {
+    if (uGlow <= 0.0) discard;
+    bool beside = false;
+    for (int i = 0; i < 4; i++) {
+      vec2 q = floor(vTexel) + vec2(i < 2 ? i * 2 - 1 : 0, i < 2 ? 0 : i * 2 - 5);
+      if (q.x >= vRect.x && q.y >= vRect.y && q.x < vRect.x + vRect.z && q.y < vRect.y + vRect.w && texelFetch(tAtlas, ivec2(q), 0).a >= 0.25) beside = true;
+    }
+    if (!beside) discard;
+    oColor = vec4(vec3(1.0, 0.95, 0.78) * uGlow, 0.0);
+    oData = vec4(0.0);
+    return;
+  }
   if (uHero.w > 0.0) {
     float depth = gl_FragCoord.z * (FAR - NEAR) + NEAR;
     float reach = length((gl_FragCoord.xy - uHero.xy) * vec2(1.0, 0.85)) / uHero.w;

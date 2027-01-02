@@ -15,18 +15,20 @@ import { drawEmotes, EMOTE_COLORS, type Emote } from './Emotes';
 import type { Person } from './Pedestrians';
 import type { Light } from './Signals';
 import type { StreetLife } from './StreetLife';
+import type { Visitor } from './Visitors';
 
-const PERSON_IDS = 60000, GUEST_IDS = 60900, RIDER_IDS = 60500, EMOTE_IDS = 61000, FOLK_IDS = 61200;
+const PERSON_IDS = 60000, GUEST_IDS = 60900, RIDER_IDS = 60500, EMOTE_IDS = 61000, FOLK_IDS = 61200, VISITOR_IDS = 61300;
 const MOST_LAYERS = 5;
 const MOST_EMOTES = 64;
 const MOST_GUESTS = 8;
 /** People at the stalls in view at once. */
 const MOST_FOLK = 70;
+const MOST_VISITORS = 260;
 /** Further than this from the middle of the view is off screen. */
 const REACH = 42;
 const LIGHTS: Record<Light, { color: string; lamp: number }> = { red: { color: '#ff5a4a', lamp: 0 }, amber: { color: '#ffb84a', lamp: 1 }, green: { color: '#5af0a0', lamp: 2 } };
 const HORN_SECONDS = 0.7;
-const HIP_HEIGHT = 0.56;
+const HIP_HEIGHT = 0.64;
 /** Too busy with their arms, or their balance, to hold an umbrella. */
 const ONE_HANDED = new Set<PeopleClip>(['idle', 'walk', 'talk', 'phone']);
 
@@ -50,7 +52,7 @@ export class StreetView {
     const { people } = life.people, { shared, scene, instancedSurface } = pipeline, seats = life.traffic.cars.length + life.police.units.length;
     this.directions = people.map(() => 0);
     this.folk = life.streets.plan.folk.map((f) => ({ ...f, wears: outfitNamed(f.outfit) }));
-    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
+    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK + MOST_VISITORS) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
     this.emotes = new SpriteBatch(MOST_EMOTES, this.bubbles.atlas, [EMOTE_COLORS], shared, 3, false);
     this.addSprites(scene, this.crowd, true);
     this.addSprites(scene, this.emotes, false);
@@ -81,6 +83,13 @@ export class StreetView {
       const beat = time * (f.clip === 'talk' ? 1.1 : 0.55) + i * 0.37;
       this.person({ x: f.x, y: 0, z: f.z }, f.wears, f.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[f.clip]), facing(0, f.heading), raining, FOLK_IDS + standing++);
     });
+    let visiting = 0;
+    for (const v of this.life.visitors.all()) {
+      if (visiting >= MOST_VISITORS) break;
+      if (!seen(v.x, v.z)) continue;
+      const { clip, index } = visitorPose(v, time);
+      this.person({ x: lerp(v.px, v.x, alpha), y: lerp(v.py, v.y, alpha), z: lerp(v.pz, v.z, alpha) }, v.outfit, clip, index, facing(0, v.heading), !v.indoors && this.life.people.rain > 0.1 + v.phase * 0.08, VISITOR_IDS + visiting++);
+    }
     for (const view of this.views) {
       const car = this.life.traffic.carOf(view.vehicle), { seat } = view.vehicle.spec;
       const outfit = car?.state === 'driven' ? car.outfit : this.life.police.driverOf(view.vehicle) ?? this.life.guests?.driverOf(view.vehicle) ?? null;
@@ -141,6 +150,12 @@ export class StreetView {
     batch.shadow.layers.set(LAYER.spriteShadow);
     scene.add(batch.shadow);
   }
+}
+
+function visitorPose(v: Visitor, time: number): { clip: PeopleClip; index: number } {
+  const clip: PeopleClip = v.doing === 'stand' ? 'idle' : v.doing === 'photo' ? 'phone' : v.doing;
+  const t = clip === 'run' ? v.stride / 2.3 : clip === 'walk' ? v.stride / 1.45 : time * (clip === 'talk' ? 1.1 : 0.55) + v.phase;
+  return { clip, index: Math.floor((t - Math.floor(t)) * PEOPLE_CLIPS[clip]) };
 }
 
 function pose(p: Person, time: number): { clip: PeopleClip; index: number } {

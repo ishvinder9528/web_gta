@@ -6,6 +6,7 @@ import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { BoxStyle, FaceStyle, MeshBuilder } from '../render/MeshBuilder';
 import type { Lamp } from '../render/PixelPipeline';
 import type { Surface } from '../render/shaders/common';
+import type { HomeKind } from './town/Homes';
 
 export type Pair = [number, number];
 export type Triple = [number, number, number];
@@ -26,6 +27,8 @@ export interface Building extends Rect {
   id?: number;
   /** Rooftop tank and vent on flat roofs. On by default. */
   tank?: boolean;
+  /** One of the houses of Delhi, which are built in a way of their own. */
+  home?: HomeKind;
   /** Colour of a painted board over the door. */
   sign?: string;
 }

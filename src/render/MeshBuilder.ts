@@ -17,6 +17,8 @@ export interface BoxStyle extends FaceStyle {
   /** Darkening at the foot of the walls, 0..1. */
   grounding?: number;
   rotY?: number;
+  /** Leaves out the two sides that the camera never sees. For small things fixed to a wall. */
+  seen?: boolean;
 }
 
 const MAX_EDGE = 12;
@@ -125,9 +127,9 @@ export class MeshBuilder {
       if (foot < sy) this.face([at(ax, foot, az), at(bx, foot, bz), at(bx, sy, bz), at(ax, sy, az)], style);
     };
     wall(-hx, hz, hx, hz);
-    wall(hx, -hz, -hx, -hz);
+    if (!style.seen) wall(hx, -hz, -hx, -hz);
     wall(hx, hz, hx, -hz);
-    wall(-hx, -hz, -hx, hz);
+    if (!style.seen) wall(-hx, -hz, -hx, hz);
     this.face([at(-hx, sy, hz), at(hx, sy, hz), at(hx, sy, -hz), at(-hx, sy, -hz)], { ...style, ...style.top });
   }
 

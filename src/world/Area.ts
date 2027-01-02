@@ -8,6 +8,7 @@ import type { FloraKind } from './FloraArt';
 import { inside, Kit, type Building, type Halo, type Pair, type Rect, type Stall, type Triple } from './Kit';
 import type { GroundMap } from './town/GroundMap';
 import type { TownPlan } from './town/PlotPlanner';
+import type { Sight } from '../ai/Visitors';
 import type { Holy } from './town/Holy';
 import type { Junction, RoadGraph } from './town/RoadGraph';
 import { TrackPath, type TrackData } from './TrackPath';
@@ -74,6 +75,8 @@ export interface Streets {
   lights: { x: number; y: number; z: number; junction: Junction; arm: number }[];
   /** Where nobody may fight. */
   holy: Holy[];
+  /** Where crowds gather. */
+  sights: Sight[];
 }
 
 

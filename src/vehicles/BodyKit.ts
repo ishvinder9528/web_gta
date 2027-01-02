@@ -1,6 +1,7 @@
 import type { BufferGeometry } from 'three';
-import type { Vec3 } from '../core/math';
+import { hexToRgb, type Vec3 } from '../core/math';
 import { MeshBuilder, type FaceStyle } from '../render/MeshBuilder';
+import { pixels, widthOf, write } from '../world/town/Signs';
 import type { VehicleSpec, WheelLayout } from './VehicleData';
 
 /** One slice across the vehicle: position along it, height range, and half-width at the bottom and top. */
@@ -56,6 +57,11 @@ export const v = (x: number, y: number, z: number): Vec3 => ({ x, y, z });
 const between = (a: Vec3, b: Vec3, t: number): Vec3 => v(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
 const apart = (a: Vec3, b: Vec3): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
+function blend(a: string, b: string, t: number): string {
+  const p = hexToRgb(a), q = hexToRgb(b);
+  return `#${p.map((c, i) => Math.round((c + ((q[i] as number) - c) * t) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Drawing tools for one vehicle: painted shells, glasshouses, trim, lamps and parts that come off. */
 export class BodyKit {
   readonly L: number;
@@ -63,6 +69,9 @@ export class BodyKit {
   readonly H: number;
   readonly paint: FaceStyle;
   readonly shade: FaceStyle;
+  /** The same paint where it lies flat and catches the sky, and where it turns under. */
+  readonly bright: FaceStyle;
+  readonly dull: FaceStyle;
   readonly glass: FaceStyle;
   private m = new MeshBuilder();
   private readonly body = this.m;
@@ -77,6 +86,8 @@ export class BodyKit {
     this.H = spec.size.height;
     this.paint = { color, id, outline: true };
     this.shade = { color: DARK, id, outline: true };
+    this.bright = { color: blend(color, '#fff6e0', 0.24), id, outline: true };
+    this.dull = { color: blend(color, '#2a2440', 0.26), id };
     this.glass = { color: GLASS, surface: 'glass', id };
     this.middle = v(0, this.H * 0.45, 0);
   }
@@ -129,6 +140,31 @@ export class BodyKit {
     for (const side of [1, -1]) this.box(side * x, y, z, sx, sy, sz, style);
   }
 
+  /** Dark arches over the wheels, and a sill below the doors. Both sit just proud of the flanks. */
+  arches(x: number, sill: number, color = DARK): void {
+    const w = this.spec.wheels;
+    if (!w) return;
+    const ends = [w.front, w.rear], r = w.radius * 1.28, steps = 7;
+    for (const side of [1, -1]) {
+      for (const z of ends) for (let i = 0; i < steps; i++) {
+        const a = (i / steps) * Math.PI, b = ((i + 1) / steps) * Math.PI, rim = (t: number, k: number): Vec3 => v(side * (x + 0.012), w.radius + Math.sin(t) * r * k, z + Math.cos(t) * r * k);
+        outward(this.m, [rim(a, 0.55), rim(a, 1), rim(b, 1), rim(b, 0.55)], { color, id: this.id }, v(0, w.radius, z));
+      }
+      this.panel(v(side * (x + 0.01), sill, w.rear + r), v(side * (x + 0.01), sill, w.front - r), v(side * (x + 0.01), sill + 0.11, w.front - r), v(side * (x + 0.01), sill + 0.11, w.rear + r), this.dull);
+    }
+  }
+
+  /** A word across the front or the back, read from outside. */
+  word(text: string, y: number, z: number, size: number, color: string, glow = 0): void {
+    const way = z > 0 ? 1 : -1;
+    write({ m: this.m }, text, v(0, y, z), v(way, 0, 0), v(0, 1, 0), size, { color, id: this.id, emissive: glow });
+  }
+
+  /** How wide a word comes out. */
+  wide(text: string, size: number): number {
+    return widthOf(pixels(text)) * size;
+  }
+
   brake(x: number, y: number, z: number, sx: number, sy: number): void {
     this.pair(x, y, z, sx, sy, 0.1, { color: '#8d2f2c', id: this.id });
     const main = this.m;
@@ -153,7 +189,9 @@ export class BodyKit {
       this.panel(at(0, 0, side), at(1, 0, side), at(1, 1, side), at(0, 1, side), this.paint, mid);
       for (const [a, b] of c.windows) this.panel(at(a, 0.12, side, 0.012), at(b, 0.12, side, 0.012), at(b, 0.84, side, 0.012), at(a, 0.84, side, 0.012), this.glass, mid);
     }
-    this.panel(at(0, 1, 1), at(1, 1, 1), at(1, 1, -1), at(0, 1, -1), c.roofStyle ?? this.paint, mid);
+    this.panel(at(0, 1, 1), at(1, 1, 1), at(1, 1, -1), at(0, 1, -1), c.roofStyle ?? this.bright, mid);
+    // Gutters along the roof, and a pillar at each end.
+    for (const side of [1, -1]) this.panel(at(0, 0.93, side, 0.02), at(1, 0.93, side, 0.02), at(1, 1, side, 0.02), at(0, 1, side, 0.02), c.roofStyle ?? this.dull, mid);
     const pane = (u: number, out: number, style: FaceStyle, lo: number, hi: number, inset: number): void => {
       const p = [at(u, lo, 1, -inset), at(u, lo, -1, -inset), at(u, hi, -1, -inset), at(u, hi, 1, -inset)] as [Vec3, Vec3, Vec3, Vec3];
       for (const q of p) q.z += out;

@@ -4,6 +4,7 @@ import type { FloraKind } from '../FloraArt';
 import type { Building, Pair, Rect } from '../Kit';
 import type { Surface } from '../../render/shaders/common';
 import type { Folk, Stall } from './Bazaar';
+import type { HomeKind } from './Homes';
 import { USE, type GroundMap } from './GroundMap';
 import { offset, pointAt, type RoadGraph } from './RoadGraph';
 
@@ -18,6 +19,9 @@ interface Recipe {
   door: string; doorColors: string[];
   /** Chances from 0 to 1. */
   awning: number; awnings: string[]; sign: number; lit: number;
+  home?: HomeKind;
+  /** Fewest floors worth building. */
+  least?: number;
 }
 
 export interface District {
@@ -50,8 +54,9 @@ export interface TownPlan {
 export const DISTRICTS: Record<string, District> = CITY.styles as Record<string, District>;
 
 /** The camera looks down at 36.87 degrees along the diagonal: a metre back in x and z hides this much height. */
-const RISE_PER_METRE = Math.SQRT2 * 0.75;
-const LOOK = 16;
+export const RISE_PER_METRE = Math.SQRT2 * 0.75;
+/** How far back a building could hide a road: further where there are tall flats. */
+const LOOK = CITY.look ? 26 : 16;
 const LANE_ALLOWANCE = 3.6;
 
 /**
@@ -90,7 +95,7 @@ export function planTown(roads: RoadGraph, map: GroundMap, districtAt: (x: numbe
     const room = heightLimit(map, r) - recipe.rise * (recipe.roof === 'gable' ? 0.6 : 1);
     const [low, high] = recipe.storeys as [number, number];
     const storeys = Math.min(rng.int(low, high), Math.floor(room / recipe.floor));
-    if (storeys < 1) return false;
+    if (storeys < (recipe.least ?? 1)) return false;
     const w = r.max[0] - r.min[0];
     const chance = (p: number): boolean => rng.next() < p;
     // Neighbours are built one after another, so this keeps them from matching.
@@ -105,6 +110,7 @@ export function planTown(roads: RoadGraph, map: GroundMap, districtAt: (x: numbe
     };
     if (chance(recipe.awning)) building.awning = rng.pick(recipe.awnings);
     if (chance(recipe.sign)) building.sign = rng.pick(['#2f5f6b', '#8b3f3a', '#3f4d86', '#6b4a86', '#3f6b4d']);
+    if (recipe.home) building.home = recipe.home;
     plan.plots.push({ min: r.min, max: r.max, building, stepped: recipe.form === 'stepped' && storeys > 1, shopfront });
     map.mark(r, USE.built);
     return true;

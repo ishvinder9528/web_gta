@@ -17,7 +17,9 @@ export interface Pose {
 
 export const REST: Pose = { hips: [0, 0], knees: [0, 0], arms: [0.05, 0.05], elbows: [0.2, 0.2], armSpread: 0.07, sink: 0, lean: 0, braid: 0 };
 
-const HIP = 0.62;
+/** Height of the hips, and the height that bodies are drawn for. What is above moves up with the hips. */
+const HIP = 0.7, DRAWN = 0.62;
+const THIGH = 0.33, SHIN = 0.31;
 
 /** Joints of a posed figure standing at the origin, facing +z. */
 export class Skeleton {
@@ -31,15 +33,15 @@ export class Skeleton {
 
   /** A point above the hips, which tips forward with the lean. */
   up(x: number, y: number, z: number): Vec3 {
-    const h = y - HIP;
+    const h = y - DRAWN;
     return { x, y: HIP - this.pose.sink + h * this.c - z * this.s, z: h * this.s + z * this.c };
   }
 
   leg(i: 0 | 1): { hip: Vec3; knee: Vec3; foot: Vec3 } {
     const a = this.pose.hips[i], k = a - this.pose.knees[i];
-    const hip = { x: (i === 0 ? 1 : -1) * 0.115, y: HIP - this.pose.sink, z: 0 };
-    const knee = { x: hip.x, y: hip.y - 0.29 * Math.cos(a), z: 0.29 * Math.sin(a) };
-    return { hip, knee, foot: { x: hip.x, y: knee.y - 0.27 * Math.cos(k), z: knee.z + 0.27 * Math.sin(k) } };
+    const hip = { x: (i === 0 ? 1 : -1) * 0.1, y: HIP - this.pose.sink, z: 0 };
+    const knee = { x: hip.x, y: hip.y - THIGH * Math.cos(a), z: THIGH * Math.sin(a) };
+    return { hip, knee, foot: { x: hip.x, y: knee.y - SHIN * Math.cos(k), z: knee.z + SHIN * Math.sin(k) } };
   }
 
   arm(i: 0 | 1, width = 0.235): { shoulder: Vec3; elbow: Vec3; hand: Vec3 } {

@@ -146,6 +146,16 @@ export class Pedestrians {
     this.remove(p);
   }
 
+  /** Somebody from elsewhere becomes one of the people on the street, and wants to get away from `threat`. False when there is no room. */
+  join({ x, y, z, heading, outfit }: { x: number; y: number; z: number; heading: number; outfit: number }, threat: { x: number; z: number }): boolean {
+    const p = this.people.find((q) => !q.active && !q.officer);
+    if (!p) return false;
+    this.enter(p, x, y, z, outfit);
+    p.heading = heading;
+    this.flee(p, threat);
+    return true;
+  }
+
   /** Calls officers on the beat to work, or sends those at work back to it. */
   callOut(on: boolean): void {
     for (const p of this.people) {

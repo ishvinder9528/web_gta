@@ -15,6 +15,8 @@ export interface Look {
   streets: Record<string, StreetLook>;
   /** Districts with a name board: the word on it, by district. */
   names: Record<string, string>;
+  /** Who comes to see the sights: what they wear, and for each kind of landmark, which of those and how many. */
+  crowds: { wear: Record<string, readonly string[]>; at: Record<string, readonly [string, number]> };
 }
 
 export interface StreetLook {

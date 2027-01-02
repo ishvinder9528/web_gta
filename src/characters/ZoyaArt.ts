@@ -13,58 +13,81 @@ export type Clip = keyof typeof CLIPS;
 const R = {
   skin: regionIndex('skin'), hair: regionIndex('hair'), coat: regionIndex('primary'), trim: regionIndex('secondary'),
   belt: regionIndex('belt'), legs: regionIndex('legs'), boots: regionIndex('boots'), metal: regionIndex('metal'),
-  tie: regionIndex('accent'), eyes: regionIndex('eyes'),
+  scarf: regionIndex('accent'), eyes: regionIndex('eyes'), shirt: regionIndex('spare'), gold: regionIndex('fruit'), lips: regionIndex('bark'), shine: regionIndex('leafDark'),
 };
+/** Half-width of the coat from its hem to her shoulders: it flares, nips in at the belt, and squares off. */
+const COAT = [0.265, 0.25, 0.225, 0.19, 0.172, 0.185, 0.205, 0.212, 0.185];
 
 function build(pose: Pose, wrench = false): Blob[] {
   const b: Blob[] = [];
   const bones = new Skeleton(pose), up = (x: number, y: number, z: number): Vec3 => bones.up(x, y, z);
   const put = (p: Vec3, r: number, region: number, lift = 0): void => { b.push(ball(p.x, p.y, p.z, r, region, lift)); };
+  const oval = (c: Vec3, x: number, y: number, z: number, region: number, lift = 0): void => { b.push({ c, r: { x, y, z }, region, lift }); };
 
   for (const i of [0, 1] as const) {
-    const { hip, knee, foot } = bones.leg(i);
-    b.push(...limb(hip, knee, 0.115, 0.1, R.legs));
-    b.push(...limb({ x: knee.x, y: (knee.y + foot.y) / 2, z: (knee.z + foot.z) / 2 }, foot, 0.11, 0.105, R.boots));
-    put({ x: foot.x, y: foot.y - 0.01, z: foot.z + 0.09 }, 0.1, R.boots);
+    const { hip, knee, foot } = bones.leg(i), shin = { x: knee.x, y: knee.y * 0.55 + foot.y * 0.45, z: knee.z * 0.55 + foot.z * 0.45 };
+    b.push(...limb(hip, knee, 0.1, 0.082, R.legs), ...limb(knee, shin, 0.08, 0.075, R.legs));
+    b.push(...limb(shin, foot, 0.088, 0.08, R.boots));
+    put(shin, 0.095, R.trim, 0.01);
+    oval({ x: foot.x, y: foot.y - 0.01, z: foot.z + 0.08 }, 0.078, 0.07, 0.125, R.boots);
   }
 
-  // Raincoat: flared hem up to narrow shoulders.
-  for (let i = 0; i <= 8; i++) {
-    const t = i / 8;
-    const p = up(0, 0.56 + t * 0.62, 0);
-    const w = 0.3 - 0.085 * t;
-    b.push({ c: p, r: { x: w, y: 0.1, z: w * 0.8 }, region: i === 0 ? R.trim : R.coat });
-  }
-  b.push({ c: up(0, 1.16, -0.1), r: { x: 0.2, y: 0.09, z: 0.15 }, region: R.trim });
+  // Raincoat, open at the top over a pale kurta.
+  COAT.forEach((w, i) => oval(up(0, 0.5 + (i / 8) * 0.69, 0), w, 0.085, w * 0.76, i === 0 ? R.trim : R.coat));
+  for (let i = 0; i < 4; i++) oval(up(0, 0.96 + i * 0.07, 0.125), 0.035 + i * 0.013, 0.05, 0.05, R.shirt, 0.04);
+  for (const x of [0.085, -0.085]) oval(up(x, 1.15, 0.1), 0.05, 0.085, 0.06, R.trim, 0.05);
+  // The coat falls open below the belt.
+  for (let i = 0; i < 3; i++) oval(up(0, 0.54 + i * 0.08, 0.17), 0.02 + 0.008 * (2 - i), 0.05, 0.05, R.trim, 0.04);
 
   // Tool belt with a wrench on the right hip and pouches on the left.
-  b.push({ c: up(0, 0.82, 0), r: { x: 0.292, y: 0.05, z: 0.245 }, region: R.belt, lift: 0.03 });
-  put(up(0.24, 0.76, 0.1), 0.085, R.belt, 0.03);
-  put(up(0.27, 0.76, -0.06), 0.08, R.belt, 0.03);
-  b.push(...limb(up(-0.28, 0.82, 0.02), up(-0.29, 0.62, 0.02), 0.045, 0.045, R.metal, 0.05));
+  oval(up(0, 0.84, 0), 0.196, 0.042, 0.155, R.belt, 0.03);
+  put(up(0, 0.84, 0.15), 0.034, R.gold, 0.06);
+  put(up(0.19, 0.77, 0.08), 0.07, R.belt, 0.03);
+  put(up(0.205, 0.77, -0.05), 0.066, R.belt, 0.03);
+  b.push(...limb(up(-0.215, 0.84, 0.02), up(-0.235, 0.63, 0.02), 0.04, 0.04, R.metal, 0.05));
 
   for (const i of [0, 1] as const) {
-    const { shoulder, elbow, hand } = bones.arm(i);
-    b.push(...limb(shoulder, elbow, 0.095, 0.085, R.coat));
-    b.push(...limb(elbow, hand, 0.085, 0.08, R.coat));
-    put(hand, 0.075, R.skin, 0.03);
+    const { shoulder, elbow, hand } = bones.arm(i, 0.212);
+    put(shoulder, 0.092, R.coat);
+    b.push(...limb(shoulder, elbow, 0.082, 0.07, R.coat));
+    b.push(...limb(elbow, hand, 0.07, 0.062, R.coat));
+    const cuff = { x: elbow.x + (hand.x - elbow.x) * 0.72, y: elbow.y + (hand.y - elbow.y) * 0.72, z: elbow.z + (hand.z - elbow.z) * 0.72 };
+    put(cuff, 0.074, R.trim, 0.01);
+    put(hand, 0.063, R.skin, 0.03);
     if (!wrench || i === 0) continue;
     // Carries on from the forearm.
     const d = { x: hand.x - elbow.x, y: hand.y - elbow.y, z: hand.z - elbow.z }, n = Math.hypot(d.x, d.y, d.z) || 1, end = { x: hand.x + (d.x / n) * 0.5, y: hand.y + (d.y / n) * 0.5, z: hand.z + (d.z / n) * 0.5 };
     b.push(...limb(hand, end, 0.05, 0.055, R.metal, 0.08), ball(end.x, end.y, end.z, 0.1, R.metal, 0.08));
   }
 
-  // Head: hair is a shell set back from the face, so it frames the front and fills the back.
-  b.push({ c: up(0, 1.49, 0.1), r: { x: 0.25, y: 0.25, z: 0.235 }, region: R.skin });
-  b.push({ c: up(0, 1.57, -0.075), r: { x: 0.29, y: 0.27, z: 0.26 }, region: R.hair });
-  b.push({ c: up(0.1, 1.74, 0.06), r: { x: 0.17, y: 0.08, z: 0.12 }, region: R.hair });
-  b.push({ c: up(-0.14, 1.71, 0.06), r: { x: 0.13, y: 0.09, z: 0.13 }, region: R.hair });
-  for (const x of [0.107, -0.107]) b.push({ c: up(x, 1.6, 0.315), r: { x: 0.05, y: 0.06, z: 0.05 }, region: R.eyes, lift: 0.12 });
-
-  // Short braid over the collar.
-  for (let i = 0; i < 5; i++) {
+  // Dupatta: wound once round the neck, with both ends down her back.
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    oval(up(Math.sin(a) * 0.115, 1.235 + 0.02 * Math.cos(a * 2), Math.cos(a) * 0.1), 0.066, 0.056, 0.062, R.scarf, 0.02);
+  }
+  for (const [x, far] of [[0.1, 5], [-0.07, 4]] as const) for (let i = 0; i < far; i++) {
     const t = i / 4;
-    put(up(Math.sin(pose.braid) * 0.16 * t, 1.46 - 0.4 * t, -0.3 - 0.05 * Math.sin(t * 3) - Math.abs(pose.braid) * 0.08 * t), 0.1 - 0.02 * t, i === 3 ? R.tie : R.hair, 0.02);
+    oval(up(x + Math.sin(pose.braid + t * 2) * 0.05 * t, 1.19 - 0.1 * i, -0.15 - 0.035 * i - Math.abs(pose.braid) * 0.07 * t), 0.06, 0.065, 0.035, R.scarf, 0.03);
+  }
+
+  // Head: hair is a shell set back from the face, parted to one side.
+  oval(up(0, 1.455, 0.05), 0.19, 0.205, 0.185, R.skin);
+  oval(up(0, 1.36, 0.075), 0.12, 0.09, 0.12, R.skin);
+  oval(up(0, 1.525, -0.055), 0.212, 0.2, 0.195, R.hair);
+  oval(up(0.085, 1.64, 0.085), 0.13, 0.07, 0.1, R.hair);
+  oval(up(-0.11, 1.62, 0.08), 0.1, 0.075, 0.1, R.hair);
+  for (const x of [0.185, -0.185]) oval(up(x, 1.49, 0.06), 0.04, 0.12, 0.07, R.hair, 0.01);
+  oval(up(0.06, 1.7, -0.02), 0.1, 0.035, 0.07, R.shine, 0.03);
+  for (const x of [0.078, -0.078]) {
+    oval(up(x, 1.475, 0.215), 0.036, 0.046, 0.035, R.eyes, 0.12);
+    put(up(x * 2.45, 1.385, 0.06), 0.03, R.gold, 0.08);
+  }
+  oval(up(0, 1.365, 0.205), 0.045, 0.018, 0.03, R.lips, 0.1);
+
+  // One long plait, tied off in red.
+  for (let i = 0; i < 7; i++) {
+    const t = i / 6;
+    put(up(Math.sin(pose.braid) * 0.15 * t - 0.02, 1.43 - 0.58 * t, -0.24 - 0.04 * Math.sin(t * 3) - Math.abs(pose.braid) * 0.08 * t), 0.082 - 0.022 * t, i === 5 ? R.scarf : R.hair, 0.05);
   }
   return b;
 }
@@ -84,7 +107,7 @@ const PAINT: Record<Clip, (t: number) => Figure> = {
   roll: (t) => ({
     blobs: build({ ...REST, hips: [1.7, 1.5], knees: [2.2, 2.0], arms: [1.0, 1.0], elbows: [1.4, 1.4], lean: 0.75, sink: 0.05 }),
     pitch: t * Math.PI * 2,
-    pivotY: 0.68,
+    pivotY: 0.74,
     offset: { x: 0, y: -0.2, z: -0.1 },
   }),
   vault: (t) => ({

@@ -77,7 +77,7 @@ const CHOOSING = 0.25;
 const CLEAR = { x: 0.38, y: 0.36 };
 const FOAM = '#cfeee6', DUST = '#b9b39a';
 /** From the soles to the seat of a sitting figure. */
-const HIP_HEIGHT = 0.56;
+const HIP_HEIGHT = 0.64;
 
 /** How the page wants the game to begin. */
 export interface Opening {
@@ -170,7 +170,7 @@ export class Game {
     }
     this.addTrees();
 
-    this.playerSprite = new SpriteBatch(1, this.art.atlas, COATS.map(({ primary, secondary }) => ({ ...palette.actors.zoya, primary, secondary })), this.pipeline.shared, 0.55, false);
+    this.playerSprite = new SpriteBatch(1, this.art.atlas, COATS.map(({ primary, secondary }) => ({ ...palette.actors.zoya, primary, secondary })), this.pipeline.shared, 0.55, false, 0.75);
     this.playerSprite.mesh.layers.set(LAYER.hero);
     this.playerSprite.shadow.layers.set(LAYER.spriteShadow);
     scene.add(this.playerSprite.mesh, this.playerSprite.shadow);

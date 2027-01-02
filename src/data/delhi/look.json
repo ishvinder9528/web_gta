@@ -6,7 +6,52 @@
   "tank": ["#2c2c36", "#3f4050"],
   "hood": "#f2c22e",
   "paint": {
-    "rickshaw": ["#2f8f4a", "#338a45", "#2a7f4f"]
+    "rickshaw": [
+        "#2f8f4a",
+        "#338a45",
+        "#2a7f4f"
+    ],
+    "saloon": [
+        "#2c2c36",
+        "#f4f1e6",
+        "#f4f1e6",
+        "#c3cacf",
+        "#8f2f33",
+        "#5f7f95"
+    ],
+    "hatch": [
+        "#f4f1e6",
+        "#c3cacf",
+        "#b8302f",
+        "#3f6f9f",
+        "#e0a94a",
+        "#8a9299"
+    ],
+    "van": [
+        "#f4f1e6",
+        "#f4f1e6",
+        "#c3cacf",
+        "#7f9fb0"
+    ],
+    "truck": [
+        "#e8602a",
+        "#d8902a",
+        "#c9302c",
+        "#2f6fb0"
+    ],
+    "minibus": [
+        "#2f9a4a",
+        "#c9302c",
+        "#e8702a",
+        "#2f9a4a"
+    ],
+    "scooter": [
+        "#c9302c",
+        "#2f6fb0",
+        "#f4f1e6",
+        "#2c2c36",
+        "#2f8f5a"
+    ]
   },
   "streets": {
     "old": {
@@ -91,5 +136,30 @@
     "dhaula-kuan": "dhaula",
     "r-k-puram": "rkpuram",
     "chanakyapuri": "chanakya"
+  },
+  "crowds": {
+    "wear": {
+      "gurdwara": ["Sardar ji", "Sardar ji maroon", "Turban", "Salwar", "Salwar pink", "Kurta white", "Sardar ji", "Saree", "Student"],
+      "mandir": ["Saree", "Saree red", "Saree peacock", "Saree purple", "Dhoti", "Kurta", "Kurta white", "Uncle", "Salwar pink", "Student"],
+      "masjid": ["Kurta white", "Kurta white", "Kurta", "Nehru jacket", "Salwar", "Uncle", "Student"],
+      "church": ["Office", "Student", "College girl", "Saree", "Uncle", "Nehru jacket", "Salwar"],
+      "tourist": ["College girl", "Student", "Uncle", "Saree purple", "Saree peacock", "Rajasthani", "Office", "Salwar", "Sardar ji", "Kurta", "Delivery rider", "Nehru jacket"],
+      "office": ["Office", "Office", "Nehru jacket", "Uncle", "Saree", "College girl"],
+      "traveller": ["Uncle", "Saree", "Turban", "Rajasthani", "Kurta", "Student", "Dhoti", "Salwar", "Vendor"]
+    },
+    "at": {
+      "sisGanj": ["gurdwara", 97], "banglaSahib": ["gurdwara", 161], "rakabGanj": ["gurdwara", 78], "majnuKaTilla": ["gurdwara", 92],
+      "nanakPiao": ["gurdwara", 78], "motiBagh": ["gurdwara", 92], "balaSahib": ["gurdwara", 78], "damdamaSahib": ["gurdwara", 69],
+      "mataSundri": ["gurdwara", 69], "gauriShankar": ["mandir", 46], "lalMandir": ["mandir", 51], "hanumanMandir": ["mandir", 55],
+      "birlaMandir": ["mandir", 106], "jhandewalan": ["mandir", 78], "iskcon": ["mandir", 92], "kalkaji": ["mandir", 87],
+      "malaiMandir": ["mandir", 78], "chhatarpur": ["mandir", 110], "yogmaya": ["mandir", 55], "akshardham": ["mandir", 161],
+      "jamaMasjid": ["masjid", 110], "fatehpuri": ["masjid", 78], "nizamuddin": ["masjid", 92], "stJames": ["church", 51],
+      "sacredHeart": ["church", 64], "redemption": ["church", 51], "lotus": ["tourist", 129], "rajGhat": ["tourist", 74],
+      "redFort": ["tourist", 207], "indiaGate": ["tourist", 124], "qutubMinar": ["tourist", 115], "humayun": ["tourist", 106],
+      "safdarjung": ["tourist", 69], "lodhi": ["tourist", 78], "puranaQila": ["tourist", 138], "kotla": ["tourist", 51],
+      "jantarMantar": ["tourist", 64], "connaught": ["tourist", 207], "exhibition": ["tourist", 92], "parliament": ["office", 46],
+      "secretariat": ["office", 32], "bhavan": ["office", 55], "tower": ["office", 23], "railway": ["traveller", 78],
+      "ghat": ["traveller", 28]
+    }
   }
 }

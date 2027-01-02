@@ -1,3 +1,5 @@
+import { outfitNamed } from '../../characters/PeopleArt';
+import type { Sight } from '../../ai/Visitors';
 import { Rng } from '../../core/Rng';
 import { CITY } from '../../data/city';
 import { MeshBuilder, type FaceStyle } from '../../render/MeshBuilder';
@@ -11,6 +13,7 @@ import { drawStall } from './Bazaar';
 import { drawClutter } from './Clutter';
 import { dressBuilding } from './Facades';
 import { AFLOAT, BOARDED, drawLandmark, landmarkArea, type LandmarkData } from './Landmarks';
+import { buildHome } from './Homes';
 import { hangWires } from './Overhead';
 import { DISTRICTS, heightLimit, planTown, type Plot, type TownPlan } from './PlotPlanner';
 import { RoadGraph, offset, pointAt, type RoadData } from './RoadGraph';
@@ -185,8 +188,19 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
     surfaceAt: (x, z) => map.surfaceAt(x, z),
     raisedAt: (x, z) => ramps.some((r) => inside(r, x, z)),
     placeAt: (x, z) => placeAt(x, z)?.name ?? null,
-    roads, map, plan, bays, streets: { roads, map, plan, lights, holy: data.landmarks.filter((l) => l.holy).map((l) => ({ name: l.name ?? 'Holy place', ...landmarkArea(l) })) },
+    roads, map, plan, bays, streets: { roads, map, plan, lights, holy: data.landmarks.filter((l) => l.holy).map((l) => ({ name: l.name ?? 'Holy place', ...landmarkArea(l) })), sights: sightsOf(data.landmarks) },
   };
+}
+
+/** The landmarks that draw a crowd, and who is in it. */
+function sightsOf(landmarks: readonly LandmarkData[]): Sight[] {
+  const crowds = CITY.look?.crowds;
+  return crowds ? landmarks.flatMap((l) => {
+    const [wear, people] = crowds.at[l.kind] ?? [];
+    if (!wear || !people) return [];
+    const r = landmarkArea(l);
+    return [{ ...r, name: l.name ?? l.kind, people, holy: l.holy ?? false, wear: (crowds.wear[wear] ?? []).map(outfitNamed), heart: [l.pool ? r.min[0] + 15 : l.at[0], l.at[1]] }];
+  }) : [];
 }
 
 /** Cuts the overlapping land patches into cells, so nothing is drawn twice, and faces every shore. */
@@ -279,6 +293,10 @@ function layRails(kit: Kit, { from, to, z, across = [] }: TownData['rails'][numb
 
 function raise(kit: Kit, { building, stepped, shopfront }: Plot, dress: { dice: Rng; room: number } | null): void {
   const b = { ...building }, floors = b.storeys ?? 1, floor = b.height / floors, id = kit.occluderId();
+  if (dress && b.home) {
+    buildHome(kit, b, id, dress.room - b.height - b.rise, dress.dice);
+    return;
+  }
   if (dress) {
     // Of a building with terraces, only the ground floor fills the plot.
     dressBuilding(kit, stepped ? { ...b, height: floor, storeys: 1, roof: 'gable' } : b, id, dress.room - b.height - b.rise, dress.dice);

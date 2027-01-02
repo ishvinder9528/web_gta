@@ -188,6 +188,13 @@ is open: it hands the same systems another town, cast, set of jobs and save key.
   can be walked into. Inside, tools go into the bag, blows are refused, shots from outside vanish at the wall and smoke does not burst.
   Officers never cross the boundary; they wait on the pavement, and the Heat cools as usual once she is out of sight.
 - **Gates** have bollards with a barrier between them in a collision group that only vehicles look for, as a scooter is no wider than a person.
+- **Each holy place has a design of its own**, after the real building: one kind of landmark each, in `town/holy/` (Gurdwaras, Mandirs, Masjids,
+  Churches), from shared pieces in `Parts` (onion domes, curved and stepped towers, minarets, pavilions). All keep the free middle bay on every
+  side. A test compares the outlines of their roofs, so no two can be alike.
+- **Crowds** (`ai/Visitors`) come to the holy places and the famous sights, as listed under `crowds` in `data/delhi/look.json`. When Zoya comes near,
+  each place feels out where the floor and walls are, one metre at a time, over a few frames. Visitors then stroll, talk, queue, take pictures,
+  sit and pray within it. They step aside for her and run from shots. Where fighting is allowed, one who is threatened, or about to be run over, becomes an
+  ordinary passer-by, so all the usual rules apply. They are gone once she is 80 metres away.
 - **No figures are shown** in any of them: a canopy and covered throne in the gurdwaras, a closed curtain and lamps in the mandirs.
 - **Lamp posts stand back** on bends and at corners in both cities, where cars that cut it fine used to hit them.
 
@@ -202,6 +209,8 @@ whether there are wires and bunting. Everything drawn from it has dice of its ow
   every stall faces the same way, and says who stands there. Those people never move; `StreetView` draws the ones in view.
 - `Facades` adds ledges, balconies, coolers, painted walls and hoardings to a building. `Overhead` hangs wires and bunting. `RoadPainter`
   adds patches, speed breakers and the word for "slowly".
+- `Homes` builds the houses, by the `home` of each recipe in `styles.json`: shops with flats over them, havelis, builder floors on stilts, blocks
+  of flats of three to seven floors, and bungalows. Parts fixed to a wall are drawn without the sides that the camera never sees, which halves them.
 - `Signs` writes in Hindi from `words.json`, where each word is rows of pixels, so no font is needed.
 - `missions/Tapris` lets her stop at a stall. `tapris.json` has the price, the health it gives back and what is said about it.
 
@@ -252,6 +261,7 @@ src/
   world/       Area (levels from data), TrackPath, LapTimer, LooseProps, FloraArt, Wetness, Sky, Kit (building parts)
     town/      Town, RoadGraph, RoadPainter, GroundMap, PlotPlanner, Landmarks, Clutter,
                Monuments and Shrines (Delhi), Shapes (domes, halls, stairs they share), Holy (where nobody fights)
+      holy/    Gurdwaras, Mandirs, Masjids, Churches, and the Parts they are made of
   characters/  PlayerController, Zoya (health, cash, coat, arrests), Health, VaultProbe, Stamina, PlayerSprite, ZoyaArt, PeopleArt, Pose
   ui/          Hud, StoryHud (objective, dialogue, arrow), Screens (title, pause, settings), MenuView,
                MiniMap, MapView, MapArt, TouchPad, DebugPanel, TuningPanel
