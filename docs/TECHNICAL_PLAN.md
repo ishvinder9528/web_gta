@@ -102,7 +102,9 @@ Rules worth knowing:
 
 `PavementGraph` joins pavements, crossings, lane edges, marsh verges, corners and shop doors. `Pedestrians` moves up to 40 people along it, fewer where there is less pavement; `people.json` holds the numbers.
 
-- **An outfit is one row** in `outfits.json`: body, hair, headwear, bag, umbrella and colours. `PeopleArt` draws the layers once at start-up and the sprite shader colours them.
+- **An outfit is one row** in `outfits.json`: body, hair, headwear, bag, umbrella and colours. `PeopleArt` draws the layers once at start-up and the sprite shader colours them. There are six bodies, and each outfit is worn in four sets of colours (`streetPalette`), picked by who the person is (`rowFor`). Police and people with a name always look the same.
+- **Zoya turns in sixteen steps**, everyone else in eight. Faces are only a few pixels wide, so a blob marked `even` is lit as if it all faced the viewer.
+- **Whoever is inside a vehicle shows through the glass.** `BodyKit.crew` draws them once as somebody from the street and once as Zoya. `VehicleView.manned` shows them only while it is being driven.
 - **Moods** are walk, wait, idle, chat, shelter, dodge, flee, report, fight, reel, tumble and down.
 - **Crimes only announce themselves.** A witness who sees one needs 3.6 seconds to call it in, and gives up if Zoya gets close. That sends `crime:reported`, which raises the Heat.
 

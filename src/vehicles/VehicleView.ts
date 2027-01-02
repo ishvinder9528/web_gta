@@ -27,6 +27,11 @@ export class VehicleView {
   private readonly to = new Quaternion();
   private readonly spinning = new Quaternion();
   private lean = 0;
+  /** Somebody from the street is at the wheel. */
+  manned = false;
+  private hero = false;
+  private readonly crew: Mesh | null;
+  private readonly people: VehicleGeometry['crew'];
 
   constructor(readonly vehicle: Vehicle, geometry: VehicleGeometry, public color: string, private readonly surface: RawShaderMaterial, private readonly shadow: RawShaderMaterial) {
     this.piece(this.root, geometry.body, true);
@@ -46,11 +51,15 @@ export class VehicleView {
       this.root.add(meshes);
       return { part, meshes, dents: new Dents(part.geometry), on: true };
     });
+    this.people = geometry.crew;
+    this.crew = geometry.crew && this.piece(this.root, geometry.crew.street, false);
     this.setHero(false);
   }
 
   /** The vehicle being driven goes in the hero layer, so it glides as smoothly as the camera. */
   setHero(hero: boolean): void {
+    this.hero = hero;
+    if (this.crew && this.people) this.crew.geometry = hero ? this.people.zoya : this.people.street;
     for (const mesh of this.visible) mesh.layers.set(hero ? LAYER.hero : LAYER.sprite);
   }
 
@@ -77,6 +86,7 @@ export class VehicleView {
       this.root.quaternion.multiply(this.spinning.setFromAxisAngle(Z, -this.lean));
     }
     this.brake.visible = this.vehicle.braking;
+    if (this.crew) this.crew.visible = this.hero || (this.manned && !this.vehicle.wrecked);
     if (!spec.wheels) return;
     const { radius } = spec.wheels;
     this.vehicle.wheels.forEach((w, i) => {

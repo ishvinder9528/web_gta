@@ -1,3 +1,4 @@
+import { Color, SRGBColorSpace } from 'three';
 import type { Vec3 } from '../core/math';
 import { regionIndex, type RegionColors } from '../render/SpriteBatch';
 import { ball, limb, SpriteAtlasData, type Blob, type Figure, type Frame } from '../render/SpriteRaster';
@@ -10,15 +11,15 @@ import uniforms from '../data/uniforms.json';
 import { REST, Skeleton, stride, type Pose } from './Pose';
 
 /** Frames per clip. */
-export const PEOPLE_CLIPS = { idle: 2, walk: 6, run: 6, talk: 2, phone: 1, shove: 1, ride: 1, tumble: 2, down: 1, aim: 1, grab: 1, crouch: 1, reel: 1, pray: 1, sit: 2, dance: 4, bat: 1, throw: 1 } as const;
+export const PEOPLE_CLIPS = { idle: 4, walk: 8, run: 8, talk: 4, phone: 1, shove: 1, ride: 1, tumble: 2, down: 1, aim: 1, grab: 1, crouch: 1, reel: 1, pray: 1, sit: 2, dance: 4, bat: 1, throw: 1 } as const;
 export type PeopleClip = keyof typeof PEOPLE_CLIPS;
 
-const BODIES = ['slim', 'broad', 'draped'] as const;
+const BODIES = ['slim', 'broad', 'draped', 'shirt', 'kurta', 'kameez'] as const;
 const HAIR = ['short', 'long', 'bun', 'curly'] as const;
 const HEADWEAR = ['cap', 'wrap', 'straw', 'hood', 'helmet'] as const;
 const BAGS = ['satchel', 'backpack', 'basket', 'sidearm'] as const;
 /** The right arm is a layer too, because it either swings or holds up an umbrella. */
-const HANDS = ['arm', 'umbrella'] as const;
+const HANDS = ['arm', 'bare', 'umbrella'] as const;
 const FACE = ['beard'] as const;
 type Sheet = (typeof BODIES)[number] | (typeof HAIR)[number] | (typeof HEADWEAR)[number] | (typeof BAGS)[number] | (typeof HANDS)[number] | (typeof FACE)[number];
 
@@ -55,6 +56,39 @@ export const UNIFORM = { constable: CIVILIANS, armed: CIVILIANS + 1 } as const;
 export const outfitPalette = (): RegionColors[] =>
   OUTFITS.map(({ colors }) => ({ ...SHARED, ...Object.fromEntries(Object.entries(SLOTS).map(([slot, region]) => [region, colors[slot as keyof typeof SLOTS]])) }));
 
+/** How many ways each outfit is worn: as the table says, and in other colours by other people. */
+export const VARIETIES = 4;
+const SKINS = ['#8a5434', '#a96a42', '#c98f62', '#b87a4c', '#6f4129', '#d8a27a'], HAIRS = ['#1f1a2b', '#2e1d1c', '#8a8488'], PALE = ['#dfe9f2', '#f2dfd6', '#e6eed6'];
+const GREYING = new Set(['broad', 'draped', 'kurta']);
+const TURNS = [55, 165, 255];
+
+/** The same cloth from another bolt: another hue, or for white, another tint. */
+function another(color: string, turn: number): string {
+  const c = new Color(color), hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl, SRGBColorSpace);
+  if (hsl.l > 0.8) return PALE[turn] as string;
+  return `#${c.setHSL((hsl.h + (TURNS[turn] as number) / 360) % 1, hsl.s * 0.78, hsl.l, SRGBColorSpace).getHexString(SRGBColorSpace)}`;
+}
+
+/** Palette rows for the street: every outfit as it stands, then every outfit in each of its other colours. */
+export function streetPalette(): RegionColors[] {
+  const plain = outfitPalette(), rows = [...plain];
+  for (let turn = 0; turn < VARIETIES - 1; turn++) plain.forEach((row, i) => {
+    const o = OUTFITS[i] as Outfit, { primary = '', legs = '', spare = '', accent = '', leaf = '' } = row;
+    rows.push({
+      ...row, skin: SKINS[(i * 5 + turn * 2 + 1) % SKINS.length] as string, hair: HAIRS[(i + turn) % (GREYING.has(o.body) ? 3 : 2)] as string,
+      primary: another(primary, turn), legs: o.body === 'draped' || o.body === 'kameez' ? another(legs, turn) : legs, spare: another(spare, turn), accent: another(accent, turn), leaf: another(leaf, turn),
+    });
+  });
+  return rows;
+}
+
+/** The palette row for one person. Uniforms, and people with a name or a job in a story, always look the same. */
+export function rowFor(outfit: number, who: number): number {
+  if (outfit >= CIVILIANS || staff.has(OUTFITS[outfit]?.name ?? '')) return outfit;
+  return outfit + (Math.imul(Math.floor(who) + 7, 2654435761) >>> 30) % VARIETIES * OUTFITS.length;
+}
+
 const R = Object.fromEntries(['skin', 'hair', 'primary', 'secondary', 'belt', 'legs', 'boots', 'metal', 'accent', 'eyes', 'leaf', 'leafDark', 'bark', 'fruit', 'spare'].map((n) => [n, regionIndex(n)])) as Record<
   'skin' | 'hair' | 'primary' | 'secondary' | 'belt' | 'legs' | 'boots' | 'metal' | 'accent' | 'eyes' | 'leaf' | 'leafDark' | 'bark' | 'fruit' | 'spare', number>;
 
@@ -64,8 +98,13 @@ const COLUMNS = Object.values(PEOPLE_CLIPS).reduce((a, n) => a + n, 0);
 
 const oval = (c: Vec3, x: number, y: number, z: number, region: number, lift = 0): Blob => ({ c, r: { x, y, z }, region, lift });
 
-function arm(bones: Skeleton, i: 0 | 1, thick = 0.082): Blob[] {
+function arm(bones: Skeleton, i: 0 | 1, short = false, thick = 0.082): Blob[] {
   const { shoulder, elbow, hand } = bones.arm(i, 0.225);
+  // Short sleeves end above the elbow, with a watch on the left wrist.
+  if (short) return [
+    ...limb(elbow, hand, 0.068, 0.058, R.skin), ...limb(shoulder, { x: (shoulder.x + elbow.x * 2) / 3, y: (shoulder.y + elbow.y * 2) / 3, z: (shoulder.z + elbow.z * 2) / 3 }, thick + 0.01, thick + 0.004, R.primary, 0.01),
+    ball(hand.x, hand.y, hand.z, 0.068, R.skin, 0.03), ...(i === 0 ? [ball(hand.x + (elbow.x - hand.x) * 0.3, hand.y + (elbow.y - hand.y) * 0.3, hand.z + (elbow.z - hand.z) * 0.3, 0.07, R.metal, 0.02)] : []),
+  ];
   return [...limb(shoulder, elbow, thick + 0.01, thick, R.primary), ...limb(elbow, hand, thick - 0.008, thick - 0.016, R.primary), ball(hand.x, hand.y, hand.z, 0.07, R.skin, 0.03)];
 }
 
@@ -79,10 +118,10 @@ const ON_HEAD = new Set<string>([...HAIR, ...HEADWEAR, 'beard', 'basket']);
 
 /** Body, face and left arm. Everything else is a layer. */
 function body(kind: (typeof BODIES)[number], bones: Skeleton): Blob[] {
-  const b: Blob[] = [], up = (x: number, y: number, z: number): Vec3 => bones.up(x, y, z), wide = kind === 'broad' ? 1.18 : 1;
+  const b: Blob[] = [], up = (x: number, y: number, z: number): Vec3 => bones.up(x, y, z), wide = kind === 'broad' ? 1.18 : 1, gown = kind === 'kurta' || kind === 'kameez';
   for (const i of [0, 1] as const) {
     const { hip, knee, foot } = bones.leg(i), bare = kind === 'broad';
-    b.push(...limb(hip, knee, 0.105 * wide, 0.09, R.legs), ...limb(knee, foot, bare ? 0.07 : 0.085, bare ? 0.06 : 0.075, bare ? R.skin : R.legs));
+    b.push(...limb(hip, knee, (gown ? 0.095 : 0.105) * wide, gown ? 0.08 : 0.09, R.legs), ...limb(knee, foot, bare ? 0.07 : 0.085, bare ? 0.06 : 0.075, bare ? R.skin : R.legs));
     b.push(ball(foot.x, foot.y, foot.z, 0.08, R.boots), ball(foot.x, foot.y - 0.02, foot.z + 0.09, 0.08, R.boots));
     if (kind !== 'draped') continue;
     // Cloth hangs from the hips and follows each knee, so the skirt sways as they walk.
@@ -91,24 +130,31 @@ function body(kind: (typeof BODIES)[number], bones: Skeleton): Blob[] {
       b.push(oval({ x: hip.x * (0.7 + 0.25 * t), y: hip.y - 0.44 * t, z: (foot.z * 0.55 + knee.z * 0.45) * follow }, 0.15 + 0.035 * t, 0.07, 0.15 + 0.03 * t, k === 5 ? R.secondary : R.legs, 0.04));
     }
   }
-  const low = kind === 'slim' ? 0.46 : kind === 'broad' ? 0.62 : 0.66;
+  const low = { slim: 0.5, broad: 0.62, draped: 0.66, shirt: 0.64, kurta: 0.4, kameez: 0.38 }[kind];
   for (let i = 0; i <= 7; i++) {
-    const t = i / 7, w = (kind === 'slim' ? 0.24 - 0.045 * t : 0.215 - 0.012 * Math.abs(t - 0.6)) * wide;
-    b.push(oval(up(0, low + t * (1.17 - low), 0), w, 0.09, w * 0.78, i === 0 && kind === 'slim' ? R.secondary : R.primary));
+    const t = i / 7, w = kind === 'kameez' ? 0.255 - 0.1 * Math.sin(Math.min(1, t * 1.25) * 1.75) + 0.05 * t : (kind === 'slim' || kind === 'kurta' ? 0.235 - 0.045 * t : kind === 'shirt' ? 0.175 + 0.045 * t : 0.215 - 0.012 * Math.abs(t - 0.6)) * wide;
+    b.push(oval(up(0, low + t * (1.17 - low), 0), w, 0.09, w * 0.78, i === 0 && (kind === 'slim' || gown) ? R.secondary : R.primary));
   }
   b.push(oval(up(0, 1.2, -0.02), 0.12, 0.06, 0.11, R.secondary));
+  // Tucked in, with a belt and a pocket.
+  if (kind === 'shirt') b.push(oval(up(0, 0.665, 0), 0.186, 0.035, 0.15, R.belt, 0.03), ball(up(0, 0.665, 0.14).x, up(0, 0.665, 0.14).y, up(0, 0.665, 0.14).z, 0.03, R.metal, 0.06), oval(up(0.09, 1.02, 0.15), 0.045, 0.04, 0.03, R.secondary, 0.03));
+  // A dupatta across the front, with both ends down her back.
+  if (kind === 'kameez') {
+    for (let i = 0; i <= 8; i++) { const a = (i / 8 - 0.5) * Math.PI; b.push(oval(up(Math.sin(a) * 0.17, 1.19 - 0.13 * Math.cos(a), 0.06 + 0.12 * Math.cos(a)), 0.055, 0.055, 0.05, R.spare, 0.05)); }
+    for (const x of [0.14, -0.14]) for (let i = 0; i < 6; i++) b.push(oval(up(x + Math.sin(bones.pose.braid) * 0.012 * i, 1.16 - 0.1 * i, -0.15 - 0.012 * i), 0.06, 0.07, 0.04, R.spare, 0.05));
+  }
   if (kind === 'draped') for (let i = 0; i <= 8; i++) {
     // Over the left shoulder, across the front, and down the back.
     const t = i / 8;
     b.push(oval(up(0.17 - 0.32 * t, 1.17 - 0.42 * t, 0.12 + 0.07 * Math.sin(t * Math.PI)), 0.085, 0.07, 0.07, R.spare, 0.05));
     if (i < 6) b.push(oval(up(0.15 - 0.03 * i, 1.14 - 0.1 * i, -0.17), 0.1, 0.07, 0.05, R.spare, 0.05));
   }
-  b.push(...arm(bones, 0));
+  b.push(...arm(bones, 0, kind === 'shirt'));
   // A placket down the front of whatever they wear on top.
-  if (kind !== 'draped') for (let i = 0; i < 4; i++) b.push(oval(up(0, 0.9 + i * 0.085, 0.155), 0.026, 0.05, 0.04, R.secondary, 0.03));
+  if (kind !== 'draped' && kind !== 'kameez') for (let i = 0; i < 4; i++) b.push(oval(up(0, 0.9 + i * 0.085, 0.155), 0.026, 0.05, 0.04, R.secondary, 0.03));
   b.push(...head(bones, [
-    oval(up(0, 1.47, 0.05), 0.215, 0.235, 0.215, R.skin),
-    ...[0.095, -0.095].map((x) => oval(up(x, 1.53, 0.245), 0.042, 0.052, 0.045, R.eyes, 0.12)),
+    { ...oval(up(0, 1.47, 0.05), 0.215, 0.235, 0.215, R.skin), even: true },
+    ...[0.115, -0.115].map((x) => oval(up(x, 1.575, 0.18), 0.042, 0.075, 0.035, R.eyes, 0.15)),
     // A moustache on the broad ones, a mouth on the rest.
     kind === 'broad' ? oval(up(0, 1.425, 0.245), 0.105, 0.028, 0.04, R.hair, 0.1) : oval(up(0, 1.4, 0.24), 0.045, 0.02, 0.03, R.fruit, 0.08),
   ]));
@@ -118,6 +164,7 @@ function body(kind: (typeof BODIES)[number], bones: Skeleton): Blob[] {
 type Layer = Exclude<Sheet, (typeof BODIES)[number]>;
 const LAYERS: Record<Layer, (bones: Skeleton) => Blob[]> = {
   arm: (k) => arm(k, 1),
+  bare: (k) => arm(k, 1, true),
   umbrella: (k) => {
     const up = (x: number, y: number, z: number): Vec3 => k.up(x, y, z), hand = up(-0.2, 1.08, 0.24), top = up(-0.08, 2.1, 0);
     const b = [...limb(up(-0.225, 1.1, 0), up(-0.29, 0.94, 0.12), 0.09, 0.08, R.primary), ...limb(up(-0.29, 0.94, 0.12), hand, 0.076, 0.07, R.primary), ball(hand.x, hand.y, hand.z, 0.072, R.skin, 0.03)];
@@ -170,10 +217,17 @@ interface Stance extends Omit<Figure, 'blobs'> {
 }
 
 const STANCES: Record<PeopleClip, (t: number) => Stance> = {
-  idle: (t) => ({ pose: { ...REST, sink: t < 0.5 ? 0 : 0.03 } }),
+  idle: (t) => {
+    const a = Math.sin(t * Math.PI * 2), low = (1 - Math.cos(t * Math.PI * 2)) / 2;
+    return { pose: { ...REST, sink: 0.03 * low, hips: [0.07 + 0.04 * a, -0.05 + 0.04 * a], knees: [0.05, 0.14 * low], arms: [0.05 + 0.04 * a, 0.05], elbows: [0.25, 0.35] } };
+  },
   walk: (t) => moving(t, 0.5, 0.65, 0.45, 0.25, 0.04),
   run: (t) => moving(t, 0.95, 1.3, 1.0, 1.25, 0.24),
-  talk: (t) => ({ pose: { ...REST, arms: t < 0.5 ? [0.1, 0.75] : [0.6, 0.35], elbows: t < 0.5 ? [0.3, 1.3] : [1.2, 0.9] } }),
+  talk: (t) => {
+    // One hand, then both, then the other: nobody here talks with their hands still.
+    const k = Math.floor(t * 4), arms = ([[0.1, 0.75], [0.35, 1.05], [0.6, 0.35], [0.8, 0.8]] as const)[k] ?? [0, 0], elbows = ([[0.3, 1.3], [0.9, 1.5], [1.2, 0.9], [1.1, 1.1]] as const)[k] ?? [0, 0];
+    return { pose: { ...REST, arms: [...arms], elbows: [...elbows], armSpread: k === 3 ? 0.13 : 0.07, lean: k % 2 ? 0.04 : 0 } };
+  },
   phone: () => ({ pose: { ...REST, arms: [0.05, 0.9], elbows: [0.2, 2.1], armSpread: 0.05 } }),
   shove: () => ({ pose: { ...REST, arms: [1.45, 1.45], elbows: [0.05, 0.05], lean: 0.25, hips: [0.45, -0.35], knees: [0.4, 0.1] } }),
   aim: () => ({ pose: { ...REST, arms: [1.25, 1.5], elbows: [0.25, 0.05], armSpread: 0.02, lean: 0.05, hips: [0.25, -0.2], knees: [0.15, 0.1] } }),
@@ -237,7 +291,7 @@ export function drawPeople(): PeopleArt {
 
 /** The sheets one person is drawn from, back to front. */
 export function wornSheets(o: Outfit, raining: boolean): Sheet[] {
-  const list: Sheet[] = [o.body, raining && o.umbrella ? 'umbrella' : 'arm'];
+  const list: Sheet[] = [o.body, raining && o.umbrella ? 'umbrella' : o.body === 'shirt' ? 'bare' : 'arm'];
   if (o.hair) list.splice(1, 0, o.hair);
   if (o.beard) list.splice(1, 0, 'beard');
   if (o.headwear) list.splice(-1, 0, o.headwear);

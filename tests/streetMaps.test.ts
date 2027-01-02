@@ -3,7 +3,8 @@ import { LaneGraph, spot, type Lane } from '../src/ai/LaneGraph';
 import { leftOf, Path } from '../src/ai/Path';
 import { PavementGraph, type Stop } from '../src/ai/PavementGraph';
 import { Signals } from '../src/ai/Signals';
-import { CIVILIANS, OUTFITS, outfitPalette, wornSheets } from '../src/characters/PeopleArt';
+import missions from '../src/data/missions.json';
+import { CIVILIANS, OUTFITS, outfitPalette, rowFor, streetPalette, VARIETIES, wornSheets } from '../src/characters/PeopleArt';
 import type { PhysicsWorld } from '../src/physics/PhysicsWorld';
 import type { Town } from '../src/world/town/Town';
 import { blocker, makeTown } from './support/town';
@@ -131,17 +132,28 @@ describe('pavements', () => {
 });
 
 describe('outfits', () => {
-  it('are thirty different rows drawn from three bodies', () => {
+  it('are thirty different rows drawn from six bodies, each worn in four ways', () => {
     // Thirty for the public, then the uniforms.
     expect(CIVILIANS).toBe(30);
     expect(new Set(OUTFITS.map((o) => o.name)).size).toBe(OUTFITS.length);
-    expect(new Set(OUTFITS.map((o) => o.body)).size).toBe(3);
+    expect(new Set(OUTFITS.map((o) => o.body)).size).toBe(6);
     expect(new Set(outfitPalette().map((row) => JSON.stringify(row))).size).toBe(OUTFITS.length);
     for (const o of OUTFITS) {
       for (const c of Object.values(o.colors)) expect(c).toMatch(/^#[0-9a-f]{6}$/);
-      expect(wornSheets(o, false)).toContain('arm');
+      expect(wornSheets(o, false)).toContain(o.body === 'shirt' ? 'bare' : 'arm');
       expect(wornSheets(o, true).includes('umbrella')).toBe(o.umbrella);
       expect(wornSheets(o, true).length).toBeLessThanOrEqual(5);
     }
+    const rows = streetPalette();
+    expect(rows).toHaveLength(OUTFITS.length * VARIETIES);
+    for (const row of rows) for (const c of Object.values(row)) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+    // Drivers in a story keep the clothes it describes. Everybody else varies.
+    const drivers = new Set(missions.fleet.flatMap((f) => ('driver' in f && f.driver ? [f.driver as string] : [])));
+    for (let i = 0; i < CIVILIANS; i++) {
+      const ways = new Set(Array.from({ length: 200 }, (_, who) => rowFor(i, who)));
+      expect(ways.size, OUTFITS[i]?.name).toBe(drivers.has(OUTFITS[i]?.name ?? '') ? 1 : VARIETIES);
+    }
+    // The police, and anybody with a name, are always recognisable.
+    for (let i = CIVILIANS; i < OUTFITS.length; i++) for (let who = 0; who < 20; who++) expect(rowFor(i, who)).toBe(i);
   });
 });

@@ -3,11 +3,12 @@ import { regionIndex } from '../render/SpriteBatch';
 import { REST, Skeleton, stride, type Pose } from './Pose';
 import { ball, limb, SpriteAtlasData, type Blob, type Figure, type Frame } from '../render/SpriteRaster';
 
-export const DIRECTIONS = 8;
+/** She turns in finer steps than anybody else in the street. */
+export const DIRECTIONS = 16;
 const CELL_W = 40, CELL_H = 42;
 
 /** Frames per clip. */
-export const CLIPS = { idle: 2, walk: 8, run: 8, roll: 8, vault: 4, swim: 6, fall: 1, ride: 1, caught: 1, down: 1, aim: 1, aimWalk: 8, punch: 6, swing: 9 } as const;
+export const CLIPS = { idle: 4, walk: 12, run: 12, roll: 8, vault: 4, swim: 6, fall: 1, ride: 1, caught: 1, down: 1, aim: 1, aimWalk: 8, punch: 6, swing: 9 } as const;
 export type Clip = keyof typeof CLIPS;
 
 const R = {
@@ -16,7 +17,7 @@ const R = {
   scarf: regionIndex('accent'), eyes: regionIndex('eyes'), shirt: regionIndex('spare'), gold: regionIndex('fruit'), lips: regionIndex('bark'), shine: regionIndex('leafDark'),
 };
 /** Half-width of the coat from its hem to her shoulders: it flares, nips in at the belt, and squares off. */
-const COAT = [0.265, 0.25, 0.225, 0.19, 0.172, 0.185, 0.205, 0.212, 0.185];
+const COAT = [0.225, 0.212, 0.19, 0.162, 0.15, 0.162, 0.184, 0.192, 0.165], HEM = 0.6, HEAD = 1.1;
 
 function build(pose: Pose, wrench = false): Blob[] {
   const b: Blob[] = [];
@@ -25,35 +26,35 @@ function build(pose: Pose, wrench = false): Blob[] {
   const oval = (c: Vec3, x: number, y: number, z: number, region: number, lift = 0): void => { b.push({ c, r: { x, y, z }, region, lift }); };
 
   for (const i of [0, 1] as const) {
-    const { hip, knee, foot } = bones.leg(i), shin = { x: knee.x, y: knee.y * 0.55 + foot.y * 0.45, z: knee.z * 0.55 + foot.z * 0.45 };
-    b.push(...limb(hip, knee, 0.1, 0.082, R.legs), ...limb(knee, shin, 0.08, 0.075, R.legs));
-    b.push(...limb(shin, foot, 0.088, 0.08, R.boots));
-    put(shin, 0.095, R.trim, 0.01);
-    oval({ x: foot.x, y: foot.y - 0.01, z: foot.z + 0.08 }, 0.078, 0.07, 0.125, R.boots);
+    const { hip, knee, foot } = bones.leg(i), shin = { x: knee.x, y: knee.y * 0.5 + foot.y * 0.5, z: knee.z * 0.5 + foot.z * 0.5 };
+    b.push(...limb(hip, knee, 0.095, 0.078, R.legs), ...limb(knee, shin, 0.076, 0.07, R.legs));
+    b.push(...limb(shin, foot, 0.082, 0.078, R.boots));
+    put(shin, 0.088, R.trim, 0.01);
+    oval({ x: foot.x, y: foot.y - 0.01, z: foot.z + 0.08 }, 0.076, 0.07, 0.125, R.boots);
   }
 
-  // Raincoat, open at the top over a pale kurta.
-  COAT.forEach((w, i) => oval(up(0, 0.5 + (i / 8) * 0.69, 0), w, 0.085, w * 0.76, i === 0 ? R.trim : R.coat));
-  for (let i = 0; i < 4; i++) oval(up(0, 0.96 + i * 0.07, 0.125), 0.035 + i * 0.013, 0.05, 0.05, R.shirt, 0.04);
-  for (const x of [0.085, -0.085]) oval(up(x, 1.15, 0.1), 0.05, 0.085, 0.06, R.trim, 0.05);
-  // The coat falls open below the belt.
-  for (let i = 0; i < 3; i++) oval(up(0, 0.54 + i * 0.08, 0.17), 0.02 + 0.008 * (2 - i), 0.05, 0.05, R.trim, 0.04);
+  // A short raincoat, nipped in at the waist and open over a pale kurta.
+  COAT.forEach((w, i) => oval(up(0, HEM + (i / 8) * (1.19 - HEM), 0), w, 0.075, w * 0.74, i === 0 ? R.trim : R.coat));
+  for (let i = 0; i < 5; i++) oval(up(0, 0.87 + i * 0.075, 0.12), 0.05 + i * 0.008, 0.05, 0.05, R.shirt, 0.04);
+  // Its tails lift behind her when she moves.
+  const blown = Math.abs(pose.braid);
+  for (const x of [0.1, -0.1]) for (let i = 0; i < 3; i++) oval(up(x + pose.braid * 0.02 * i, HEM - 0.01 - 0.04 * i, -0.12 - (0.02 + 0.08 * blown) * i), 0.105 - 0.012 * i, 0.055, 0.05, i === 2 ? R.trim : R.coat);
 
-  // Tool belt with a wrench on the right hip and pouches on the left.
-  oval(up(0, 0.84, 0), 0.196, 0.042, 0.155, R.belt, 0.03);
-  put(up(0, 0.84, 0.15), 0.034, R.gold, 0.06);
-  put(up(0.19, 0.77, 0.08), 0.07, R.belt, 0.03);
-  put(up(0.205, 0.77, -0.05), 0.066, R.belt, 0.03);
-  b.push(...limb(up(-0.215, 0.84, 0.02), up(-0.235, 0.63, 0.02), 0.04, 0.04, R.metal, 0.05));
+  // Tool belt, with a buckle, a pouch on the left and a wrench on the right.
+  oval(up(0, 0.82, 0), 0.172, 0.036, 0.14, R.belt, 0.03);
+  put(up(0, 0.82, 0.135), 0.042, R.gold, 0.07);
+  oval(up(0.195, 0.73, 0), 0.055, 0.085, 0.09, R.belt, 0.03);
+  b.push(...limb(up(-0.2, 0.82, -0.02), up(-0.215, 0.64, -0.02), 0.036, 0.036, R.metal, 0.03));
 
+  // Sleeves rolled to the elbow.
   for (const i of [0, 1] as const) {
-    const { shoulder, elbow, hand } = bones.arm(i, 0.212);
+    const { shoulder, elbow, hand } = bones.arm(i, 0.2);
     put(shoulder, 0.092, R.coat);
-    b.push(...limb(shoulder, elbow, 0.082, 0.07, R.coat));
-    b.push(...limb(elbow, hand, 0.07, 0.062, R.coat));
-    const cuff = { x: elbow.x + (hand.x - elbow.x) * 0.72, y: elbow.y + (hand.y - elbow.y) * 0.72, z: elbow.z + (hand.z - elbow.z) * 0.72 };
-    put(cuff, 0.074, R.trim, 0.01);
-    put(hand, 0.063, R.skin, 0.03);
+    b.push(...limb(elbow, hand, 0.064, 0.056, R.skin));
+    b.push(...limb(shoulder, elbow, 0.084, 0.076, R.coat));
+    put(elbow, 0.08, R.trim, 0.012);
+    put(hand, 0.066, R.skin, 0.03);
+    if (i === 0) put({ x: elbow.x * 0.25 + hand.x * 0.75, y: elbow.y * 0.25 + hand.y * 0.75, z: elbow.z * 0.25 + hand.z * 0.75 }, 0.064, R.gold, 0.02);
     if (!wrench || i === 0) continue;
     // Carries on from the forearm.
     const d = { x: hand.x - elbow.x, y: hand.y - elbow.y, z: hand.z - elbow.z }, n = Math.hypot(d.x, d.y, d.z) || 1, end = { x: hand.x + (d.x / n) * 0.5, y: hand.y + (d.y / n) * 0.5, z: hand.z + (d.z / n) * 0.5 };
@@ -63,31 +64,37 @@ function build(pose: Pose, wrench = false): Blob[] {
   // Dupatta: wound once round the neck, with both ends down her back.
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    oval(up(Math.sin(a) * 0.115, 1.235 + 0.02 * Math.cos(a * 2), Math.cos(a) * 0.1), 0.066, 0.056, 0.062, R.scarf, 0.02);
+    oval(up(Math.sin(a) * 0.12, 1.18 + 0.02 * Math.cos(a * 2), Math.cos(a) * 0.1), 0.066, 0.05, 0.062, R.scarf, 0.02);
   }
-  for (const [x, far] of [[0.1, 5], [-0.07, 4]] as const) for (let i = 0; i < far; i++) {
+  for (const [x, far] of [[0.11, 5], [-0.09, 4]] as const) for (let i = 0; i < far; i++) {
     const t = i / 4;
-    oval(up(x + Math.sin(pose.braid + t * 2) * 0.05 * t, 1.19 - 0.1 * i, -0.15 - 0.035 * i - Math.abs(pose.braid) * 0.07 * t), 0.06, 0.065, 0.035, R.scarf, 0.03);
+    oval(up(x + Math.sin(pose.braid + t * 2) * 0.05 * t, 1.17 - 0.09 * i, -0.14 - 0.035 * i - blown * 0.1 * t), 0.06, 0.062, 0.035, R.scarf, 0.03);
   }
 
-  // Head: hair is a shell set back from the face, parted to one side.
-  oval(up(0, 1.455, 0.05), 0.19, 0.205, 0.185, R.skin);
-  oval(up(0, 1.36, 0.075), 0.12, 0.09, 0.12, R.skin);
-  oval(up(0, 1.525, -0.055), 0.212, 0.2, 0.195, R.hair);
-  oval(up(0.085, 1.64, 0.085), 0.13, 0.07, 0.1, R.hair);
-  oval(up(-0.11, 1.62, 0.08), 0.1, 0.075, 0.1, R.hair);
-  for (const x of [0.185, -0.185]) oval(up(x, 1.49, 0.06), 0.04, 0.12, 0.07, R.hair, 0.01);
-  oval(up(0.06, 1.7, -0.02), 0.1, 0.035, 0.07, R.shine, 0.03);
-  for (const x of [0.078, -0.078]) {
-    oval(up(x, 1.475, 0.215), 0.036, 0.046, 0.035, R.eyes, 0.12);
-    put(up(x * 2.45, 1.385, 0.06), 0.03, R.gold, 0.08);
+  // The head is drawn large, because at this size a face has to be.
+  const neck = 1.25, face = (x: number, y: number, z: number): Vec3 => up(x * HEAD, neck + (y - neck) * HEAD, z * HEAD);
+  const on = (x: number, y: number, z: number, rx: number, ry: number, rz: number, region: number, lift = 0): void => oval(face(x, y, z), rx * HEAD, ry * HEAD, rz * HEAD, region, lift);
+  b.push({ c: face(0, 1.44, 0.08), r: { x: 0.2 * HEAD, y: 0.24 * HEAD, z: 0.185 * HEAD }, region: R.skin, even: true });
+  on(0, 1.535, -0.1, 0.215, 0.2, 0.17, R.hair);
+  // A fringe swept to one side, locks in front of the ears, and a red band over the top.
+  on(0.07, 1.69, 0.06, 0.12, 0.04, 0.09, R.hair, 0.01);
+  on(-0.12, 1.66, 0.06, 0.08, 0.055, 0.08, R.hair, 0.01);
+  for (const x of [0.2, -0.2]) on(x, 1.47, -0.02, 0.032, 0.14, 0.05, R.hair);
+  for (let i = 0; i <= 8; i++) {
+    const a = (i / 8 - 0.5) * Math.PI * 0.95;
+    on(Math.sin(a) * 0.2, 1.54 + Math.cos(a) * 0.19, -0.03, 0.04, 0.04, 0.04, R.scarf, 0.03);
   }
-  oval(up(0, 1.365, 0.205), 0.045, 0.018, 0.03, R.lips, 0.1);
+  on(0.07, 1.68, -0.15, 0.09, 0.05, 0.06, R.shine, 0.03);
+  for (const x of [0.09, -0.09]) {
+    on(x, 1.51, 0.17, 0.038, 0.068, 0.03, R.eyes, 0.14);
+    on(x * 2.15, 1.38, 0.03, 0.03, 0.04, 0.03, R.gold, 0.05);
+  }
+  on(0, 1.37, 0.22, 0.055, 0.03, 0.03, R.lips, 0.1);
 
   // One long plait, tied off in red.
-  for (let i = 0; i < 7; i++) {
-    const t = i / 6;
-    put(up(Math.sin(pose.braid) * 0.15 * t - 0.02, 1.43 - 0.58 * t, -0.24 - 0.04 * Math.sin(t * 3) - Math.abs(pose.braid) * 0.08 * t), 0.082 - 0.022 * t, i === 5 ? R.scarf : R.hair, 0.05);
+  for (let i = 0; i < 8; i++) {
+    const t = i / 7;
+    put(up(Math.sin(pose.braid) * 0.16 * t - 0.02, 1.45 - 0.62 * t, -0.25 - 0.04 * Math.sin(t * 3) - blown * 0.14 * t), 0.088 - 0.026 * t, i === 6 ? R.scarf : R.hair, 0.05);
   }
   return b;
 }
@@ -97,11 +104,16 @@ const raised = (pose: Pose): Pose => ({ ...pose, arms: [1.15, 1.35], elbows: [0.
 
 function gait(...how: Parameters<typeof stride>): Figure {
   const { pose, rise } = stride(...how);
-  return { blobs: build(pose), offset: { x: 0, y: rise, z: 0 } };
+  // The shoulders swing against the hips, and the hands come up when she runs.
+  return { blobs: build({ ...pose, armSpread: 0.055 }), offset: { x: 0, y: rise, z: 0 } };
 }
 
 const PAINT: Record<Clip, (t: number) => Figure> = {
-  idle: (t) => ({ blobs: build({ ...REST, sink: t < 0.5 ? 0 : 0.035, arms: [0.05, 0.05], braid: t < 0.5 ? 0 : 0.2 }) }),
+  idle: (t) => {
+    // Breathing out, and the weight going from one foot to the other.
+    const a = Math.sin(t * Math.PI * 2), low = (1 - Math.cos(t * Math.PI * 2)) / 2;
+    return { blobs: build({ ...REST, sink: 0.035 * low, hips: [0.06 + 0.04 * a, -0.06 + 0.04 * a], knees: [0.06 * low, 0.12 * low], arms: [0.04, 0.08], elbows: [0.25, 0.3 + 0.1 * low], braid: 0.22 * a }) };
+  },
   walk: (t) => gait(t, 0.55, 0.7, 0.55, 0.3, 0.05),
   run: (t) => gait(t, 0.95, 1.35, 1.0, 1.25, 0.24),
   roll: (t) => ({

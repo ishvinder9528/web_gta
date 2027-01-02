@@ -30,7 +30,27 @@ function doors(k: BodyKit, x: number, low: number, high: number, rear: number, f
   });
 }
 
-const plate = (k: BodyKit, y: number, z: number): void => k.box(0, y, z, 0.42, 0.13, 0.08, { color: '#e8e0c4', id: k.id });
+/** Yellow on anything that carries people or goods for money, and white on the rest. */
+const FOR_HIRE = new Set<ModelId>(['rickshaw', 'erickshaw', 'van', 'truck', 'minibus', 'bus']);
+function plate(k: BodyKit, y: number, z: number): void {
+  const hire = FOR_HIRE.has(k.spec.id) || (DELHI && k.color === TAXI), out = z > 0 ? 0.045 : -0.045;
+  k.box(0, y, z, 0.48, 0.15, 0.08, { color: hire ? YELLOW : '#f4efe0', id: k.id });
+  for (const x of [-0.13, 0.03, 0.15]) k.box(x, y, z + out, x === 0.03 ? 0.14 : 0.08, 0.07, 0.01, { color: DARK, id: k.id });
+}
+
+/** A lemon and some chillies on a string under the bumper, against bad luck. */
+function charm(k: BodyKit, x: number, y: number, z: number): void {
+  if (!DELHI || k.id % 3 === 1) return;
+  k.loose(1, () => {
+    k.box(x, y, z, 0.1, 0.1, 0.06, { color: '#f2e03c', id: k.id });
+    k.box(x, y - 0.13, z, 0.08, 0.16, 0.05, { color: '#3f9a3a', id: k.id });
+  });
+}
+
+/** Flaps behind the back wheels. */
+const mudflaps = (k: BodyKit, x: number, z: number): void => k.pair(x, 0.28, z, 0.3, 0.26, 0.04, { color: RUBBER, id: k.id });
+/** A whip of wire on the roof, for a radio that gets one station. */
+const aerial = (k: BodyKit, x: number, z: number): void => k.loose(1, () => k.box(x, k.H + 0.13, z, 0.05, 0.3, 0.04, { color: DARK, id: k.id }, -0.5));
 const mirrors = (k: BodyKit, x: number, y: number, z: number, style: FaceStyle): void => k.pair(x, y, z, 0.16, 0.14, 0.1, style);
 
 /** A string of marigolds, hung between two points on the front. */
@@ -79,6 +99,19 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.pair(W - 0.22, 0.78, 0.74, 0.14, 0.12, 0.08, { color: AMBER, id: k.id });
     k.box(0.1, 1.05, 0.63, 0.03, 0.24, 0.03, { color: DARK, id: k.id });
     k.pair(W - 0.1, 0.99, -0.2, 0.04, 0.04, 0.6, { color: CHROME, id: k.id });
+    // The driver, sitting in the middle, and a fare or two behind.
+    k.crew((look) => {
+      const sit = (n: number, x: number, y: number, z: number): void => {
+        const p = look(n);
+        k.box(x, y, z, 0.38, 0.4, 0.22, { color: p.shirt, id: k.id });
+        k.box(x, y + 0.31, z + 0.02, 0.2, 0.22, 0.2, { color: p.skin, id: k.id });
+        k.box(x, y + 0.42, z - 0.02, 0.23, 0.1, 0.23, { color: p.hair, id: k.id });
+      };
+      sit(0, 0, 0.88, 0.2);
+      for (let n = 1; n <= k.id % 3; n++) sit(n, n === 1 ? -0.28 : 0.28, 0.9, -0.3);
+    });
+    charm(k, 0.16, 0.34, L - 0.02);
+    k.pair(W + 0.02, 1.04, 0.52, 0.08, 0.14, 0.05, { color: DARK, id: k.id });
     if (!DELHI) return;
     // The hood is black below and buttoned down, and the meter stands at the driver's left. It is resting.
     k.pair(W + 0.025, H - 0.29, -0.5, 0.02, 0.09, 1.5, { color: DARK, id: k.id });
@@ -103,7 +136,11 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
       k.box(0, 0.98, 0.42, 0.22, 0.16, 0.14, paint);
       k.box(0, 0.98, 0.5, 0.14, 0.11, 0.04, { color: '#fff0b8', id: k.id, emissive: 0.9 });
     });
-    k.pair(0.3, 1.1, 0.3, 0.1, 0.08, 0.03, { color: CHROME, id: k.id });
+    k.pair(0.3, 1.12, 0.3, 0.12, 0.1, 0.04, { color: CHROME, id: k.id });
+    plate(k, 0.44, -L + 0.06);
+    // Chrome round the leg shield, and a silencer.
+    k.pair(0.235, 0.62, 0.45, 0.03, 0.62, 0.08, { color: CHROME, id: k.id });
+    k.box(-0.2, 0.26, -0.6, 0.09, 0.09, 0.5, { color: LEAD, id: k.id, outline: true });
     k.brake(0, 0.56, -L + 0.06, 0.14, 0.08);
     // A pale seat edge, side panels, a guard over the wheel, and a shopping bag on the hook.
     k.pair(0.2, 0.52, -0.42, 0.03, 0.16, 0.42, k.bright);
@@ -133,6 +170,11 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.pair(W + 0.006, 0.66, 0.04, 0.02, 0.42, 0.035, k.dull);
     k.box(0, 0.55, L - 0.02, W * 0.8, 0.12, 0.08, { color: DARK, id: k.id });
     plate(k, 0.34, L + 0.06);
+    charm(k, W - 0.35, 0.3, L + 0.08);
+    aerial(k, 0.3, 0.05);
+    // A washer jet pair, a crease along the door and a wiper on the back.
+    k.pair(W + 0.008, 0.54, -0.02, 0.02, 0.03, L * 1.1, k.bright);
+    k.box(0.1, 1.04, -L + 0.2, 0.3, 0.03, 0.03, { color: DARK, id: k.id });
     if (DELHI && k.id % 3 === 0) carrier(k, W - 0.3, -L + 0.5, 0.1, k.id % 2 === 0);
   },
 
@@ -161,6 +203,11 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     for (const z of [-0.24, 0.72]) k.pair(W + 0.006, 0.66, z, 0.02, 0.4, 0.035, k.dull);
     for (const y of [0.49, 0.57]) k.box(0, y, L + 0.02, W * 0.9, 0.03, 0.04, { color: CHROME, id: k.id });
     plate(k, 0.34, L + 0.06);
+    charm(k, W - 0.4, 0.3, L + 0.1);
+    if (!taxi) aerial(k, 0.34, -0.8);
+    // Two creases down the bonnet, and a bright sill.
+    k.pair(0.34, 0.9, 1.36, 0.04, 0.05, 0.8, k.dull);
+    k.pair(W + 0.008, 0.45, 0, 0.02, 0.04, L * 1.1, { color: CHROME, id: k.id });
     if (taxi) {
       carrier(k, W - 0.34, -0.85, 0.1, k.id % 4 === 0);
       k.loose(2, () => k.box(0, H + 0.12, 0.26, 0.5, 0.16, 0.16, { color: YELLOW, id: k.id, emissive: 0.7, outline: true }));
@@ -190,6 +237,11 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.arches(W, 0.51);
     for (const z of [-0.5, 0.9]) k.pair(W + 0.008, 1.0, z, 0.02, 0.9, 0.035, k.dull);
     plate(k, 0.42, L + 0.07);
+    charm(k, 0.5, 0.36, L + 0.09);
+    mudflaps(k, W - 0.2, -L + 0.4);
+    // Ribs pressed into the sides, and a badge on the nose.
+    for (const z of [-1.9, -1.45, -0.95]) k.pair(W - 0.04, 1.58, z, 0.04, 0.62, 0.05, k.dull);
+    k.box(0, 0.9, L - 0.02, 0.16, 0.1, 0.06, { color: CHROME, id: k.id });
     if (DELHI) garland(k, W - 0.3, 1.04, L + 0.03, 0.14);
   },
 
@@ -216,6 +268,11 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.pair(W - 0.2, 1.14, L, 0.18, 0.12, 0.1, { color: AMBER, id: k.id });
     k.brake(W - 0.22, 0.72, back - 0.03, 0.3, 0.16);
     mirrors(k, W + 0.08, 1.72, L - 0.42, shade);
+    mudflaps(k, W - 0.22, -L + 0.25);
+    charm(k, 0, 0.42, L + 0.16);
+    // A fuel tank and a step under the cab.
+    k.pair(W - 0.16, 0.46, -0.2, 0.3, 0.26, 0.8, { color: LEAD, id: k.id, outline: true });
+    k.pair(W - 0.04, 0.44, L - 0.9, 0.16, 0.06, 0.5, { color: CHROME, id: k.id });
     k.arches(W - 0.04, 0.52);
     if (!DELHI) return;
     // Nobody in this city has ever left a truck the colour it came in.
@@ -268,6 +325,12 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.arches(W, 0.55);
     k.pair(W + 0.004, 0.68, -0.1, 0.02, 0.09, L * 1.85, k.dull);
     plate(k, 0.5, L + 0.08);
+    charm(k, 0.6, 0.42, L + 0.1);
+    mudflaps(k, W - 0.2, -L + 0.5);
+    // A ladder up the back.
+    for (const y of [0.8, 1.15, 1.5, 1.85]) k.box(-W + 0.34, y, -L - 0.07, 0.34, 0.04, 0.04, { color: LEAD, id: k.id });
+    k.box(-W + 0.16, 1.35, -L - 0.07, 0.04, 1.3, 0.04, { color: LEAD, id: k.id });
+    k.box(-W + 0.52, 1.35, -L - 0.07, 0.04, 1.3, 0.04, { color: LEAD, id: k.id });
     if (!DELHI) return;
     // Where it goes, more or less.
     k.loose(6, () => {
@@ -299,6 +362,11 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     mirrors(k, W + 0.12, 1.9, L - 0.06, shade);
     k.arches(W, 0.6);
     plate(k, 0.5, L + 0.1);
+    charm(k, 0.7, 0.42, L + 0.1);
+    mudflaps(k, W - 0.2, -L + 0.6);
+    // An advertisement along the side, for something nobody needs.
+    for (const [z, long, color] of [[-2.5, 0.5, '#e0343c'], [-1.95, 0.5, YELLOW], [0.35, 1.1, YELLOW], [0.35, 0.5, '#2f6fb0']] as const) k.pair(W + (long === 0.5 && z > 0 ? 0.03 : 0.02), 0.78, z, 0.02, long === 0.5 && z > 0 ? 0.14 : 0.24, long, { color, id: k.id });
+    k.pair(W - 0.34, 1.02, L + 0.01, 0.24, 0.07, 0.06, { color: AMBER, id: k.id });
     k.box(0, H - 0.28, L - 0.12, W * 1.5, 0.34, 0.1, { color: '#1c1a26', id: k.id, outline: true });
     k.word(['saket', 'okhla', 'rajghat', 'dilli'][k.id % 4] as string, H - 0.28, L - 0.05, 0.045, '#ffb43c', 0.9);
   },
@@ -374,6 +442,9 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.brake(W - 0.36, 0.68, -L + 0.02, 0.46, 0.1);
     mirrors(k, W + 0.02, 0.84, 0.46, paint);
     k.arches(W, 0.35);
+    k.pair(0.34, 0.3, -L - 0.06, 0.14, 0.09, 0.08, { color: CHROME, id: k.id });
+    plate(k, 0.52, -L - 0.04);
+    k.box(0, 0.38, L - 0.02, W * 1.1, 0.07, 0.1, { color: DARK, id: k.id });
     k.pair(W + 0.004, 0.66, 0, 0.02, 0.035, L * 1.7, { color: CHROME, id: k.id });
   },
 
@@ -399,6 +470,9 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     k.brake(W - 0.16, 0.76, -L, 0.16, 0.18);
     mirrors(k, W + 0.06, 1.16, 0.5, shade);
     k.arches(W - 0.02, 0.53);
+    plate(k, 0.5, L + 0.15);
+    aerial(k, 0.6, -1.2);
+    k.pair(W - 0.05, 0.42, -0.1, 0.14, 0.05, 1.3, { color: LEAD, id: k.id });
     for (let i = -2; i <= 2; i++) k.box(i * 0.2, 0.78, L + 0.02, 0.05, 0.32, 0.04, { color: LEAD, id: k.id });
     k.pair(W + 0.004, 0.84, -0.1, 0.02, 0.5, 0.035, k.dull);
   },

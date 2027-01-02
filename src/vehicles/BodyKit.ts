@@ -28,6 +28,8 @@ export interface VehicleGeometry {
   brakeLights: BufferGeometry;
   wheel: LoosePart | null;
   parts: LoosePart[];
+  /** Whoever can be seen inside when it is being driven: somebody from the street, or Zoya. */
+  crew: { street: BufferGeometry; zoya: BufferGeometry } | null;
 }
 
 export interface CabinShape {
@@ -49,6 +51,18 @@ export interface CabinShape {
 }
 
 export const GLASS = '#35586f', CHROME = '#d9ded0', DARK = '#2c3044', RUBBER = '#30303f';
+const GLINT = '#6f9fb4';
+/** What shows of somebody through a window. */
+export interface Look {
+  shirt: string;
+  skin: string;
+  hair: string;
+}
+const ZOYA: Look = { shirt: '#eeb02e', skin: '#c98657', hair: '#2a2136' };
+const LOOKS: readonly Look[] = [
+  { shirt: '#f4efe0', skin: '#a96a42', hair: '#1f1a2b' }, { shirt: '#8fb4c8', skin: '#c98f62', hair: '#2f4f9f' }, { shirt: '#b89a62', skin: '#8a5434', hair: '#1f1a2b' },
+  { shirt: '#e0558a', skin: '#c98f62', hair: '#1f1a2b' }, { shirt: '#5b8fc8', skin: '#b87a4c', hair: '#e8702a' }, { shirt: '#c9503c', skin: '#a96a42', hair: '#8a8488' }, { shirt: '#3f8f6a', skin: '#d8a27a', hair: '#2e1d1c' },
+];
 const AXLE: Vec3 = { x: 0, y: 0, z: 0 };
 /** Longest face edge, so that dents have corners to move. */
 const PATCH = 0.7;
@@ -76,6 +90,8 @@ export class BodyKit {
   private m = new MeshBuilder();
   private readonly body = this.m;
   private readonly lights = new MeshBuilder();
+  private readonly inside = { street: new MeshBuilder(), zoya: new MeshBuilder() };
+  private peopled = false;
   private readonly parts: LoosePart[] = [];
   /** A point inside whatever is being drawn. Faces turn away from it. */
   private middle: Vec3;
@@ -107,19 +123,39 @@ export class BodyKit {
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) outward(this.m, [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], style, middle);
   }
 
-  /** Joins slices into a closed shell, with its own colour on top if wanted. */
+  /** Draws people inside, once as anybody and once with Zoya at the wheel. `n` tells one seat from the next. */
+  crew(draw: (look: (n: number) => Look) => void): void {
+    const main = this.m;
+    this.peopled = true;
+    for (const who of ['street', 'zoya'] as const) {
+      this.m = this.inside[who];
+      draw((n) => (n === 0 && who === 'zoya' ? ZOYA : LOOKS[(this.id * 3 + n * 5) % LOOKS.length] as Look));
+    }
+    this.m = main;
+  }
+
+  /** Joins slices into a closed shell with rounded shoulders, with its own colour on top if wanted. */
   loft(slices: Slice[], style: FaceStyle, top = style): void {
     const low = (s: Slice, side: number): Vec3 => v(side * s.wide, s.low, s.z);
-    const high = (s: Slice, side: number): Vec3 => v(side * s.narrow, s.high, s.z);
+    // Big shells are rounded off along the top edge. Small ones would only lose their shape.
+    const round = (s: Slice): number => (s.narrow > 0.45 ? Math.min(0.1, (s.high - s.low) * 0.3) : 0);
+    const shoulder = (s: Slice, side: number): Vec3 => v(side * (s.wide + (s.narrow - s.wide) * (1 - round(s) / (s.high - s.low))), s.high - round(s), s.z);
+    const high = (s: Slice, side: number): Vec3 => v(side * (s.narrow - round(s) * 1.1), s.high, s.z);
     const first = slices[0] as Slice, last = slices[slices.length - 1] as Slice;
     const mid = v(0, (first.low + first.high + last.low + last.high) / 4, (first.z + last.z) / 2);
     for (let i = 1; i < slices.length; i++) {
       const a = slices[i - 1] as Slice, b = slices[i] as Slice;
-      for (const side of [1, -1]) this.panel(low(a, side), low(b, side), high(b, side), high(a, side), style, mid);
+      for (const side of [1, -1]) {
+        this.panel(low(a, side), low(b, side), shoulder(b, side), shoulder(a, side), style, mid);
+        if (round(a) > 0 || round(b) > 0) this.panel(shoulder(a, side), shoulder(b, side), high(b, side), high(a, side), top === style && style === this.paint ? this.bright : top, v(0, (a.low + b.low) / 2, mid.z));
+      }
       this.panel(high(a, 1), high(b, 1), high(b, -1), high(a, -1), top, v(0, -9, a.z));
       this.panel(low(a, 1), low(b, 1), low(b, -1), low(a, -1), this.shade, v(0, 9, a.z));
     }
-    for (const s of [first, last]) this.panel(low(s, 1), low(s, -1), high(s, -1), high(s, 1), style, mid);
+    for (const s of [first, last]) {
+      this.panel(low(s, 1), low(s, -1), shoulder(s, -1), shoulder(s, 1), style, mid);
+      if (round(s) > 0) this.panel(shoulder(s, 1), shoulder(s, -1), high(s, -1), high(s, 1), style, mid);
+    }
   }
 
   /** Box with an underside, given by its middle. `lean` tips it back from the vertical. */
@@ -201,11 +237,43 @@ export class BodyKit {
     pane(0, 0, this.paint, 0, 1, 0);
     pane(1, 0.02, this.glass, 0.1, 0.9, 0.07);
     if (!c.solidRear) pane(0, -0.02, this.glass, 0.14, 0.86, 0.09);
+    // Light lying across the glass, and the wipers at rest.
+    const screen = (x: number, h: number, out: number): Vec3 => { const p = at(1, h, 1); return v(x, p.y, p.z + out); };
+    const on = (x0: number, x1: number, h0: number, h1: number, out: number, style: FaceStyle, slant = 0): void => this.panel(screen(x0, h0, out), screen(x1, h0, out), screen(x1 + slant, h1, out), screen(x0 + slant, h1, out), style, mid);
+    const glint: FaceStyle = { color: GLINT, surface: 'glass', id: this.id };
+    on(c.belt * 0.3, c.belt * 0.46, 0.14, 0.86, 0.03, glint, -c.belt * 0.3);
+    for (const x of [0.08, -c.belt * 0.62]) on(x, x + c.belt * 0.5, 0.1, 0.16, 0.035, { color: DARK, id: this.id });
+    for (const side of [1, -1]) for (const [a, b] of c.windows) {
+      const w = (b - a) * 0.16, u = a + (b - a) * 0.3;
+      this.panel(at(u, 0.14, side, 0.018), at(u + w, 0.14, side, 0.018), at(u + w * 2, 0.82, side, 0.018), at(u + w, 0.82, side, 0.018), glint, mid);
+    }
+    // Whoever is inside shows through the glass. The wheel is on the right, as it should be.
+    this.crew((look) => {
+      const tall = (c.top - c.base) * 0.8, head = Math.min(0.5, 0.3 / tall), sit = 0.34, seat = -c.belt * 0.46;
+      const paint = (color: string): FaceStyle => ({ color: blend(color, GLASS, 0.22), id: this.id });
+      const d = look(0);
+      on(seat - 0.25, seat + 0.25, 0.12, sit + 0.02, 0.045, paint(d.shirt));
+      on(seat - 0.12, seat + 0.12, sit, sit + head * 0.72, 0.05, paint(d.skin));
+      on(seat - 0.14, seat + 0.14, sit + head * 0.62, sit + head, 0.055, paint(d.hair));
+      const last = c.windows.length - 1;
+      c.windows.forEach(([a, b], i) => {
+        const n = i === last ? 0 : i + 1, long = c.front - c.rear, u = a + (b - a) * (i === last ? 0.62 : 0.5);
+        // Cars carry only the driver. Anything with a row of windows has passengers, though not in every seat.
+        if (n > 0 && (last < 3 || (this.id + i * 3) % 4 === 0)) return;
+        const p = look(n), low = c.solidRear ? 0.3 : 0.14, half = Math.min(0.13 / long, (b - a) * 0.34);
+        for (const side of [1, -1]) {
+          const patch = (w: number, h0: number, h1: number, out: number, color: string): void => this.panel(at(u - w, h0, side, out), at(u + w, h0, side, out), at(u + w, h1, side, out), at(u - w, h1, side, out), paint(color), mid);
+          patch(Math.min(half * 1.5, (b - a) * 0.45), low, sit, 0.03, p.shirt);
+          patch(half, sit - 0.02, sit + head * 0.7, 0.034, p.skin);
+          patch(half * 1.1, sit + head * 0.6, sit + head, 0.038, p.hair);
+        }
+      });
+    });
   }
 
   build(): VehicleGeometry {
     const w = this.spec.wheels;
-    return { body: this.body.build(), brakeLights: this.lights.build(), wheel: w && buildWheel(w, this.id + 1), parts: this.parts };
+    return { body: this.body.build(), brakeLights: this.lights.build(), wheel: w && buildWheel(w, this.id + 1), parts: this.parts, crew: this.peopled ? { street: this.inside.street.build(), zoya: this.inside.zoya.build() } : null };
   }
 }
 
@@ -221,9 +289,9 @@ function measure(geometry: BufferGeometry, mass: number): LoosePart {
   };
 }
 
-/** Wheel about its own axle along x, with a cross on the hub so that spin is visible. */
+/** Wheel about its own axle along x, with five spokes on the hub so that spin is visible. */
 function buildWheel({ radius: r, width }: WheelLayout, id: number): LoosePart {
-  const m = new MeshBuilder(), half = width / 2, sides = 12;
+  const m = new MeshBuilder(), half = width / 2, sides = 15;
   const rim = (radius: number, i: number, x: number): Vec3 => {
     const a = (i / sides) * Math.PI * 2;
     return v(x, Math.cos(a) * radius, Math.sin(a) * radius);
@@ -232,7 +300,7 @@ function buildWheel({ radius: r, width }: WheelLayout, id: number): LoosePart {
   for (let i = 0; i < sides; i++) {
     outward(m, [rim(r, i, -half), rim(r, i, half), rim(r, i + 1, half), rim(r, i + 1, -half)], tyre, AXLE);
     for (const side of [1, -1]) {
-      const x = side * half, hub: FaceStyle = { color: i % 3 === 0 ? '#7d8791' : CHROME, id };
+      const x = side * half, hub: FaceStyle = { color: i % 3 === 0 ? '#4a5060' : CHROME, id };
       outward(m, [rim(r, i, x), rim(r, i + 1, x), rim(r * 0.62, i + 1, x), rim(r * 0.62, i, x)], tyre, AXLE);
       outward(m, [v(x, 0, 0), rim(r * 0.62, i, x), rim(r * 0.62, i + 1, x)], hub, AXLE);
     }

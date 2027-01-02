@@ -11,11 +11,11 @@ export function screenAngle(heading: number): number {
   return Math.atan2(x * RIGHT.x + z * RIGHT.z, -(x * FORWARD.x + z * FORWARD.z));
 }
 
-/** One of eight directions to draw. Holds the current one until clearly past its edge, so diagonals do not flicker. */
-export function facing(current: number, heading: number): number {
-  const sector = (screenAngle(heading) / (Math.PI * 2)) * DIRECTIONS;
-  const off = sector - current - DIRECTIONS * Math.round((sector - current) / DIRECTIONS);
-  return Math.abs(off) > 0.5 + HYSTERESIS ? ((Math.round(sector) % DIRECTIONS) + DIRECTIONS) % DIRECTIONS : current;
+/** Which of `steps` directions to draw. Holds the current one until clearly past its edge, so diagonals do not flicker. */
+export function facing(current: number, heading: number, steps = 8): number {
+  const sector = (screenAngle(heading) / (Math.PI * 2)) * steps;
+  const off = sector - current - steps * Math.round((sector - current) / steps);
+  return Math.abs(off) > 0.5 + HYSTERESIS ? ((Math.round(sector) % steps) + steps) % steps : current;
 }
 
 /** Picks clip, frame and direction from the controller's state. */
@@ -32,7 +32,7 @@ export class PlayerAnimator {
   }
 
   private face(heading: number): void {
-    this.direction = facing(this.direction, heading);
+    this.direction = facing(this.direction, heading, DIRECTIONS);
   }
 
   /** `held` is a pose that overrides whatever she would be doing. */

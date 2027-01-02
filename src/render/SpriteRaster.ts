@@ -14,6 +14,8 @@ export interface Blob {
   lift?: number;
   /** 0..1 noise on the surface normal, for foliage. */
   rough?: number;
+  /** Lights the whole blob much alike, as if it all faced the viewer. For faces, which are only a few pixels wide. */
+  even?: boolean;
 }
 
 export interface Figure {
@@ -78,6 +80,7 @@ export class SpriteAtlasData {
     const off = figure.offset ?? { x: 0, y: 0, z: 0 };
     const scale = PPM * SUB;
 
+    let left = w, right = -1, low = h, high = -1;
     for (const b of figure.blobs) {
       const lx = b.c.x, ly = b.c.y - pivot, lz = b.c.z;
       const c: V = [
@@ -87,9 +90,12 @@ export class SpriteAtlasData {
       ];
       const px = c[0] * scale + frame.anchorX * SUB;
       const py = (c[1] * COS_PITCH + c[2] * SIN_PITCH) * scale + frame.anchorY * SUB;
-      const reach = Math.max(b.r.x, b.r.y, b.r.z) * scale + 1;
-      const x0 = Math.max(0, Math.floor(px - reach)), x1 = Math.min(w - 1, Math.ceil(px + reach));
-      const y0 = Math.max(0, Math.floor(py - reach)), y1 = Math.min(h - 1, Math.ceil(py + reach));
+      // How far the blob reaches on screen each way. Nothing outside that needs a look.
+      const wide = Math.hypot(b.r.x * ax[0], b.r.y * ay[0], b.r.z * az[0]) * scale + 1;
+      const tall = Math.hypot(b.r.x * (ax[1] * COS_PITCH + ax[2] * SIN_PITCH), b.r.y * (ay[1] * COS_PITCH + ay[2] * SIN_PITCH), b.r.z * (az[1] * COS_PITCH + az[2] * SIN_PITCH)) * scale + 1;
+      const x0 = Math.max(0, Math.floor(px - wide)), x1 = Math.min(w - 1, Math.ceil(px + wide));
+      const y0 = Math.max(0, Math.floor(py - tall)), y1 = Math.min(h - 1, Math.ceil(py + tall));
+      left = Math.min(left, x0); right = Math.max(right, x1); low = Math.min(low, y0); high = Math.max(high, y1);
       // Along the view, the ray crosses each axis at the same rate everywhere.
       const { x: rx, y: ry, z: rz } = b.r;
       const dx = (-SIN_PITCH * ax[1] + COS_PITCH * ax[2]) / rx, dy = (-SIN_PITCH * ay[1] + COS_PITCH * ay[2]) / ry, dz = (-SIN_PITCH * az[1] + COS_PITCH * az[2]) / rz;
@@ -120,11 +126,12 @@ export class SpriteAtlasData {
             const over = Math.hypot(vx, vy);
             if (over > 0.98) { vx *= 0.98 / over; vy *= 0.98 / over; }
           }
+          if (b.even) { vx *= 0.3; vy = vy * 0.3 + 0.42; }
           depth[at] = d; region[at] = b.region; nx[at] = vx; ny[at] = vy;
         }
       }
     }
-    this.reduce(frame, w, depth, region, nx, ny);
+    this.reduce(frame, w, depth, region, nx, ny, [Math.floor(left / SUB), Math.floor(right / SUB), Math.floor(low / SUB), Math.floor(high / SUB)]);
     return depth;
   }
 
@@ -139,11 +146,11 @@ export class SpriteAtlasData {
   }
 
   /** Majority vote per texel keeps edges hard, where averaging would smear regions together. */
-  private reduce(frame: Frame, w: number, depth: Float32Array, region: Uint8Array, nx: Float32Array, ny: Float32Array): void {
+  private reduce(frame: Frame, w: number, depth: Float32Array, region: Uint8Array, nx: Float32Array, ny: Float32Array, [left, right, low, high]: readonly [number, number, number, number]): void {
     const texelDepth = new Float32Array(frame.width * frame.height).fill(Infinity);
     const votes = new Uint8Array(16);
-    for (let y = 0; y < frame.height; y++) {
-      for (let x = 0; x < frame.width; x++) {
+    for (let y = low; y <= high; y++) {
+      for (let x = left; x <= right; x++) {
         votes.fill(0);
         let covered = 0, best = 0;
         for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++) {
@@ -169,7 +176,7 @@ export class SpriteAtlasData {
       }
     }
     // Mark texels that sit well behind a neighbour, so limbs separate from the body.
-    for (let y = 0; y < frame.height; y++) for (let x = 0; x < frame.width; x++) {
+    for (let y = low; y <= high; y++) for (let x = left; x <= right; x++) {
       const here = texelDepth[y * frame.width + x] as number;
       if (here === Infinity) continue;
       const step = (dx: number, dy: number): boolean => {

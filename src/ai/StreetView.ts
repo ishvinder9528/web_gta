@@ -1,5 +1,5 @@
 import { InstancedMesh, Matrix4, type RawShaderMaterial, type Scene } from 'three';
-import { drawPeople, outfitNamed, OUTFITS, outfitPalette, PEOPLE_CLIPS, wornSheets, type PeopleArt, type PeopleClip } from '../characters/PeopleArt';
+import { drawPeople, outfitNamed, OUTFITS, PEOPLE_CLIPS, rowFor, streetPalette, wornSheets, type PeopleArt, type PeopleClip } from '../characters/PeopleArt';
 import { facing } from '../characters/PlayerSprite';
 import type { EventBus } from '../core/EventBus';
 import { hexToRgb, lerp, type Vec3 } from '../core/math';
@@ -54,7 +54,7 @@ export class StreetView {
     const { people } = life.people, { shared, scene, instancedSurface } = pipeline, seats = life.traffic.cars.length + life.police.units.length;
     this.directions = people.map(() => 0);
     this.folk = life.streets.plan.folk.map((f) => ({ ...f, wears: outfitNamed(f.outfit) }));
-    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK + MOST_VISITORS + MOST_ACTORS) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
+    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK + MOST_VISITORS + MOST_ACTORS) * MOST_LAYERS, this.art.atlas, streetPalette(), shared, 0.55, false);
     this.emotes = new SpriteBatch(MOST_EMOTES, this.bubbles.atlas, [EMOTE_COLORS], shared, 3, false);
     this.addSprites(scene, this.crowd, true);
     this.addSprites(scene, this.emotes, false);
@@ -69,52 +69,53 @@ export class StreetView {
       if (!p.active || !seen(p.x, p.z)) return;
       const { clip, index } = pose(p, time), d = (this.directions[i] = facing(this.directions[i] as number, p.heading));
       const at = { x: lerp(p.px, p.x, alpha), y: lerp(p.py, p.y, alpha), z: lerp(p.pz, p.z, alpha) };
-      this.person(at, p.outfit, clip, index, d, raining, PERSON_IDS + i);
+      this.person(at, p.outfit, clip, index, d, raining, PERSON_IDS + i, i);
       const emote = emoteOf(p, time, this.life.police.spotted);
       if (emote) this.bubble(emote, { ...at, y: at.y + (raining && OUTFITS[p.outfit]?.umbrella && ONE_HANDED.has(clip) ? 2.5 : 2) });
     });
     this.life.guests?.people.slice(0, MOST_GUESTS).forEach((g, i) => {
       if (!seen(g.x, g.z)) return;
       const beat = time * (g.clip === 'talk' ? 1.3 : 0.6) + i * 0.4;
-      this.person(g, g.outfit, g.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[g.clip]), facing(0, g.heading), raining, GUEST_IDS + i);
+      this.person(g, g.outfit, g.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[g.clip]), facing(0, g.heading), raining, GUEST_IDS + i, i);
       if (g.clip === 'talk') this.bubble('talk', { x: g.x, y: g.y + 2.1, z: g.z });
     });
     let standing = 0;
     this.folk.forEach((f, i) => {
       if (standing >= MOST_FOLK || !seen(f.x, f.z)) return;
       const beat = time * (f.clip === 'talk' ? 1.1 : 0.55) + i * 0.37;
-      this.person({ x: f.x, y: 0, z: f.z }, f.wears, f.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[f.clip]), facing(0, f.heading), raining, FOLK_IDS + standing++);
+      this.person({ x: f.x, y: 0, z: f.z }, f.wears, f.clip, Math.floor((beat - Math.floor(beat)) * PEOPLE_CLIPS[f.clip]), facing(0, f.heading), raining, FOLK_IDS + standing++, i);
     });
     let visiting = 0;
     for (const v of this.life.visitors.all()) {
       if (visiting >= MOST_VISITORS) break;
       if (!seen(v.x, v.z)) continue;
       const { clip, index } = visitorPose(v, time);
-      this.person({ x: lerp(v.px, v.x, alpha), y: lerp(v.py, v.y, alpha), z: lerp(v.pz, v.z, alpha) }, v.outfit, clip, index, facing(0, v.heading), !v.indoors && this.life.people.rain > 0.1 + v.phase * 0.08, VISITOR_IDS + visiting++);
+      this.person({ x: lerp(v.px, v.x, alpha), y: lerp(v.py, v.y, alpha), z: lerp(v.pz, v.z, alpha) }, v.outfit, clip, index, facing(0, v.heading), !v.indoors && this.life.people.rain > 0.1 + v.phase * 0.08, VISITOR_IDS + visiting++, v.phase * 1000);
     }
     let playing = 0;
-    for (const a of this.life.bustle?.actors ?? []) {
+    for (const [k, a] of (this.life.bustle?.actors ?? []).entries()) {
       if (playing >= MOST_ACTORS || a.hollow || !seen(a.x, a.z)) continue;
-      this.person({ x: lerp(a.px, a.x, alpha), y: lerp(a.py, a.y, alpha) + a.up, z: lerp(a.pz, a.z, alpha) }, a.outfit, a.clip, Math.floor((a.beat - Math.floor(a.beat)) * PEOPLE_CLIPS[a.clip]), facing(0, a.heading), raining && !a.holds, ACTOR_IDS + playing++);
+      this.person({ x: lerp(a.px, a.x, alpha), y: lerp(a.py, a.y, alpha) + a.up, z: lerp(a.pz, a.z, alpha) }, a.outfit, a.clip, Math.floor((a.beat - Math.floor(a.beat)) * PEOPLE_CLIPS[a.clip]), facing(0, a.heading), raining && !a.holds, ACTOR_IDS + playing++, k);
     }
     for (const view of this.views) {
       const car = this.life.traffic.carOf(view.vehicle), { seat } = view.vehicle.spec;
       const outfit = car?.state === 'driven' ? car.outfit : this.life.police.driverOf(view.vehicle) ?? this.life.guests?.driverOf(view.vehicle) ?? null;
+      view.manned = outfit !== null;
       if (!view.root.visible || outfit === null) continue;
       const honk = this.horns.get(view.vehicle.id) ?? 0;
       if (honk > 0) this.horns.set(view.vehicle.id, honk - dt);
       if (honk > 0) this.bubble('horn', view.point(0, view.vehicle.spec.size.height + 0.35, 0));
       if (!seat) continue;
-      this.person(view.point(seat[0], seat[1] - HIP_HEIGHT, seat[2]), outfit, 'ride', 0, facing(0, view.vehicle.heading), false, RIDER_IDS + this.drawn);
+      this.person(view.point(seat[0], seat[1] - HIP_HEIGHT, seat[2]), outfit, 'ride', 0, facing(0, view.vehicle.heading), false, RIDER_IDS + this.drawn, view.vehicle.id);
     }
     this.crowd.count = this.drawn;
     this.emotes.count = this.bubblesShown;
     this.showLights(seen, fx);
   }
 
-  private person(at: Vec3, outfit: number, clip: PeopleClip, index: number, direction: number, raining: boolean, id: number): void {
-    const sheets = ((raining && ONE_HANDED.has(clip) ? this.wet : this.dry)[outfit] ?? []);
-    for (const sheet of sheets) this.crowd.set(this.drawn++, at.x, at.y, at.z, this.art.frame(sheet, clip, index, direction), outfit, id);
+  private person(at: Vec3, outfit: number, clip: PeopleClip, index: number, direction: number, raining: boolean, id: number, who: number): void {
+    const sheets = ((raining && ONE_HANDED.has(clip) ? this.wet : this.dry)[outfit] ?? []), row = rowFor(outfit, who);
+    for (const sheet of sheets) this.crowd.set(this.drawn++, at.x, at.y, at.z, this.art.frame(sheet, clip, index, direction), row, id);
   }
 
   private bubble(emote: Emote, at: Vec3): void {
