@@ -1,0 +1,9 @@
+[
+  { "id": "phulkari", "label": "Phulkari kurta", "price": 160, "primary": "#e0408a", "secondary": "#f2c22e", "legs": "#f4efe0", "accent": "#f2c22e" },
+  { "id": "khadi", "label": "Khadi kurta", "price": 110, "primary": "#f4efe0", "secondary": "#b9a98a", "legs": "#8f9a72", "accent": "#c9702a" },
+  { "id": "banarasi", "label": "Banarasi jacket", "price": 320, "primary": "#8f1f3f", "secondary": "#f2c22e", "legs": "#2c2440", "accent": "#f2c22e" },
+  { "id": "campus", "label": "Campus denims", "price": 130, "primary": "#3f6fa8", "secondary": "#f4efe0", "legs": "#2b3450", "accent": "#e0343c" },
+  { "id": "leheriya", "label": "Leheriya kurta", "price": 190, "primary": "#2fa08f", "secondary": "#f2a12e", "legs": "#f4efe0", "accent": "#e8305a" },
+  { "id": "midnight", "label": "Midnight sherwani", "price": 420, "primary": "#26305a", "secondary": "#d9c48a", "legs": "#f4efe0", "accent": "#d9c48a" },
+  { "id": "keeper", "label": "Keeper's shawl", "price": null, "how": "Not for sale. Someone has to find twenty keepsakes first", "primary": "#b8482a", "secondary": "#f6d46a", "legs": "#3a2f4f", "accent": "#f6d46a" }
+]

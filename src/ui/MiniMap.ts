@@ -1,3 +1,4 @@
+import { write } from '../core/Tongue';
 import { clamp, damp, type Vec3 } from '../core/math';
 import { MARK_COLORS, type MarkColors } from '../missions/MarkColors';
 import type { Mark } from '../missions/Stage';
@@ -65,7 +66,7 @@ export class MiniMap {
     this.skipped += dt;
     if (!c || (this.skipped < 1 / 40 && canvas.width === width * ratio)) return;
     this.skipped = 0;
-    if (this.street.textContent !== street) this.street.textContent = street;
+    write(this.street, street);
     if (canvas.width !== width * ratio) {
       canvas.width = width * ratio;
       canvas.height = height * ratio;

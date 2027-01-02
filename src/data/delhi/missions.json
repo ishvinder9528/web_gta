@@ -99,6 +99,22 @@
       "model": "saloon",
       "color": "#f0eadb",
       "driver": "Clerk"
+    },
+    {
+      "id": "thief",
+      "model": "rickshaw",
+      "color": "#c9302c",
+      "driver": "Clerk"
+    },
+    {
+      "id": "relief",
+      "model": "van",
+      "color": "#3fa06a"
+    },
+    {
+      "id": "doli",
+      "model": "saloon",
+      "color": "#c9302c"
     }
   ],
   "missions": [
@@ -1043,6 +1059,456 @@
         {
           "who": "nimmo",
           "text": "Paranthas are free for you, for ever. For ever means until Thursday."
+        }
+      ]
+    },
+    {
+      "id": "quick-hands",
+      "name": "Quick Hands",
+      "giver": "nimmo",
+      "needs": [
+        "cutting-chai"
+      ],
+      "reward": 420,
+      "about": "Somebody has lifted Nimmo Chachi's cash tin. He is getting away through Chandni Chowk in a red rickshaw.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "My cash tin! That man asked for change and took all of it!"
+        },
+        {
+          "who": "zoya",
+          "text": "Which man?"
+        },
+        {
+          "who": "nimmo",
+          "text": "The one in the red rickshaw, going very slowly. It is Chandni Chowk. Even thieves must queue."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "thief",
+          "at": [
+            62,
+            -458
+          ],
+          "heading": -1.5708
+        }
+      ],
+      "steps": [
+        {
+          "do": "go",
+          "text": "Get some wheels and catch up with the red rickshaw",
+          "at": [
+            62,
+            -458
+          ],
+          "radius": 34,
+          "by": "wheels",
+          "say": [
+            {
+              "who": "biju",
+              "text": "Red rickshaw, by Gauri Shankar Mandir. He is bargaining with a guava."
+            }
+          ]
+        },
+        {
+          "do": "chase",
+          "text": "Ram the red rickshaw until it stops",
+          "checkpoint": true,
+          "vehicle": "thief",
+          "top": 10.6,
+          "lose": 85,
+          "route": [
+            [
+              48,
+              -460
+            ],
+            [
+              -26,
+              -460
+            ],
+            [
+              -100,
+              -460
+            ],
+            [
+              -100,
+              -400
+            ],
+            [
+              -26,
+              -400
+            ],
+            [
+              48,
+              -400
+            ],
+            [
+              48,
+              -460
+            ],
+            [
+              100,
+              -460
+            ],
+            [
+              100,
+              -400
+            ],
+            [
+              100,
+              -345
+            ],
+            [
+              48,
+              -345
+            ],
+            [
+              -26,
+              -345
+            ],
+            [
+              -100,
+              -345
+            ],
+            [
+              -100,
+              -400
+            ],
+            [
+              -100,
+              -460
+            ],
+            [
+              -26,
+              -460
+            ],
+            [
+              -26,
+              -540
+            ],
+            [
+              100,
+              -540
+            ],
+            [
+              100,
+              -460
+            ]
+          ],
+          "say": [
+            {
+              "who": "zoya",
+              "text": "He has seen me. He is pretending to be a fare."
+            },
+            {
+              "who": "nimmo",
+              "text": "Hit him gently! The tin is older than you are!"
+            }
+          ]
+        },
+        {
+          "do": "use",
+          "text": "Take back the cash tin",
+          "checkpoint": true,
+          "vehicle": "thief",
+          "radius": 3.4,
+          "label": "Take back the cash tin",
+          "seconds": 1.6,
+          "by": "foot",
+          "say": [
+            {
+              "who": "zoya",
+              "text": "Stopped. He says he was only keeping it warm."
+            }
+          ]
+        },
+        {
+          "do": "talk",
+          "text": "Take the tin back to Nimmo Chachi",
+          "checkpoint": true,
+          "who": "nimmo",
+          "lines": [
+            {
+              "who": "zoya",
+              "text": "One tin. Slightly rounder than before."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "nimmo",
+          "text": "Count it. Ninety rupees and a button. The button is the valuable one."
+        },
+        {
+          "who": "zoya",
+          "text": "I chased a man through four bazaars for ninety rupees?"
+        },
+        {
+          "who": "nimmo",
+          "text": "And a button."
+        }
+      ]
+    },
+    {
+      "id": "before-the-flood",
+      "name": "Before the Flood",
+      "giver": "biju",
+      "needs": [
+        "dead-signal"
+      ],
+      "reward": 520,
+      "bonus": 180,
+      "weather": "storm",
+      "about": "The Yamuna is rising. Get a van of medicine across the city before the low roads go under.",
+      "intro": [
+        {
+          "who": "biju",
+          "text": "Zoya, the river is coming up and the chemist in Mayur Vihar is going down."
+        },
+        {
+          "who": "zoya",
+          "text": "How long?"
+        },
+        {
+          "who": "biju",
+          "text": "The radio says four hours. The radio is usually in a good mood. Drive now."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "relief",
+          "at": [
+            200,
+            488
+          ],
+          "heading": -1.5708
+        }
+      ],
+      "cargo": {
+        "name": "Medicine",
+        "from": 0.8,
+        "rate": 15,
+        "bump": 1.7,
+        "least": 40,
+        "lost": "Most of the bottles are broken. The van smells very healthy."
+      },
+      "steps": [
+        {
+          "do": "board",
+          "text": "Get in the green van",
+          "vehicle": "relief"
+        },
+        {
+          "do": "deliver",
+          "text": "Collect the cold box outside AIIMS",
+          "vehicle": "relief",
+          "at": [
+            -130,
+            293
+          ],
+          "radius": 8,
+          "clock": {
+            "name": "Water rising",
+            "seconds": 190,
+            "late": "Ring Road is a canal now. Somebody is selling boat tickets."
+          },
+          "say": [
+            {
+              "who": "biju",
+              "text": "Glass bottles, Zoya. Corner as if your mother is in the back, holding soup."
+            }
+          ]
+        },
+        {
+          "do": "deliver",
+          "text": "Cross the river to Mayur Vihar",
+          "checkpoint": true,
+          "vehicle": "relief",
+          "at": [
+            540,
+            193
+          ],
+          "radius": 8,
+          "clock": {
+            "name": "Water rising",
+            "seconds": 250,
+            "late": "The underpass has filled up. So has everyone in it with advice."
+          },
+          "say": [
+            {
+              "who": "zoya",
+              "text": "Loaded. There is a man swimming past with a bicycle."
+            },
+            {
+              "who": "biju",
+              "text": "Is he using the cycle lane? Good for him."
+            }
+          ]
+        }
+      ],
+      "outro": [
+        {
+          "who": "biju",
+          "text": "The chemist says thank you. He says it from his roof."
+        },
+        {
+          "who": "zoya",
+          "text": "Tell him to stay up there."
+        },
+        {
+          "who": "biju",
+          "text": "He has a kite. He is having a lovely time."
+        }
+      ]
+    },
+    {
+      "id": "missing-groom",
+      "name": "The Wrong Train",
+      "giver": "nimmo",
+      "needs": [
+        "band-baaja"
+      ],
+      "reward": 650,
+      "about": "The groom took the Metro to beat the traffic and went the wrong way. Find him, and everything he has dropped.",
+      "intro": [
+        {
+          "who": "nimmo",
+          "text": "The band has arrived. The bride has arrived. The groom took the Metro."
+        },
+        {
+          "who": "zoya",
+          "text": "That was sensible."
+        },
+        {
+          "who": "nimmo",
+          "text": "To the wrong side of the river, dropping his clothes as he goes. He is nervous."
+        }
+      ],
+      "setup": [
+        {
+          "vehicle": "doli",
+          "at": [
+            552,
+            -227
+          ],
+          "heading": -1.5708
+        }
+      ],
+      "steps": [
+        {
+          "do": "go",
+          "text": "Ask at Laxmi Nagar Metro. Trains go there",
+          "at": [
+            500,
+            -193
+          ],
+          "radius": 7,
+          "say": [
+            {
+              "who": "biju",
+              "text": "Blue Line, across the Yamuna! Take the train yourself. It is the one thing on time."
+            }
+          ]
+        },
+        {
+          "do": "collect",
+          "text": "Pick up what the groom has dropped",
+          "checkpoint": true,
+          "say": [
+            {
+              "who": "zoya",
+              "text": "The guard saw him. He said he looked like a man who had read the small print."
+            }
+          ],
+          "items": [
+            {
+              "kind": "crate",
+              "name": "A very pink turban",
+              "at": [
+                500,
+                -230.6
+              ]
+            },
+            {
+              "kind": "belt",
+              "name": "The ceremonial sash",
+              "at": [
+                464.4,
+                -180
+              ]
+            },
+            {
+              "kind": "coil",
+              "name": "One gold shoe",
+              "at": [
+                534,
+                -219.4
+              ]
+            }
+          ]
+        },
+        {
+          "do": "use",
+          "text": "Talk him out of Nirman Vihar Metro",
+          "checkpoint": true,
+          "at": [
+            570,
+            -193
+          ],
+          "radius": 4,
+          "label": "Talk sense into the groom",
+          "seconds": 3,
+          "by": "foot",
+          "say": [
+            {
+              "who": "biju",
+              "text": "He is at Nirman Vihar, on a bench, counting trains. He is on forty."
+            }
+          ]
+        },
+        {
+          "do": "board",
+          "text": "Put him in the red wedding car",
+          "vehicle": "doli",
+          "say": [
+            {
+              "who": "zoya",
+              "text": "Get in. She has already told everyone you are funny. Try to be."
+            }
+          ]
+        },
+        {
+          "do": "deliver",
+          "text": "Drive the groom to Daryaganj",
+          "checkpoint": true,
+          "vehicle": "doli",
+          "at": [
+            150,
+            -342
+          ],
+          "radius": 8,
+          "clock": {
+            "name": "The good hour",
+            "seconds": 210,
+            "late": "The priest has gone on to another wedding. He keeps a spare."
+          }
+        }
+      ],
+      "outro": [
+        {
+          "who": "nimmo",
+          "text": "They are married! He cried, she laughed, the trombones came in early."
+        },
+        {
+          "who": "zoya",
+          "text": "Did he thank you?"
+        },
+        {
+          "who": "nimmo",
+          "text": "He asked me which platform for the honeymoon."
         }
       ]
     }

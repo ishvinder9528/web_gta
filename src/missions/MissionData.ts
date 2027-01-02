@@ -90,7 +90,7 @@ export interface MissionSpec {
   steps: Step[];
 }
 
-export type ItemKind = 'pump' | 'belt' | 'coil' | 'urn' | 'crate' | 'jammer' | 'lantern';
+export type ItemKind = 'pump' | 'belt' | 'coil' | 'urn' | 'crate' | 'jammer' | 'lantern' | 'keepsake';
 
 export interface FleetSpec {
   id: string;

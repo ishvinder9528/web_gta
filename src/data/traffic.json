@@ -24,7 +24,8 @@
     "panicSpeed": 1.55,
     "panicRange": 42,
     "stuckSeconds": 3,
-    "giveWaySeconds": 7
+    "giveWaySeconds": 7,
+    "busSeconds": 4.5
   },
   "population": {
     "pool": 32,
@@ -34,6 +35,6 @@
     "despawnBeyond": 88,
     "gap": 15,
     "forgetSeconds": 30,
-    "narrowModels": ["rickshaw", "scooter", "hatch", "saloon", "coupe", "jeep"]
+    "narrowModels": ["rickshaw", "scooter", "hatch", "saloon", "coupe", "jeep", "erickshaw", "cyclerickshaw"]
   }
 }

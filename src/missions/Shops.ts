@@ -1,15 +1,16 @@
 import { TOOLS, type ToolId } from '../combat/Arsenal';
-import COATS from '../data/coats.json';
+import { COATS } from '../data/wardrobe';
 import { CITY } from '../data/city';
 import data from '../data/shops.json';
 import { AS_BUILT, type Fittings, type Vehicle } from '../vehicles/Vehicle';
+import { vehicleSpec } from '../vehicles/VehicleData';
 import type { Pair } from '../world/Kit';
 import type { Menu, MenuItem } from './Menu';
 import type { Mark, Stage } from './Stage';
 
 export interface Shop {
   id: string;
-  kind: 'garage' | 'tailor' | 'chandler' | 'house';
+  kind: 'garage' | 'tailor' | 'chandler' | 'house' | 'showroom';
   name: string;
   at: Pair;
   /** Houses only: what it costs, and where a vehicle can be kept. */
@@ -81,6 +82,7 @@ export class Shops {
       case 'tailor': return this.tailor(s);
       case 'chandler': return this.chandler(s);
       case 'house': return this.house(s);
+      case 'showroom': return this.showroom(s);
     }
   }
 
@@ -147,7 +149,7 @@ export class Shops {
   private wear(coat: string, again: () => Menu | null): MenuItem {
     const { zoya, events } = this.stage.world, i = COATS.findIndex((c) => c.id === coat), on = zoya.coat === i;
     return {
-      label: `The ${COATS[i]?.name} coat`, note: on ? 'You are wearing it' : 'Yours', off: on,
+      label: COATS[i]?.label ?? '', note: on ? 'You are wearing it' : 'Yours', off: on,
       pick: () => {
         zoya.coat = i;
         events.emit('player:coat', { coat: i });
@@ -158,9 +160,9 @@ export class Shops {
 
   private tailor(s: Shop): Menu {
     const again = (): Menu => this.tailor(s);
-    const items = COATS.flatMap(({ id, name, price }): MenuItem[] => {
+    const items = COATS.flatMap(({ id, label, price, how }): MenuItem[] => {
       if (this.coats.has(id)) return [this.wear(id, again)];
-      return price === null ? [{ label: `The ${name} coat`, note: 'Not for sale. Someone has to find twenty lanterns first', off: true, pick: again }] : [this.sale(`The ${name} coat`, price, () => {
+      return price === null ? [{ label, note: how, off: true, pick: again }] : [this.sale(label, price, () => {
         this.coats.add(id);
         this.wear(id, again).pick();
       }, again)];
@@ -177,6 +179,27 @@ export class Shops {
       return this.sale(`${rounds} for the ${spec?.name.toLowerCase()}`, price, () => arsenal.add(id, rounds), again, `You have ${have} of ${most}`);
     });
     return { title: s.name, text: 'Rope, lamp oil, and things for gulls. Very determined gulls.', items: [...items, LEAVE], back: () => null };
+  }
+
+  /** Something of her own to drive. It is delivered to a house of hers, so she needs one with room outside. */
+  private showroom(s: Shop): Menu {
+    const again = (): Menu => this.showroom(s), { life } = this.stage.world, home = SHOPS.find((h) => h.bay && this.houses.has(h.id) && !this.bays.has(h.id));
+    const items = data.showroom.map(({ model, price, note }): MenuItem => {
+      const { name } = vehicleSpec(model);
+      if (!home?.bay) return { label: name, note: this.houses.size > 0 ? 'Every space outside your houses is taken' : 'Buy a house first. We deliver, but not to puddles', off: true, pick: again };
+      const { bay } = home;
+      return this.sale(name, price, () => {
+        this.stage.clear(bay.at[0], bay.at[1], 2);
+        const v = life.traffic.hire(model, bay.at, bay.heading);
+        if (!v) {
+          this.stage.pay(price, 'Refund: sold to a cousin');
+          return;
+        }
+        this.bays.set(home.id, v);
+        this.stage.news(`Delivered to ${home.name}`);
+      }, again, `${note} Delivered to ${home.name}`);
+    });
+    return { title: s.name, text: 'One careful owner. Several careless ones before that.', items: [...items, LEAVE], back: () => null };
   }
 
   private house(s: Shop): Menu {

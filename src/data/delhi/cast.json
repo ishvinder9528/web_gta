@@ -98,5 +98,87 @@
         "panel": "#5b3f6b"
       }
     }
+  },
+  {
+    "id": "xgroom",
+    "name": "Groom",
+    "outfit": {
+      "name": "Groom",
+      "body": "slim",
+      "hair": null,
+      "headwear": "wrap",
+      "bag": null,
+      "umbrella": false,
+      "colors": {
+        "skin": "#a96a42",
+        "hair": "#1f1a2b",
+        "top": "#f2e2b0",
+        "trim": "#c9302c",
+        "legs": "#f4efe0",
+        "shoes": "#c98a2a",
+        "drape": "#c9302c",
+        "hat": "#e8305a",
+        "band": "#f6d46a",
+        "bag": "#8d5f36",
+        "strap": "#5b3a28",
+        "umbrella": "#2a2a3a",
+        "panel": "#3b3b50"
+      }
+    }
+  },
+  {
+    "id": "xband",
+    "name": "Band",
+    "outfit": {
+      "name": "Band",
+      "body": "slim",
+      "hair": "short",
+      "headwear": "cap",
+      "bag": null,
+      "umbrella": false,
+      "colors": {
+        "skin": "#a96a42",
+        "hair": "#1f1a2b",
+        "top": "#b8242c",
+        "trim": "#f2c22e",
+        "legs": "#1f2a4a",
+        "shoes": "#2c2c36",
+        "drape": "#c9302c",
+        "hat": "#b8242c",
+        "band": "#f2c22e",
+        "bag": "#8d5f36",
+        "strap": "#5b3a28",
+        "umbrella": "#2a2a3a",
+        "panel": "#3b3b50"
+      }
+    }
+  },
+  {
+    "id": "xguard",
+    "name": "Guard",
+    "outfit": {
+      "name": "Guard",
+      "body": "slim",
+      "hair": null,
+      "headwear": "wrap",
+      "bag": null,
+      "umbrella": false,
+      "beard": true,
+      "colors": {
+        "skin": "#a96a42",
+        "hair": "#1f1a2b",
+        "top": "#2f4a3a",
+        "trim": "#e8702a",
+        "legs": "#2f4a3a",
+        "shoes": "#1c1628",
+        "drape": "#c9302c",
+        "hat": "#e8702a",
+        "band": "#f4efe0",
+        "bag": "#8d5f36",
+        "strap": "#5b3a28",
+        "umbrella": "#2a2a3a",
+        "panel": "#3b3b50"
+      }
+    }
   }
 ]

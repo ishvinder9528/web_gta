@@ -90,7 +90,7 @@ Rules worth knowing:
 
 ## Traffic
 
-`LaneGraph` turns the road graph into one-way lanes joined by curved connectors through each junction. `Signals` runs the lights at the 12 busiest crossroads. `Traffic` drives up to 25 vehicles from a pool of 32 along them; `traffic.json` holds the numbers. Vehicles use the same physics and the same controls as the player.
+`LaneGraph` turns the road graph into one-way lanes joined by curved connectors through each junction. `Signals` runs the lights at the 12 busiest crossroads. `Traffic` drives up to 25 vehicles from a pool of 32 along them; `traffic.json` holds the numbers. Vehicles use the same physics and the same controls as the player. Long vehicles keep out of narrow lanes, and out of any road that leads only to narrow lanes.
 
 - **Something in the way** is anything in `Obstacles`: each vehicle and person is a few circles. A driver obeys whichever one calls for the lowest speed, so a stopped car beyond a moving one still counts.
 - **Junctions are booked.** A driver may enter only when nobody holds a conflicting path and there is room beyond for the whole vehicle. Only the front of a queue asks, and whoever has waited longest goes first.
@@ -156,7 +156,7 @@ The five missions are lists of steps in `missions.json`; the cast is in `cast.js
 - **`paid`** missions keep the constables away, so that harbour men are the only trouble.
 - **Spoken lines** are under 18 words, and a test counts them.
 
-**Side jobs** are in `sideJobs.json`: rickshaw fares, three races and twenty lanterns. Race rivals beyond 90 m are not simulated; they are moved from gate to gate at 86% of their top speed.
+**Side jobs** are in `sideJobs.json`: rickshaw fares, three races and twenty lanterns. Race rivals beyond 90 m are not simulated; they are moved from gate to gate at 86% of their top speed. Two that come back at the same spot are set one behind the other.
 
 ## Money and saving
 
@@ -214,6 +214,37 @@ whether there are wires and bunting. Everything drawn from it has dice of its ow
 - `Signs` writes in Hindi from `words.json`, where each word is rows of pixels, so no font is needed.
 - `missions/Tapris` lets her stop at a stall. `tapris.json` has the price, the health it gives back and what is said about it.
 
+### What goes on there
+
+None of this exists in Kesar Ghat. It is switched on by `look.json`, and its numbers are in `data/delhi/`.
+
+- **Metro** (`metro.json`, `town/Metro`, `MetroView`, `missions/MetroRide`): trains on raised tracks beside the map's edges, where no road is hidden, and
+  entrances everywhere else. Rides cost a little, move the clock on, and are refused during a chase or a timed round.
+  The ticket window (`ui/MetroBoard`) is a line map drawn from `map` in `metro.json`; `missions/MetroMap` finds the way and the changes.
+- **Foot over bridges** (`town/FootBridge`): one over each busy road with room for its stairs. Stairs are slopes to the physics. `PavementGraph` adds
+  four stops for each, so people use them; `heightAt` tells those on top from those underneath by the height they came from.
+- **Cinemas** (`films.json`, `town/Cinema`, `missions/Cinema`) and film posters (`town/Posters`), on the halls, on walls of their own and on houses.
+  Every film and hall is made up.
+- **Street talk** (`slang.json`, `ui/Banter`): short lines over people's heads, switched off with the subtitles.
+- **Bustle** (`bustle.json`, `ai/Bustle`): cows, dogs and monkeys (`Animals`), cricket, wedding processions and the parade (`Gatherings`), and queues
+  at bus shelters. Buses stop for them. Traffic sees all of it as obstacles. `render/Stock` draws it from a few shared meshes.
+- **Festivals** (`world/Festivals`) follow a cycle of days, or the player's choice in the settings: Diwali, Holi, Republic Day.
+- **Holy places** have things to do (`devotions.json`, `missions/Devotions`). They heal, and cool the Heat a little. Her hair is covered while she is inside.
+- **Keepsakes, pictures, lunches** (`Relics`, `Photos`, `Tiffins`) and the motor market and clothes in `Shops` and `data/wardrobe`.
+- **Sounds of places** (`audio/Places`): hymns, bells, the call to prayer at five hours, hawkers, stations and bands, played by instruments or by voices
+  without words. At most two are heard at once. `tests/audio.test.ts` keeps count of the notes.
+
+## Languages
+
+`core/Tongue` turns English text into Hindi or Punjabi as it is written to the page. The English text is the key, in `data/tongues/`, and `{}` stands
+for whatever is filled in, which is translated too. Text without an entry stays in English: for now the lessons, the jobs in Kesar Ghat, the facts about
+monuments and some shop notes. A test fails when a job in Delhi has a line without a translation. Signs, street names and the debug panel are left as they are.
+
+## Offline
+
+`tools/offline.ts` writes `sw.js` at the end of a build. It keeps a copy of every file, under a name that changes with them. The page itself is asked
+for from the internet first, for three seconds, so a new version shows at once. It only runs over https or on localhost, which browsers insist on.
+
 ## Lessons
 
 `Lessons` gives a new player six small things to do, one at a time, in `lessons.json`. Each is done once and saved. The text names
@@ -245,7 +276,7 @@ turns it back up if that did not help. Clicking another window pauses, as leavin
 Everything is made from oscillators and noise. `sounds.json` holds the effects, engines and voices, and `radio.json` the music.
 
 - **Nothing exists until the first key or click,** as browsers require. Scripted runs are silent unless `&sound` is added.
-- **`Mixer`** has one channel per slider, each with a way in for the game, which menus silence, and one for the menus. A limiter catches peaks. At most 26 short sounds play at once.
+- **`Mixer`** has one channel per slider, each with a way in for the game, which menus silence, and one for the menus. A limiter catches peaks. At most 26 short sounds play at once. What gets past the limiter has 2 dB of room above it, so nothing clips with every slider full.
 - **Engines.** The physics has no gears, so `Revs` works out gear and revs from speed and pedal. The nearest four other engines and two sirens are heard.
 - **Radio.** Songs are written as notes in bars. `arrange` turns them into times, and `Radio` hands them to the sound card a third of a second ahead. Stations go on while nobody listens.
 - **Voices** are babble at a pitch for each person. Biju's comes through a handset.
@@ -281,7 +312,7 @@ src/
   save/        Save (schema, migrations, checks), Settings
   audio/       Mixer, Engine, Radio, Soundscape (events and town to sound)
 tests/         Vitest, including simulations against the real physics world
-tools/         verify.mjs, browser checks
+tools/         verify.mjs, browser checks; offline.ts, the service worker
 ```
 
 ## Phases

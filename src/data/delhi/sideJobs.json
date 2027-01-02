@@ -550,5 +550,61 @@
         380
       ]
     ]
+  },
+  "tiffins": {
+    "orders": 3,
+    "find": [
+      45,
+      230
+    ],
+    "speed": 3.6,
+    "spare": 14,
+    "pay": 22,
+    "perHundred": 14,
+    "tip": 0.6,
+    "thanks": [
+      "Still hot. He has hidden it from his colleagues.",
+      "She says tell the cook he has saved a marriage.",
+      "He tipped in coins. They are warm too.",
+      "Left with the neighbour, who looked too pleased."
+    ],
+    "late": "The lunches are cold. They will be called leftovers, and blamed on you.",
+    "kitchens": [
+      {
+        "name": "Lunch kitchen, Chandni Chowk",
+        "at": [
+          -10,
+          -465.6
+        ]
+      },
+      {
+        "name": "Lunch kitchen, Khan Market",
+        "at": [
+          -50,
+          25.4
+        ]
+      },
+      {
+        "name": "Lunch kitchen, Lajpat Nagar",
+        "at": [
+          160,
+          295.9
+        ]
+      },
+      {
+        "name": "Lunch kitchen, Laxmi Nagar",
+        "at": [
+          545,
+          -219.6
+        ]
+      },
+      {
+        "name": "Lunch kitchen, Saket",
+        "at": [
+          -130,
+          655.6
+        ]
+      }
+    ]
   }
 }

@@ -218,6 +218,11 @@ export class PixelPipeline {
     if (cssWidth > 0) this.resize(cssWidth, cssHeight, devicePixelRatio);
   }
 
+  /** The size of the picture on the page, in page pixels. */
+  get size(): { width: number; height: number } {
+    return { width: this.page.cssWidth, height: this.page.cssHeight };
+  }
+
   /** Metres of picture from the middle of the page to its edges, zoomed out as it is now. */
   get reach(): { x: number; y: number } {
     const { width, height, scale } = this.output, metres = this.shown.zoom / (scale * cfg.pixelsPerMetre) / 2;

@@ -1,3 +1,4 @@
+import { label as say, write } from '../core/Tongue';
 import type { Action } from '../core/Bindings';
 import type { Input } from '../core/Input';
 import { ToolWheel, type WheelItem } from './ToolWheel';
@@ -141,7 +142,7 @@ export class TouchPad {
     const held = this.pictures[s.current], text = held ? (s.belt[s.current]?.count ?? '') : 'Fists';
     this.toolPicture.hidden = !held;
     if (held && this.toolPicture.alt !== held.name) Object.assign(this.toolPicture, { src: held.picture, alt: held.name });
-    if (this.toolCount.textContent !== text) this.toolCount.textContent = text;
+    write(this.toolCount, text);
     if (this.wheel.open) this.wheel.update(s.belt, s.current);
     this.reload.hidden = !s.gun;
   }
@@ -200,7 +201,7 @@ export class TouchPad {
     const root = document.createElement('button');
     root.type = 'button';
     root.className = place;
-    root.textContent = text;
+    say(root, text);
     root.tabIndex = -1;
     this.keys.push({ root, action });
     into.append(root);
@@ -341,5 +342,5 @@ function sign(button: HTMLButtonElement, name: string, path: string): void {
 
 function label(button: HTMLButtonElement, text: string | null): void {
   button.hidden = text === null || text === '';
-  if (text && button.textContent !== text) button.textContent = text;
+  if (text) write(button, text);
 }

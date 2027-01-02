@@ -1,7 +1,7 @@
 import type { Guests } from '../ai/StreetLife';
 import { addPerson, type Disc } from '../ai/Obstacles';
 import type { Vec3 } from '../core/math';
-import COATS from '../data/coats.json';
+import { COATS } from '../data/wardrobe';
 import type { SaveData } from '../save/Save';
 import { VERSION } from '../save/Save';
 import type { Vehicle, VehicleControls } from '../vehicles/Vehicle';
@@ -19,7 +19,13 @@ import { Missions } from './Missions';
 import { RACES, Races } from './Races';
 import { Shops } from './Shops';
 import { Stage, type Mark, type Meter, type Setting } from './Stage';
+import { Devotions } from './Devotions';
+import { MetroRide } from './MetroRide';
+import { Cinema } from './Cinema';
+import { Photos } from './Photos';
+import { Relics } from './Relics';
 import { Talk } from './Talk';
+import { Tiffins } from './Tiffins';
 import { Tapris } from './Tapris';
 
 const TALK_REACH = 2.8;
@@ -44,6 +50,12 @@ export class Adventure implements Guests {
   readonly lanterns: Lanterns;
   readonly shops: Shops;
   readonly tapris: Tapris;
+  readonly metro: MetroRide;
+  readonly cinema: Cinema;
+  readonly devotions: Devotions;
+  readonly relics: Relics;
+  readonly photos: Photos;
+  readonly tiffins: Tiffins;
   readonly lessons: Lessons;
   /** Open over the game, which stands still meanwhile. */
   menu: Menu | null = null;
@@ -75,6 +87,13 @@ export class Adventure implements Guests {
     this.shops = new Shops(this.stage, (v) => painter.colorOf(v), (v, color) => painter.repaint(v, color));
     this.tapris = new Tapris(this.stage);
     this.lanterns = new Lanterns(this.stage, (id) => this.shops.coats.add(id));
+    this.metro = new MetroRide(this.stage);
+    this.cinema = new Cinema(this.stage);
+    this.devotions = new Devotions(this.stage);
+    this.relics = new Relics(this.stage, life.streets?.map, (id) => this.shops.coats.add(id));
+    this.photos = new Photos(this.stage);
+    this.tiffins = new Tiffins(this.stage);
+    events.on('player:released', () => this.tiffins.stop());
     this.lessons = new Lessons(this.stage);
     events.on('mission:failed', () => { this.menu = null; });
     for (const worth of ['mission:passed', 'mission:step', 'cash:earned', 'cash:spent', 'player:coat', 'player:released'] as const) events.on(worth, () => { this.saveIn = Math.min(this.saveIn, 0.2); });
@@ -107,11 +126,16 @@ export class Adventure implements Guests {
     this.cast.speak(this.talk.current?.who ?? null);
     this.fleet.step(dt, here, eye, near, driven, discs);
     missions.step(dt);
+    if (missions.running || races.running || fares.onDuty) this.tiffins.stop();
     if (missions.running || races.running) fares.stop();
     fares.step(dt);
     races.step(dt);
     this.lanterns.step();
     this.tapris.step(dt);
+    this.devotions.step(dt);
+    this.relics.step();
+    this.photos.step(dt);
+    this.tiffins.step(dt);
     if (this.pin && this.stage.away(...this.pin) < ARRIVED) {
       this.pin = null;
       this.stage.news('Here you are');
@@ -162,6 +186,18 @@ export class Adventure implements Guests {
     if (shop) return { text: shops.prompt(shop), act: () => { this.menu = shops.open(shop); } };
     const fare = missions.running || races.running ? '' : fares.prompt();
     if (fare) return { text: fare, act: () => fares.toggle() };
+    if (!races.running) {
+      const { metro, devotions, photos, tiffins } = this, busy = missions.running !== null, station = metro.here;
+      if (station) return { text: `${station.name} Metro`, act: () => { this.menu = metro.open(station, tiffins.running); } };
+      const theatre = busy || tiffins.running ? null : this.cinema.here;
+      if (theatre) return { text: theatre.name, act: () => { this.menu = this.cinema.open(theatre); } };
+      const kitchen = busy ? null : tiffins.here;
+      if (kitchen) return { text: 'Carry a round of lunches', act: () => { tiffins.start(kitchen); } };
+      const devotion = devotions.here;
+      if (devotion) return { text: devotions.prompt(devotion), act: () => devotions.take(devotion) };
+      const sight = busy ? null : photos.here;
+      if (sight) return { text: `Photograph ${sight.name}`, act: () => photos.take(sight) };
+    }
     const treat = races.running ? null : this.tapris.here;
     if (treat) return { text: this.tapris.prompt(treat), act: () => this.tapris.take(treat) };
     return talk.current ? { text: '', act: () => { talk.skip(); } } : null;
@@ -186,17 +222,17 @@ export class Adventure implements Guests {
   // What to show
 
   get objective(): { title: string; text: string; note: string } | null {
-    return this.missions.objective ?? this.races.objective() ?? this.fares.objective();
+    return this.missions.objective ?? this.races.objective() ?? this.fares.objective() ?? this.tiffins.objective();
   }
 
   get marks(): Mark[] {
-    const { missions, races, fares, stage } = this, job = [...missions.marks, ...races.marks(), ...fares.marks()];
+    const { missions, races, fares, stage } = this, job = [...missions.marks, ...races.marks(), ...fares.marks(), ...this.tiffins.marks()];
     if (this.pin) job.unshift(stage.mark(...this.pin, 'pin', 'Your mark', 4));
-    if (missions.running || races.running) return job;
+    if (missions.running || races.running) return [...job, ...this.metro.marks];
     const open = missions.open, givers = this.cast.people.filter((p) => open.some((m) => m.giver === p.id));
     return [
       ...job, ...givers.map((p, i) => stage.mark(p.x, p.z, 'story', castMember(p.id).name, 1.5, i === 0 && job.length === 0)),
-      ...this.shops.marks, ...RACES.map((r) => stage.mark(...r.start, 'race', r.name, 4, false)),
+      ...this.shops.marks, ...this.metro.marks, ...this.cinema.marks, ...(this.tiffins.running ? [] : this.tiffins.kitchens), ...RACES.map((r) => stage.mark(...r.start, 'race', r.name, 4, false)),
     ];
   }
 
@@ -205,7 +241,7 @@ export class Adventure implements Guests {
   }
 
   get clock(): { name: string; left: number; share: number } | null {
-    return this.missions.clock ?? this.fares.clock();
+    return this.missions.clock ?? this.fares.clock() ?? this.tiffins.clock();
   }
 
   get items(): { kind: ItemKind; x: number; z: number }[] {
@@ -256,6 +292,7 @@ export class Adventure implements Guests {
       tools: life.combat.arsenal.contents, missions: [...missions.done], checkpoint: missions.running?.checkpoint ?? missions.failed?.checkpoint ?? null,
       lanterns: [...this.lanterns.found], houses: [...shops.houses], kept: shops.kept, upgrades: structuredClone(shops.upgrades) as Record<string, Record<string, number>>,
       races: structuredClone(this.races.best), fares: this.fares.carried, pin: this.pin, taught: [...this.lessons.taught],
+      day: sky.day, relics: [...this.relics.found], photos: [...this.photos.taken], visited: [...this.devotions.visited], lunches: this.tiffins.delivered,
     };
   }
 
@@ -266,6 +303,11 @@ export class Adventure implements Guests {
     zoya.coat = Math.max(0, COATS.findIndex((c) => c.id === data.coat));
     for (const c of data.coats) shops.coats.add(c);
     sky.hour = data.hour;
+    sky.day = data.day;
+    for (const r of data.relics) this.relics.found.add(r);
+    for (const p of data.photos) this.photos.taken.add(p);
+    for (const v of data.visited) this.devotions.visited.add(v);
+    this.tiffins.delivered = data.lunches;
     sky.turn(data.weather, true);
     life.combat.arsenal.contents = data.tools;
     for (const m of data.missions) missions.done.add(m);

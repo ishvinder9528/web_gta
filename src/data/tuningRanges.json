@@ -1,8 +1,8 @@
 {
   "Engine and brakes": {
     "engineForce": ["Engine force, N", 500, 30000, 100],
-    "topSpeed": ["Top speed, m/s", 10, 45, 0.5],
-    "reverseSpeed": ["Reverse speed, m/s", 2, 20, 0.5],
+    "topSpeed": ["Top speed, m/s", 5, 45, 0.5],
+    "reverseSpeed": ["Reverse speed, m/s", 1, 20, 0.5],
     "brakeForce": ["Brake force, N", 1000, 60000, 250],
     "engineBraking": ["Engine braking, m/s²", 0, 5, 0.1],
     "driveFront": ["Drive to front", 0, 1, 0.05],

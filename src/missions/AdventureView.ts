@@ -99,6 +99,13 @@ export class AdventureView {
       put('lantern', { x, y, z }, i);
       fx.glints.push({ p: { x, y: y + 0.45, z }, color: hexToRgb('#ffb04a'), size: 46 + Math.round(Math.sin(time * 5 + i) * 3), opacity: 0.6 });
     });
+    for (const { id, at: [x, z] } of adventure.relics.all) {
+      if (adventure.relics.found.has(id) || !near(x, z)) continue;
+      const y = adventure.heightAt(x, z);
+      put('keepsake', { x, y: y + 0.1, z }, 0);
+      fx.glints.push({ p: { x, y: y + 0.4, z }, color: hexToRgb('#8ae8ff'), size: 34 + Math.round(Math.sin(time * 4) * 3), opacity: 0.5 });
+    }
+    if (adventure.photos.flash > 0.2) fx.glints.push({ p: { ...adventure.here, y: adventure.here.y + 1.4 }, color: hexToRgb('#ffffff'), size: 150, opacity: 0.8 });
     for (const { kind, x, z } of adventure.items) {
       if (!near(x, z)) continue;
       const y = adventure.heightAt(x, z);
@@ -162,6 +169,19 @@ function sign(kind: MarkKind, id: number, color: string): MeshBuilder {
     case 'pin':
       m.cylinder(base, 0.02, 0.36, 0.7, 6, lit);
       m.cylinder({ ...base, y: 0.7 }, 0.36, 0.2, 0.25, 6, lit);
+      break;
+    case 'metro':
+      for (const x of [-0.34, 0.34]) m.box({ ...base, x }, 0.18, 0.9, 0.18, lit);
+      for (const x of [-0.16, 0.16]) m.box({ ...base, x, y: 0.42 }, 0.16, 0.4, 0.16, lit);
+      break;
+    case 'food':
+      for (let i = 0; i < 3; i++) m.cylinder({ ...base, y: i * 0.28 }, 0.32, 0.32, 0.24, 10, i % 2 ? dark : lit);
+      m.box({ ...base, y: 0.84 }, 0.4, 0.08, 0.08, lit);
+      break;
+    case 'cinema':
+      // A clapperboard, half open.
+      m.box({ ...base, y: 0 }, 0.95, 0.6, 0.12, lit);
+      for (let i = 0; i < 4; i++) m.box({ ...base, x: -0.36 + i * 0.24, y: 0.66 + i * 0.05 }, 0.24, 0.16, 0.12, i % 2 ? lit : dark);
       break;
     case 'fare':
       m.cylinder(base, 0.02, 0.4, 0.45, 6, lit);

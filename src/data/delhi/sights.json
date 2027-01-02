@@ -1,0 +1,28 @@
+{
+  "relicPay": 30,
+  "relicSets": [{ "count": 5, "cash": 150, "note": "Five keepsakes. Nimmo Chachi has given them a shelf." }, { "count": 12, "cash": 400, "note": "Twelve keepsakes. The shelf has asked for a pay rise." }, { "count": 20, "cash": 1000, "note": "All twenty. Delhi has run out of corners to hide things in.", "coat": "keeper" }],
+  "photoPay": 45,
+  "photoSets": [{ "count": 5, "cash": 120, "note": "Five pictures. The paper wants more, and fewer thumbs." }, { "count": 15, "cash": 350, "note": "Fifteen pictures. The paper has put one on page nine." }, { "count": 30, "cash": 900, "note": "Thirty pictures. They want to call you staff. Say nothing." }],
+  "relics": [
+    { "id": "redFort", "sight": "Red Fort", "name": "A chip of red sandstone", "fact": "Shah Jahan began the Red Fort in 1639, when he moved his capital to Delhi." },
+    { "id": "jamaMasjid", "sight": "Jama Masjid", "name": "A brass lamp hook", "fact": "Jama Masjid was finished in 1656. About 25,000 people fit in its courtyard." },
+    { "id": "sisGanj", "sight": "Gurdwara Sis Ganj Sahib", "name": "An old railway ticket", "fact": "Sis Ganj Sahib marks where Guru Tegh Bahadur was martyred in 1675." },
+    { "id": "banglaSahib", "sight": "Gurdwara Bangla Sahib", "name": "A steel tumbler", "fact": "Guru Har Krishan stayed here in 1664, in the house of Raja Jai Singh." },
+    { "id": "connaught", "sight": "Connaught Place", "name": "A cinema token", "fact": "Connaught Place was built between 1929 and 1933." },
+    { "id": "jantarMantar", "sight": "Jantar Mantar", "name": "A bent compass", "fact": "Jai Singh II built Jantar Mantar around 1724, to measure the sky by eye." },
+    { "id": "parliament", "sight": "Parliament House", "name": "A dropped order paper", "fact": "The round Parliament House opened in 1927. It has 144 columns outside." },
+    { "id": "bhavan", "sight": "Rashtrapati Bhavan", "name": "A gatekeeper's button", "fact": "Rashtrapati Bhavan has 340 rooms. Edwin Lutyens designed it." },
+    { "id": "indiaGate", "sight": "India Gate", "name": "A paper boat", "fact": "India Gate is 42 metres high and was finished in 1931." },
+    { "id": "rajGhat", "sight": "Raj Ghat", "name": "A cotton spindle", "fact": "Raj Ghat marks where Mahatma Gandhi was cremated in January 1948." },
+    { "id": "kotla", "sight": "Feroz Shah Kotla", "name": "A folded letter", "fact": "The pillar at Feroz Shah Kotla carries the words of Emperor Ashoka." },
+    { "id": "exhibition", "sight": "Bharat Mandapam", "name": "A delegate's badge", "fact": "World leaders met at Bharat Mandapam for the G20 summit in 2023." },
+    { "id": "puranaQila", "sight": "Purana Qila", "name": "A painted potsherd", "fact": "Humayun and Sher Shah Suri both built at Purana Qila in the 1500s." },
+    { "id": "humayun", "sight": "Humayun's Tomb", "name": "A blue tile", "fact": "Humayun's Tomb is older than the Taj Mahal, and helped to inspire it." },
+    { "id": "safdarjung", "sight": "Safdarjung Tomb", "name": "A garden key", "fact": "Safdarjung's Tomb dates from 1754, late in the Mughal age." },
+    { "id": "lodhi", "sight": "Lodhi Garden", "name": "A jogger's whistle", "fact": "Lodhi Garden holds tombs from the 1400s and 1500s. It opened as a park in 1936." },
+    { "id": "lotus", "sight": "Lotus Temple", "name": "A smooth white pebble", "fact": "The Lotus Temple has 27 marble petals. It opened in 1986." },
+    { "id": "birlaMandir", "sight": "Birla Mandir", "name": "A clay lamp", "fact": "Mahatma Gandhi opened Birla Mandir in 1939, on condition that everyone could enter." },
+    { "id": "akshardham", "sight": "Akshardham Temple", "name": "A stone carver's pencil", "fact": "Akshardham in Delhi opened in November 2005." },
+    { "id": "qutubMinar", "sight": "Qutub Minar", "name": "An iron nail without rust", "fact": "Qutub Minar is 72.5 metres tall. The iron pillar beside it is about 1,600 years old." }
+  ]
+}

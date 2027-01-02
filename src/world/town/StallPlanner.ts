@@ -38,7 +38,8 @@ export function planStalls(roads: RoadGraph, map: GroundMap, placeAt: (x: number
         // On the camera's side of a road, tall things stand further back.
         for (const setback of [near, near + 1]) {
           const at = offset(pointAt(edge.points, s + along / 2), side * (edgeOfRoad + setback + back / 2)), stall: Stall = { kind: what, at: [at.x, at.z] as Pair, front, ...(sign ? { words: [sign, place.name] as const } : {}) }, area = stallArea(stall);
-          if (s + along > edge.end - CORNER || !map.every(area, 0.2, (use) => use === USE.open) || heightLimit(map, area) < high) continue;
+          // Where the road climbs to a bridge, its parapet would shut the customers out.
+          if (s + along > edge.end - CORNER || pointAt(edge.points, s + along + 2).y > 0 || !map.every(area, 0.2, (use) => use === USE.open) || heightLimit(map, area) < high) continue;
           map.mark(area, USE.built);
           stalls.push(stall);
           if (sign) named.add(place.id);

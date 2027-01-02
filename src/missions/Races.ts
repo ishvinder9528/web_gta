@@ -18,6 +18,8 @@ export interface RaceSpec {
 }
 export const RACES = R.list as unknown as RaceSpec[];
 const RIVALS = ['rival1', 'rival2', 'rival3'];
+/** Metres between the middles of two rivals, at the least, when they come back into the world. */
+const APART = 2.5;
 /** Share of its top speed that a rival keeps up while it is too far away to be simulated. */
 const UNSEEN = 0.86;
 /** Speed at which it comes back into the world. */
@@ -164,6 +166,7 @@ export class Races {
     // Two of them locked together at a corner: they let go one after the other.
     if (was < WEDGED && r.still >= WEDGED) hand.dazed = 0.6 + RIVALS.indexOf(r.id) * 1.2;
     if (fleet.awake(r.id) && (r.still < STALLED || this.stage.away(p.x, p.z) < OUT_OF_SIGHT)) {
+      if (r.ghost > 0) this.keepApart(r);
       r.ghost = 0;
       return;
     }
@@ -181,6 +184,18 @@ export class Races {
     vehicle.shove({ x: dx * ROLLING, y: 0, z: dz * ROLLING }, { x: 0, y: 0, z: 0 });
     hand.car?.reset();
     r.order.next++;
+  }
+
+  /** They all leave the simulated world at the same spot, so two can wake up there inside each other. The later one drops back. */
+  private keepApart(r: Rival): void {
+    const { fleet } = this.stage, { vehicle } = fleet.get(r.id), { heading, speed } = vehicle, fx = Math.sin(heading), fz = Math.cos(heading);
+    const others = RIVALS.filter((id) => id !== r.id).map((id) => fleet.get(id).vehicle.current.position), { x, y, z } = vehicle.current.position;
+    const taken = (back: number): boolean => others.some((q) => Math.hypot(q.x - x + fx * back, q.z - z + fz * back) < APART);
+    let back = 0;
+    while (taken(back) && back < R.grid * RIVALS.length) back += R.grid;
+    if (back === 0) return;
+    vehicle.place({ x: x - fx * back, y, z: z - fz * back }, heading);
+    vehicle.shove({ x: fx * speed, y: 0, z: fz * speed }, { x: 0, y: 0, z: 0 });
   }
 
   private finish(running: Running): void {

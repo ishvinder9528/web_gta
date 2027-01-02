@@ -19,6 +19,7 @@ const SOME: SaveData = {
   version: VERSION, cash: 420, coat: 'plum', coats: ['mustard', 'plum'], at: [-200, 0.2, 340], hour: 13.5, weather: 'storm', tools: { pistol: [8, 16] }, missions: ['low-tide'],
   checkpoint: { mission: 'hot-chai', step: 2, at: [-360, 0.2, 88], heading: 1, ride: 'urns', clock: { name: 'Tea goes cold', left: 120 }, cargo: 80, fleet: [{ id: 'urns', at: [-360, 88], heading: 1 }] },
   lanterns: [0, 7], houses: ['loft'], kept: { loft: { model: 'coupe', color: '#c9503c' } }, upgrades: { coupe: { engine: 2 } }, races: { kettle: { place: 1, seconds: 61.2 } }, fares: 3, pin: [-100, 300], taught: ['walk', 'run'],
+  day: 4, relics: [], photos: ['Red Fort'], visited: ['Gurudwara Bangla Sahib'], lunches: 6,
 };
 
 describe('the save file', () => {
@@ -48,6 +49,12 @@ describe('the save file', () => {
     });
     expect(got).toMatchObject({ cash: 0, coat: 'mustard', coats: ['plum'], weather: 'drizzle', tools: { shotgun: [2, 4] }, missions: ['low-tide'], checkpoint: null, lanterns: [3], houses: ['loft'], kept: {}, upgrades: { coupe: { engine: 3 } }, races: {}, fares: 0 });
     expect(got.hour).toBeLessThan(24);
+  });
+
+  it('of the second version keeps everything, and starts with nothing seen', () => {
+    const { day, relics, photos, visited, lunches, ...rest } = SOME;
+    expect([day, relics, photos.length, visited.length, lunches]).toEqual([4, [], 1, 1, 6]);
+    expect(read({ ...rest, version: 2 })).toEqual({ ...rest, day: 0, relics: [], photos: [], visited: [], lunches: 0 });
   });
 
   it('is brought up to date one version at a time', () => {

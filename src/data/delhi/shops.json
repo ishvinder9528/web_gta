@@ -86,5 +86,31 @@
       ],
       "heading": 1.5708
     }
+  },
+  {
+    "id": "mayur-flat",
+    "kind": "house",
+    "name": "The Mayur Vihar Flat",
+    "price": 4200,
+    "at": [
+      540,
+      195
+    ],
+    "bay": {
+      "at": [
+        552,
+        195.2
+      ],
+      "heading": 1.5708
+    }
+  },
+  {
+    "id": "showroom",
+    "kind": "showroom",
+    "name": "Karol Bagh Motor Market",
+    "at": [
+      -470,
+      -339.6
+    ]
   }
 ]

@@ -5,6 +5,7 @@ import type { Channel, SettingsData } from '../save/Settings';
 import type { Vehicle } from '../vehicles/Vehicle';
 import { ENGINES, EngineVoice, Revs } from './Engine';
 import { heard, Mixer, type SoundName, type Spot } from './Mixer';
+import { Places, type Source } from './Places';
 import { Radio } from './Radio';
 
 /** What there is to hear, told once a frame. */
@@ -23,6 +24,9 @@ export interface Scene {
   wet: number;
   /** Which weapon she holds. */
   tool: string | null;
+  /** Places nearby that can be heard, and the hour, where a town has any. */
+  places?: readonly Source[];
+  hour?: number;
   /** Share of the engine lost to damage, 0 to 1. */
   sick: number;
 }
@@ -45,6 +49,7 @@ export class Soundscape {
   /** Null until sound is allowed, and for good where the browser has none. */
   mixer: Mixer | null = null;
   private radio: Radio | null = null;
+  places: Places | null = null;
   private engine: EngineVoice | null = null;
   private traffic: { voice: EngineVoice; revs: Revs; id: number }[] = [];
   private sirens: { level: GainNode; pan: StereoPannerNode; tone: OscillatorNode; id: number }[] = [];
@@ -73,6 +78,7 @@ export class Soundscape {
     if (!ctx) return;
     const mixer = this.mixer = new Mixer(ctx);
     this.radio = Radio.on(mixer);
+    this.places = new Places(mixer);
     this.engine = new EngineVoice(mixer, ENGINES.saloon);
     this.traffic = Array.from({ length: TRAFFIC }, () => ({ voice: new EngineVoice(mixer, ENGINES.saloon), revs: new Revs(4), id: -1 }));
     this.sirens = Array.from({ length: SIRENS }, () => this.siren(mixer));
@@ -130,6 +136,7 @@ export class Soundscape {
     this.drive(scene);
     this.others(scene);
     this.wail(scene);
+    this.places?.update(scene.places ?? [], scene.hour ?? 12, scene.driven !== null && !scene.driven.spec.seat);
     this.radio?.tune(scene.driven && !scene.driven.wrecked ? this.settings?.station ?? 0 : 0);
     this.radio?.update();
   }
@@ -290,6 +297,8 @@ export class Soundscape {
     });
     // Sound takes its time to arrive. Close strikes are louder.
     events.on('sky:lightning', ({ delay }) => this.wait(delay, () => play('thunder', null, clamp(1.25 - delay * 0.16, 0.4, 1.2))));
+    events.on('photo:taken', () => play('shutter'));
+    events.on('place:noise', ({ name, ...at }) => play(name, at));
     events.on('line:spoken', ({ who, text }) => this.speak(who, text));
   }
 

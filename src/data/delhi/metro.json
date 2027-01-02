@@ -1,0 +1,38 @@
+{
+  "deck": 6.2, "wait": 7, "speed": 13, "apart": 95, "fare": 10, "perKm": 25,
+  "lines": [
+    { "id": "red", "name": "Red Line", "color": "#d8363a", "from": [-252, -554], "to": [-34, -554], "stops": [{ "name": "Pul Bangash", "at": -212 }, { "name": "Tis Hazari", "at": -72 }] },
+    { "id": "blue", "name": "Blue Line", "color": "#2f6fd0", "from": [-532, -359], "to": [-302, -359], "stops": [{ "name": "Karol Bagh", "at": -450 }, { "name": "Jhandewalan", "at": -324 }] },
+    { "id": "red", "name": "Red Line", "color": "#d8363a", "from": [122, -521], "to": [598, -521], "stops": [{ "name": "Kashmere Gate", "at": 156 }, { "name": "Shastri Park", "at": 446 }, { "name": "Shahdara", "at": 560 }] },
+    { "id": "blue", "name": "Blue Line", "color": "#2f6fd0", "from": [146, -204], "to": [600, -204], "stops": [{ "name": "Indraprastha", "at": 214 }, { "name": "Laxmi Nagar", "at": 500 }, { "name": "Nirman Vihar", "at": 570 }] },
+    { "id": "violet", "name": "Violet Line", "color": "#8a4fb8", "from": [142, 506], "to": [472, 506], "stops": [{ "name": "Nehru Place", "at": 172 }, { "name": "Kalkaji Mandir", "at": 300 }, { "name": "Okhla NSIC", "at": 446 }] },
+    { "id": "yellow", "name": "Yellow Line", "color": "#f2c22e", "from": [-424, 671], "to": [-66, 671], "stops": [{ "name": "Qutub Minar", "at": -400 }, { "name": "Saket", "at": -222 }, { "name": "Malviya Nagar", "at": -92 }] }
+  ],
+  "under": [
+    { "name": "Chandni Chowk", "line": "yellow", "near": [-10, -452] }, { "name": "Lal Qila", "line": "violet", "near": [88, -480] }, { "name": "New Delhi", "line": "yellow", "near": [-112, -330] },
+    { "name": "Rajiv Chowk", "line": "blue", "near": [-88, -240] }, { "name": "Central Secretariat", "line": "yellow", "near": [-200, -98] },
+    { "name": "Khan Market", "line": "violet", "near": [22, 60] }, { "name": "AIIMS", "line": "yellow", "near": [-232, 304] }, { "name": "Hauz Khas", "line": "yellow", "near": [-230, 470] }, { "name": "Lajpat Nagar", "line": "violet", "near": [146, 372] },
+    { "name": "Dhaula Kuan", "line": "blue", "near": [-520, 124] }, { "name": "Mayur Vihar", "line": "blue", "near": [486, 176] }
+  ],
+  "map": {
+    "size": [1000, 430],
+    "river": "M735 -10 C735 90 742 170 775 235 S905 320 940 440",
+    "routes": [
+      { "line": "red", "name": "Red Line", "color": "#e02b2f", "path": "M220 40 H930", "stops": ["Pul Bangash", "Tis Hazari", "Kashmere Gate", "Shastri Park", "Shahdara"] },
+      { "line": "yellow", "name": "Yellow Line", "color": "#f5b800", "path": "M470 40 V340 L430 380 H130", "stops": ["Kashmere Gate", "Chandni Chowk", "New Delhi", "Rajiv Chowk", "Central Secretariat", "AIIMS", "Hauz Khas", "Malviya Nagar", "Saket", "Qutub Minar"] },
+      { "line": "blue", "name": "Blue Line", "color": "#1f5fbf", "path": "M110 180 H780 L820 140 H945", "stops": ["Karol Bagh", "Jhandewalan", "Rajiv Chowk", "Indraprastha", "Laxmi Nagar", "Nirman Vihar"] },
+      { "line": "blue", "name": "Blue Line", "color": "#1f5fbf", "path": "M110 180 H780 L820 220 H870", "stops": ["Karol Bagh", "Jhandewalan", "Rajiv Chowk", "Indraprastha", "Mayur Vihar"] },
+      { "line": "violet", "name": "Violet Line", "color": "#7b3fa0", "path": "M470 40 L500 70 H570 L600 100 V145 L510 235 H470 H600 L650 285 V380", "stops": ["Kashmere Gate", "Lal Qila", "Central Secretariat", "Khan Market", "Lajpat Nagar", "Nehru Place", "Kalkaji Mandir"] },
+      { "line": "magenta", "name": "Magenta Line", "color": "#c2187f", "path": "M470 340 L510 380 H830", "stops": ["Hauz Khas", "Kalkaji Mandir", "Okhla NSIC"] },
+      { "line": "airport", "name": "Airport Express", "color": "#ef7d1a", "path": "M470 130 H330 L210 250 V290", "stops": ["New Delhi", "Dhaula Kuan"] }
+    ],
+    "places": {
+      "Pul Bangash": [220, 40, "below"], "Tis Hazari": [345, 40, "below"], "Kashmere Gate": [470, 40, "upper"], "Shastri Park": [810, 40, "below"], "Shahdara": [930, 40, "below"], "Lal Qila": [600, 110, "right"],
+      "Chandni Chowk": [470, 85, "left"], "New Delhi": [470, 130, "right"], "Rajiv Chowk": [470, 180, "upper"], "Central Secretariat": [470, 235, "left"], "AIIMS": [470, 290, "left"], "Hauz Khas": [470, 340, "right"],
+      "Malviya Nagar": [380, 380, "below"], "Saket": [260, 380, "below"], "Qutub Minar": [130, 380, "below"],
+      "Karol Bagh": [110, 180, "below"], "Jhandewalan": [225, 180, "above"], "Indraprastha": [670, 180, "below"], "Laxmi Nagar": [824, 140, "above"], "Nirman Vihar": [945, 140, "above"], "Mayur Vihar": [870, 220, "below"],
+      "Khan Market": [548, 235, "below"], "Lajpat Nagar": [650, 290, "right"], "Nehru Place": [650, 335, "right"], "Kalkaji Mandir": [650, 380, "below"], "Okhla NSIC": [830, 380, "below"],
+      "Dhaula Kuan": [210, 290, "left"]
+    }
+  }
+}

@@ -5,7 +5,7 @@ import { chhatri, crest, lathe, onion } from './holy/Parts';
 import type { Landmark } from './Landmarks';
 import { arches, at, bench, bollards, DARK_RED, dome, hall, kiosk, MARBLE, precinct, RED, sanctum, SAND, SHADOW, stairs, WHITE, type Style } from './Shapes';
 
-function battlements(kit: Kit, x0: number, z0: number, x1: number, z1: number, y: number, style: Style): void {
+export function battlements(kit: Kit, x0: number, z0: number, x1: number, z1: number, y: number, style: Style): void {
   const alongX = x1 - x0 > z1 - z0, from = alongX ? x0 : z0, to = alongX ? x1 : z1;
   for (let v = from + 0.4; v < to - 0.7; v += 1.9) {
     if (alongX) kit.boxAt(v, z0, v + 0.95, z1, y, 0.7, style);
@@ -103,33 +103,6 @@ function crescent(kit: Kit, cx: number, cz: number, r0: number, r1: number, from
 
 /** The sights of Delhi, each simplified to the shape people know it by. */
 export const MONUMENTS: Record<string, Landmark> = {
-  redFort: {
-    size: [66, 100],
-    draw(kit, { at: [x, z] }, { min, max }) {
-      // The Lahori Gate looks west down Chandni Chowk, the Delhi Gate south.
-      rampart(kit, min, max, 6.2, RED, [{ side: 'w', at: z, half: 5 }, { side: 's', at: x, half: 5 }]);
-      gatehouse(kit, min[0] + 1, z, 5, 9.4, RED, 'x');
-      gatehouse(kit, x, max[1] - 1, 5, 9, RED, 'z');
-      for (const [tx, tz] of [[min[0] + 1, min[1] + 1], [max[0] - 1, min[1] + 1], [min[0] + 1, max[1] - 1], [max[0] - 1, max[1] - 1]] as Pair[]) {
-        kit.begin(tx, tz);
-        const id = kit.occluderId(), stone: Style = { color: RED, surface: 'brick', id, outline: true };
-        kit.m.cylinder(at(tx, 0, tz), 2.6, 2.3, 7.4, 8, { ...stone, grounding: 0.4, top: { color: SAND } });
-        kiosk(kit, tx, 7.4, tz, 1.4, stone, { color: MARBLE, id, outline: true });
-        kit.physics.addCylinder(at(tx, 3.7, tz), 3.7, 2.4, { occluderId: id });
-      }
-      // The halls of audience: red at the front, marble by the river.
-      for (const [hx, hz, w, d, color] of [[x + 2, z, 16, 9, RED], [max[0] - 11, z - 14, 9, 12, MARBLE], [max[0] - 11, z + 10, 9, 9, MARBLE]] as const) {
-        kit.begin(hx, hz);
-        const id = kit.occluderId(), s: Style = { color, surface: 'plaster', id, outline: true };
-        kit.boxAt(hx - w / 2 - 1, hz - d / 2 - 1, hx + w / 2 + 1, hz + d / 2 + 1, 0, 0.3, { color: SAND, surface: 'kerb', id });
-        kit.boxAt(hx - w / 2, hz - d / 2, hx + w / 2, hz + d / 2, 0.3, 4, { ...s, top: { color: SAND, surface: 'paving' } });
-        arches(kit, hx - w / 2, hz - d / 2, hx + w / 2, hz + d / 2, 0.3, 3.1, 2.2, id);
-        for (const a of [-1, 1]) for (const b of [-1, 1]) kiosk(kit, hx + a * (w / 2 - 0.9), 4.3, hz + b * (d / 2 - 0.9), 0.8, s, { color: MARBLE, id, outline: true });
-        kit.solid(hx - w / 2, hz - d / 2, hx + w / 2, hz + d / 2, 0, 5.4, id);
-      }
-      kit.m.slab(min[0] + 3, z - 2, x - 7, z + 2, 0.02, { color: '#b98f72', surface: 'paving' });
-    },
-  },
   jamaMasjid: {
     size: [32, 32],
     draw(kit, { at: [x, z] }, { min: [x0, z0], max: [x1, z1] }) {
@@ -219,61 +192,6 @@ export const MONUMENTS: Record<string, Landmark> = {
         kit.lamps.push({ position: at(x + 5, 2.5, z + s * 5.5), radius: 8, color: '#ffd9a0', from: 0 });
         kit.halos.push({ position: at(x + 3.4, 4, z + s * 5.2), size: 70, color: '#ffcf8a', opacity: 0.35, with: 'lamps' });
       }
-    },
-  },
-  bhavan: {
-    size: [34, 64],
-    draw(kit, { at: [x, z] }, { min: [x0, z0], max: [x1, z1] }) {
-      kit.begin(x, z);
-      const id = kit.occluderId(), cream: Style = { color: '#e6cfa2', surface: 'plaster', id, outline: true }, red: Style = { color: '#b5634a', surface: 'plaster', id, outline: true };
-      kit.boxAt(x0, z0, x1 - 8, z1, 0, 2, { ...red, grounding: 0.4 });
-      kit.boxAt(x0 + 1, z0 + 1, x1 - 9, z1 - 1, 2, 5.6, { ...cream, top: { color: SAND, surface: 'paving' } });
-      arches(kit, x0 + 1, z0 + 1, x1 - 9, z1 - 1, 2.3, 4, 2.8, id, '#5f5a66');
-      kit.solid(x0, z0, x1 - 8, z1, 0, 8, id);
-      // Columns and wide steps in the middle, towards Kartavya Path.
-      for (let i = 0; i < 7; i++) kit.boxAt(x1 - 8 + i * 0.7, z - 10, x1 - 7.3 + i * 0.7, z + 10, 0, 1.75 - i * 0.25, { color: i % 2 ? '#d9c49a' : '#c9b184', surface: 'kerb', id });
-      for (let dz = -9; dz <= 9; dz += 2) kit.m.cylinder(at(x1 - 8.3, 1.9, z + dz), 0.42, 0.36, 5.4, 8, cream);
-      kit.boxAt(x1 - 9.4, z - 10, x1 - 7.6, z + 10, 7.3, 0.8, cream);
-      kit.solid(x1 - 8, z - 10, x1 - 6, z + 10, 0, 1.6);
-      kit.m.cylinder(at(x - 3, 7.6, z), 6, 6, 2.4, 16, cream);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        kit.m.cylinder(at(x - 3 + Math.sin(a) * 5.9, 7.9, z + Math.cos(a) * 5.9), 0.3, 0.3, 1.8, 5, { color: '#7d6a5a', id });
-      }
-      dome(kit, x - 3, 10, z, 5.4, { color: '#4f7f78', surface: 'tiles', id, outline: true }, 1, null);
-      for (const dz of [-24, 24]) kiosk(kit, x - 3, 7.6, z + dz, 1.9, cream, { color: '#4f7f78', id, outline: true });
-    },
-  },
-  secretariat: {
-    size: [42, 26],
-    draw(kit, { at: [x, z] }, { min: [x0, z0], max: [x1, z1] }) {
-      kit.begin(x, z);
-      const id = kit.occluderId(), cream: Style = { color: '#dfc396', surface: 'plaster', id, outline: true }, red: Style = { color: '#b5634a', surface: 'plaster', id, outline: true };
-      kit.boxAt(x0, z0, x1, z1, 0, 1.8, { ...red, grounding: 0.4 });
-      kit.boxAt(x0 + 0.5, z0 + 0.5, x1 - 0.5, z1 - 0.5, 1.8, 5, { ...cream, top: { color: SAND, surface: 'paving' } });
-      arches(kit, x0 + 0.5, z0 + 0.5, x1 - 0.5, z1 - 0.5, 2.1, 3.6, 2.7, id, '#5f5a66');
-      kit.m.cylinder(at(x, 6.8, z), 3, 3, 1.4, 12, cream);
-      dome(kit, x, 8.2, z, 2.8, cream);
-      for (const dx of [-16, 16]) kiosk(kit, x + dx, 6.8, z, 1.5, cream, red);
-      kit.solid(x0, z0, x1, z1, 0, 8, id);
-    },
-  },
-  parliament: {
-    size: [34, 34],
-    draw(kit, { at: [x, z] }) {
-      kit.begin(x, z);
-      const id = kit.occluderId(), cream: Style = { color: '#e2c79a', surface: 'plaster', id, outline: true }, red: Style = { color: '#b5634a', surface: 'plaster', id, outline: true }, r = 16;
-      kit.m.cylinder(at(x, 0, z), r, r, 1.5, 32, { ...red, grounding: 0.4, top: { color: SAND } });
-      kit.m.cylinder(at(x, 1.5, z), r - 1.6, r - 1.6, 4.3, 32, { color: '#8d7860', id });
-      // The ring of columns everyone knows.
-      for (let i = 0; i < 48; i++) {
-        const a = (i / 48) * Math.PI * 2;
-        kit.m.cylinder(at(x + Math.sin(a) * (r - 0.7), 1.5, z + Math.cos(a) * (r - 0.7)), 0.34, 0.3, 4.3, 6, cream);
-      }
-      kit.m.cylinder(at(x, 5.8, z), r - 0.1, r - 0.1, 0.9, 32, { ...cream, top: { color: SAND } });
-      kit.m.cylinder(at(x, 6.7, z), r - 4, r - 4, 1.3, 32, { ...cream, top: { color: '#c9b184' } });
-      dome(kit, x, 8, z, 4.2, cream, 0.55, null);
-      kit.physics.addCylinder(at(x, 4, z), 4, r, { occluderId: id });
     },
   },
   humayun: { size: [44, 44], draw: (kit, { at: [x, z] }) => garden(kit, x, z, 22, () => tomb(kit, x, z, 9, RED, MARBLE)) },

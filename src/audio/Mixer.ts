@@ -72,7 +72,11 @@ export class Mixer {
     limit.attack.value = 0.003;
     limit.release.value = 0.16;
     this.master.connect(limit);
-    limit.connect(ctx.destination);
+    // The first instant of a blast gets past it, so there is room left above.
+    const room = ctx.createGain();
+    room.gain.value = 0.78;
+    limit.connect(room);
+    room.connect(ctx.destination);
     this.channels = Object.fromEntries((Object.keys(CHANNELS) as Channel[]).map((c) => {
       const direct = ctx.createGain(), scene = ctx.createGain();
       scene.connect(direct);

@@ -1,11 +1,13 @@
 import { readBindings, standardBindings, type Bindings } from '../core/Bindings';
+import { TONGUES, type Tongue } from '../core/Tongue';
+import { FESTIVAL_CHOICES, type FestivalChoice } from '../world/Festivals';
 import { upgrade, type Migrations, type Shelf } from './Save';
 
 export const SETTINGS_VERSION = 2;
 const KEY = 'monsoon-mile.settings';
 
 /** Every sound belongs to one of these, and each has its own slider. */
-export const CHANNELS = { vehicles: 'Engines and tyres', weather: 'Rain and thunder', effects: 'Effects', sirens: 'Sirens', radio: 'Radio', voices: 'Voices' } as const;
+export const CHANNELS = { vehicles: 'Engines and tyres', weather: 'Rain and thunder', effects: 'Effects', sirens: 'Sirens', radio: 'Radio', voices: 'Voices', places: 'Streets and holy places' } as const;
 export type Channel = keyof typeof CHANNELS;
 export const TEXT_SIZES = { normal: 1, large: 1.2, largest: 1.4 } as const;
 export type TextSize = keyof typeof TEXT_SIZES;
@@ -21,6 +23,9 @@ export interface SettingsData {
   flashes: boolean;
   subtitles: boolean;
   text: TextSize;
+  language: Tongue;
+  /** What Delhi celebrates: whatever the calendar says, or the same every day. */
+  festivals: FestivalChoice;
   /** Marks and gauges in colours that stay apart for colour-blind eyes. */
   safeColors: boolean;
   aimAssist: boolean;
@@ -36,8 +41,8 @@ export interface SettingsData {
 }
 
 export const standardSettings = (): SettingsData => ({
-  version: SETTINGS_VERSION, master: 0.8, volume: { vehicles: 0.7, weather: 0.7, effects: 0.8, sirens: 0.6, radio: 0.6, voices: 0.7 },
-  shake: true, flashes: true, subtitles: true, text: 'normal', safeColors: false, aimAssist: false, hints: true, graphics: 'auto', slow: false, station: 1, bindings: standardBindings(),
+  version: SETTINGS_VERSION, master: 0.8, volume: { vehicles: 0.7, weather: 0.7, effects: 0.8, sirens: 0.6, radio: 0.6, voices: 0.7, places: 0.7 },
+  shake: true, flashes: true, subtitles: true, text: 'normal', language: 'en', festivals: 'auto', safeColors: false, aimAssist: false, hints: true, graphics: 'auto', slow: false, station: 1, bindings: standardBindings(),
 });
 
 const MIGRATIONS: Migrations = {
@@ -55,6 +60,8 @@ export function readSettings(raw: unknown): SettingsData {
     shake: yes('shake'), flashes: yes('flashes'), subtitles: yes('subtitles'), safeColors: yes('safeColors'), aimAssist: yes('aimAssist'), hints: yes('hints'), slow: yes('slow'),
     graphics: GRAPHICS.find((g) => g === s['graphics']) ?? base.graphics,
     text: typeof s['text'] === 'string' && Object.hasOwn(TEXT_SIZES, s['text']) ? (s['text'] as TextSize) : base.text,
+    language: typeof s['language'] === 'string' && Object.hasOwn(TONGUES, s['language']) ? (s['language'] as Tongue) : base.language,
+    festivals: FESTIVAL_CHOICES.find((f) => f === s['festivals']) ?? base.festivals,
     station: Number.isInteger(s['station']) && (s['station'] as number) >= 0 && (s['station'] as number) < 16 ? (s['station'] as number) : base.station,
     bindings: readBindings(s['bindings']),
   };

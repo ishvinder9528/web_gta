@@ -46,6 +46,8 @@ type Level = keyof typeof data.levels;
 export class Sky {
   hour: number;
   weather: WeatherId;
+  /** Whole days gone by since she arrived. */
+  day = 0;
   /** Stops both the clock and the weather. */
   held = false;
   /** How wet the ground is. It follows the rain, quickly up and slowly down. */
@@ -106,15 +108,22 @@ export class Sky {
     this.flash = Math.max(0, this.flash - dt / data.storm.flashSeconds);
     if (this.weather === 'storm') this.thunder(dt);
     if (this.held) return;
-    this.hour = (this.hour + (dt / DAY) * 24) % 24;
+    this.forward((dt / DAY) * 24);
     this.changeIn -= dt;
     if (this.changeIn <= 0) this.turn(this.pick(w.next));
   }
 
   /** Lets some hours go by at once, and the weather with them. */
   pass(hours: number): void {
-    this.hour = (this.hour + hours) % 24;
+    this.forward(hours);
     this.turn(this.pick(data.weather[this.weather].next), true);
+  }
+
+  /** Moves the clock on and leaves the weather alone. */
+  forward(hours: number): void {
+    this.hour += hours;
+    this.day += Math.floor(this.hour / 24);
+    this.hour %= 24;
   }
 
   get conditions(): Conditions {

@@ -1,6 +1,7 @@
 import { doorAt } from '../world/Kit';
 import { USE, type GroundMap } from '../world/town/GroundMap';
 import type { TownPlan } from '../world/town/PlotPlanner';
+import { DECK, type FootBridge } from '../world/town/FootBridge';
 import { hasCrossing } from '../world/town/RoadPainter';
 import { offset, pointAt, type Junction, type RoadEdge, type RoadGraph } from '../world/town/RoadGraph';
 
@@ -46,7 +47,7 @@ export class PavementGraph {
   readonly shelters: Shelter[] = [];
   private readonly cells = new Map<string, Stop[]>();
 
-  constructor(private readonly roads: RoadGraph, private readonly map: GroundMap, plan: TownPlan) {
+  constructor(private readonly roads: RoadGraph, private readonly map: GroundMap, plan: TownPlan, private readonly bridges: readonly FootBridge[] = []) {
     // The ends of both sides of every road, by junction and arm.
     const ends = new Map<Junction, { left: Stop; right: Stop }[]>(roads.junctions.map((j) => [j, []]));
     for (const edge of roads.edges) this.addSides(edge, ends);
@@ -58,6 +59,7 @@ export class PavementGraph {
         this.shelters.push({ stop: door, x: b.min[0] + (b.max[0] - b.min[0]) * share, z: b.max[1] + 0.8 });
       }
     }
+    for (const b of bridges) this.addBridge(b);
     this.dropLoose();
   }
 
@@ -97,6 +99,13 @@ export class PavementGraph {
 
   /** Height of the ground, on a road or a pavement. `deck` is the height of the bridge, if on one. */
   heightAt(x: number, z: number, deck: number): number {
+    const up = deck > DECK - 1;
+    for (const b of this.bridges) {
+      if (Math.abs(b.at[0] - x) > 20 || Math.abs(b.at[1] - z) > 20) continue;
+      const high = b.heightAt(x, z, up);
+      if (high) return Math.max(ROAD, high);
+    }
+    if (up) deck = 0;
     return deck + (this.map.useAt(x, z) === USE.pavement ? KERB : ROAD);
   }
 
@@ -135,6 +144,25 @@ export class PavementGraph {
       }
     }
     return null;
+  }
+
+  /** Over a foot over bridge and down the other side. Its stops are not among those found by `near`, which knows nothing of height. */
+  private addBridge(b: FootBridge): void {
+    const way = b.way.map(({ x, y, z }): Stop => ({ id: this.stops.length + 1e5, x, y, z, links: [], door: false }));
+    const ends = [way[0], way[3]].map((s) => (s ? this.nearest(s.x, s.z) : null));
+    way.forEach((s, i) => {
+      s.id = this.stops.length;
+      this.stops.push(s);
+      const before = way[i - 1];
+      if (before) this.join(before, s);
+      // It is further than it looks, but safer, and some people think of their mothers.
+      for (const l of s.links) l.length *= 0.45;
+      for (const l of before?.links ?? []) if (l.to === s) l.length *= 0.45;
+    });
+    [way[0], way[3]].forEach((s, i) => {
+      const end = ends[i];
+      if (s && end) this.join(s, end);
+    });
   }
 
   private add(x: number, y: number, z: number, door = false): Stop {

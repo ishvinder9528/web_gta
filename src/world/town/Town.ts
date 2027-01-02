@@ -11,14 +11,18 @@ import { inside, Kit, type Pair, type Rect, type Triple } from '../Kit';
 import { GroundMap, USE } from './GroundMap';
 import { drawStall } from './Bazaar';
 import { drawClutter } from './Clutter';
+import { buildBusStops, buildGrounds } from './BusStops';
 import { dressBuilding } from './Facades';
 import { AFLOAT, BOARDED, drawLandmark, landmarkArea, type LandmarkData } from './Landmarks';
 import { buildHome } from './Homes';
+import { buildMetro } from './Metro';
+import { buildTheatres } from './Cinema';
+import { buildFootBridges } from './FootBridge';
 import { hangWires } from './Overhead';
-import { DISTRICTS, heightLimit, planTown, type Plot, type TownPlan } from './PlotPlanner';
+import { DISTRICTS, heightLimit, planTown, sightLimit, type Plot, type TownPlan } from './PlotPlanner';
 import { RoadGraph, offset, pointAt, type RoadData } from './RoadGraph';
 import { CROSSING_LENGTH, hasSignals, paintRoads, wearRoads } from './RoadPainter';
-import { planStalls } from './StallPlanner';
+import { planStalls, stallArea } from './StallPlanner';
 
 interface LandPatch extends Rect {
   surface: Surface;
@@ -138,13 +142,18 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
   for (const r of data.clear ?? []) map.mark(r, USE.reserved);
   // What is added to a plain city has dice of its own, so the plain one never changes.
   const { look } = CITY, dice = new Rng(data.seed + 31);
+  if (look) map.sights.push(...data.landmarks.filter((l) => look.crowds.at[l.kind]).map(landmarkArea));
+  if (look) for (const l of data.landmarks) if (l.holy) openWay(map, landmarkArea(l));
+  const extras = look ? { stations: buildMetro(kit, map), busStops: buildBusStops(kit, roads, map), grounds: buildGrounds(kit, map, dice), footBridges: buildFootBridges(kit, roads, map) } : {};
+  const pictures = look ? buildTheatres(kit, map) : null;
   const stalls = look ? planStalls(roads, map, (x, z) => {
     const d = placeAt(x, z);
     return d ? { id: d.id, name: d.name, style: d.style ?? d.id } : null;
   }, look, dice) : [];
   const plan = planTown(roads, map, districtAt, new Rng(data.seed + 7), data.inland ? data.bounds : data.play);
   plan.stalls.push(...stalls);
-  for (const plot of plan.plots) raise(kit, plot, look ? { dice, room: heightLimit(map, plot) } : null);
+  plan.folk.push(...pictures?.folk ?? []);
+  for (const plot of plan.plots) raise(kit, plot, look ? { dice, room: Math.min(heightLimit(map, plot), sightLimit(map, plot)) } : null);
   for (const s of stalls) {
     plan.folk.push(...drawStall(kit, s, dice));
     if (s.kind === 'peepal') plan.trees.push({ at: s.at, kind: 'rainTree', wet: false });
@@ -153,6 +162,12 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
     wearRoads(kit, roads, new Rng(data.seed + 37));
     hangWires(kit, roads, map, districtAt, look, new Rng(data.seed + 41));
   }
+  // No garden wall across the front of a stall.
+  const counters = stalls.map((t): Rect => {
+    const { min, max } = stallArea(t), [fx, fz] = t.front;
+    return { min: [min[0] + Math.min(0, fx) * 1.6, min[1] + Math.min(0, fz) * 1.6], max: [max[0] + Math.max(0, fx) * 1.6, max[1] + Math.max(0, fz) * 1.6] };
+  });
+  plan.walls = plan.walls.filter((w) => !counters.some((c) => w.min[0] < c.max[0] && w.max[0] > c.min[0] && w.min[1] < c.max[1] && w.max[1] > c.min[1]));
   for (const w of plan.walls) kit.wall(w, 0.8, kit.rng.pick(['#c98a5a', '#b9a78a', '#8fa79a']));
   for (const c of plan.clutter) drawClutter(kit, c.kind, c.at);
   lightStreets(kit, roads, map, districtAt);
@@ -188,8 +203,24 @@ export function buildTown(physics: PhysicsWorld, data: TownData = TOWN): Town {
     surfaceAt: (x, z) => map.surfaceAt(x, z),
     raisedAt: (x, z) => ramps.some((r) => inside(r, x, z)),
     placeAt: (x, z) => placeAt(x, z)?.name ?? null,
-    roads, map, plan, bays, streets: { roads, map, plan, lights, holy: data.landmarks.filter((l) => l.holy).map((l) => ({ name: l.name ?? 'Holy place', ...landmarkArea(l) })), sights: sightsOf(data.landmarks) },
+    roads, map, plan, bays, streets: { ...extras, ...(pictures ? { theatres: pictures.theatres } : {}), styleAt: districtAt, roads, map, plan, lights, holy: data.landmarks.filter((l) => l.holy).map((l) => ({ name: l.name ?? 'Holy place', ...landmarkArea(l) })), sights: sightsOf(data.landmarks) },
   };
+}
+
+/** Keeps the shortest way from a holy place to a road free, before anything is planned beside it. */
+function openWay(map: GroundMap, { min: [x0, z0], max: [x1, z1] }: Rect): void {
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, ways = ([[cx, z1, 0, 1], [cx, z0, 0, -1], [x1, cz, 1, 0], [x0, cz, -1, 0]] as const).flatMap(([x, z, dx, dz]) => {
+    for (let d = 0.5; d < 40; d++) {
+      const use = map.useAt(x + dx * d, z + dz * d);
+      if (use >= USE.pavement) return [{ d, x, z, dx, dz }];
+      if (d > 1 && use !== USE.open) return [];
+    }
+    return [];
+  });
+  const [best] = ways.sort((a, b) => a.d - b.d);
+  if (!best) return;
+  const { d, x, z, dx, dz } = best, half = 2.2, ex = x + dx * d, ez = z + dz * d;
+  map.mark({ min: [Math.min(x, ex) - Math.abs(dz) * half, Math.min(z, ez) - Math.abs(dx) * half], max: [Math.max(x, ex) + Math.abs(dz) * half, Math.max(z, ez) + Math.abs(dx) * half] }, USE.reserved);
 }
 
 /** The landmarks that draw a crowd, and who is in it. */

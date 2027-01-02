@@ -5,6 +5,7 @@
   "centre": "#f2f0e4",
   "tank": ["#2c2c36", "#3f4050"],
   "hood": "#f2c22e",
+  "traffic": {"rickshaw": 11, "scooter": 10, "hatch": 7, "saloon": 7, "van": 3, "truck": 2, "minibus": 1.5, "bus": 5, "erickshaw": 6, "cyclerickshaw": 4, "coupe": 0.7},
   "paint": {
     "rickshaw": [
         "#2f8f4a",
@@ -58,55 +59,55 @@
       "gap": [9, 24],
       "wires": true,
       "bunting": true,
-      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "phal", "phal", "phal", "phool", "phool", "phool", "juice", "juice", "bhutta", "bhutta", "akhbar", "nai", "nai", "dhaba", "dhaba", "cycle", "cycle", "cycle", "cycle", "cycle", "cow", "cow", "cow", "cows", "dogs", "dogs", "matka", "peepal"]
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "phal", "phal", "phal", "phool", "phool", "phool", "juice", "juice", "bhutta", "bhutta", "akhbar", "nai", "nai", "dhaba", "dhaba", "cycle", "cycle", "cycle", "cycle", "cycle", "cow", "cow", "cow", "cows", "dogs", "dogs", "matka", "peepal", "posters", "posters", "posters", "momo", "kulfi", "kulfi", "press", "mochi", "std"]
     },
     "east": {
       "gap": [12, 30],
       "wires": true,
       "bunting": true,
-      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "phal", "phal", "phal", "juice", "bhutta", "nai", "dhaba", "dhaba", "cycle", "cycle", "cycle", "cycle", "cow", "cow", "cow", "cows", "dogs", "dogs", "matka", "peepal"]
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "phal", "phal", "phal", "juice", "bhutta", "nai", "dhaba", "dhaba", "cycle", "cycle", "cycle", "cycle", "cow", "cow", "cow", "cows", "dogs", "dogs", "matka", "peepal", "posters", "posters", "posters", "momo", "momo", "press", "press", "mochi", "doodh", "std"]
     },
     "village": {
       "gap": [14, 34],
       "wires": true,
       "bunting": false,
-      "kinds": ["tapri", "tapri", "tapri", "tapri", "paan", "phal", "phal", "dhaba", "dhaba", "nai", "bhutta", "cow", "cow", "cow", "cow", "cows", "cows", "cows", "dogs", "dogs", "matka", "peepal", "peepal", "cycle", "post"]
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "paan", "phal", "phal", "dhaba", "dhaba", "nai", "bhutta", "cow", "cow", "cow", "cow", "cows", "cows", "cows", "dogs", "dogs", "matka", "peepal", "peepal", "cycle", "post", "posters", "press", "mochi", "doodh"]
     },
     "centre": {
       "gap": [18, 40],
       "wires": false,
       "bunting": false,
-      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "juice", "juice", "bhutta", "akhbar", "akhbar", "phool", "metro", "metro", "barricade", "post", "cycle", "dogs", "cow"]
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "tapri", "paan", "paan", "golgappe", "golgappe", "golgappe", "phal", "juice", "juice", "bhutta", "akhbar", "akhbar", "phool", "metro", "metro", "barricade", "post", "cycle", "dogs", "cow", "posters", "posters", "posters", "momo", "momo", "momo", "kulfi", "std", "doodh"]
     },
     "colony": {
       "gap": [18, 42],
       "wires": true,
       "bunting": false,
-      "kinds": ["tapri", "tapri", "tapri", "tapri", "phal", "phal", "phal", "phal", "golgappe", "golgappe", "phool", "paan", "bhutta", "akhbar", "nai", "metro", "post", "peepal", "cow", "cow", "dogs", "dogs", "matka", "cycle"]
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "phal", "phal", "phal", "phal", "golgappe", "golgappe", "phool", "paan", "bhutta", "akhbar", "nai", "metro", "post", "peepal", "cow", "cow", "dogs", "dogs", "matka", "cycle", "posters", "posters", "momo", "momo", "press", "press", "mochi", "doodh", "doodh"]
     },
     "lutyens": {
       "gap": [34, 70],
       "wires": false,
       "bunting": false,
-      "kinds": ["tapri", "tapri", "bhutta", "bhutta", "golgappe", "matka", "post", "barricade", "barricade", "peepal", "metro", "phal", "dogs"]
+      "kinds": ["tapri", "tapri", "bhutta", "bhutta", "golgappe", "matka", "post", "barricade", "barricade", "peepal", "metro", "phal", "dogs", "kulfi", "doodh"]
     },
     "lawn": {
       "gap": [16, 34],
       "wires": false,
       "bunting": false,
-      "kinds": ["golgappe", "golgappe", "golgappe", "bhutta", "bhutta", "bhutta", "tapri", "tapri", "juice", "phal", "barricade", "dogs"]
+      "kinds": ["golgappe", "golgappe", "golgappe", "bhutta", "bhutta", "bhutta", "tapri", "tapri", "juice", "phal", "barricade", "dogs", "kulfi", "kulfi", "momo"]
     },
     "ridge": {
       "gap": [34, 70],
       "wires": false,
       "bunting": false,
-      "kinds": ["tapri", "tapri", "bhutta", "cow", "cows", "dogs", "peepal", "dhaba", "post"]
+      "kinds": ["tapri", "tapri", "bhutta", "cow", "cows", "dogs", "peepal", "dhaba", "post", "kulfi"]
     },
     "works": {
       "gap": [22, 46],
       "wires": true,
       "bunting": false,
-      "kinds": ["tapri", "tapri", "tapri", "tapri", "dhaba", "dhaba", "dhaba", "paan", "cow", "cows", "dogs", "dogs", "cycle", "matka", "nai"]
+      "kinds": ["tapri", "tapri", "tapri", "tapri", "dhaba", "dhaba", "dhaba", "paan", "cow", "cows", "dogs", "dogs", "cycle", "matka", "nai", "posters", "posters", "std", "mochi", "momo"]
     }
   },
   "names": {

@@ -26,6 +26,8 @@ function at<T>(x: number, z: number, play: (live: LiveTown) => T, parked: Constr
     return play(live);
   } finally {
     for (const v of live.vehicles) physics.world.removeRigidBody(v.body);
+    // Cows are solid, so they must not be left standing where the next walk goes.
+    live.life.bustle?.clear();
     live.player.setActive(false);
   }
 }
@@ -56,6 +58,23 @@ describe('the holy places', () => {
   it('include the gurdwaras and mandirs people know by name', () => {
     for (const name of ['Sis Ganj', 'Bangla Sahib', 'Rakab Ganj', 'Majnu ka Tilla', 'Nanak Piao', 'Moti Bagh', 'Bala Sahib', 'Damdama', 'Mata Sundri', 'Birla', 'Hanuman', 'Jhandewalan', 'Kalkaji', 'Chhatarpur', 'Akshardham', 'ISKCON', 'Gauri Shankar', 'Jama Masjid', 'Lotus', 'Nizamuddin', 'Cathedral']) expect(find(name), name).toBeDefined();
     expect(new Set(HOLY.map(([n]) => n)).size).toBe(HOLY.length);
+  });
+
+  it('are not shut off by a cow: lean on one and it steps aside', () => {
+    at(-290, -222, (live) => {
+      const cow = (): { x: number; z: number } | undefined => live.life.bustle?.animals.all.find((a) => a.kind === 'cow' && a.rest > 5 && a.out === 0);
+      live.run(60, () => cow() !== undefined);
+      const it = cow();
+      if (!it) throw new Error('no cow');
+      const from = { x: it.x, z: it.z };
+      live.player.teleport({ x: it.x + 1.1, y: 0.2, z: it.z });
+      live.run(4, () => {
+        const d = Math.hypot(it.x - live.here.x, it.z - live.here.z) || 1;
+        live.intent = { x: (it.x - live.here.x) / d, z: (it.z - live.here.z) / d, sprint: false, roll: false };
+        return false;
+      });
+      expect(Math.hypot(it.x - from.x, it.z - from.z)).toBeGreaterThan(1);
+    });
   });
 
   it('have no weapons lying about in them', () => {

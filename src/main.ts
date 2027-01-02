@@ -41,6 +41,22 @@ function fillScreen(): void {
   document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => orientation?.lock?.('landscape')).catch(() => undefined);
 }
 
+/** The browser's offer to install, kept until the player asks for it. */
+let offer: (Event & { prompt(): Promise<unknown> }) | null = null;
+addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  offer = e as typeof offer;
+});
+addEventListener('appinstalled', () => { offer = null; });
+
+function install(): { ask: (() => void) | null } | null {
+  if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || (navigator as { standalone?: boolean }).standalone) return null;
+  const made = offer;
+  if (made) return { ask: () => void made.prompt().catch(() => undefined) };
+  // On an iPhone or iPad only the share menu can do it. Newer iPads call themselves Macs, but Macs have no touch screen.
+  return /iPhone|iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? { ask: null } : null;
+}
+
 async function start(): Promise<void> {
   const canvas = document.querySelector<HTMLCanvasElement>('#view');
   const ui = document.querySelector<HTMLElement>('#ui');
@@ -67,12 +83,23 @@ async function start(): Promise<void> {
     const upright = matchMedia('(orientation: portrait)');
     upright.addEventListener('change', () => { if (upright.matches) game.pause(); });
   }
+  game.installer = install;
   document.querySelector('.loading')?.remove();
   addEventListener('pagehide', () => game.saveNow());
   if (import.meta.env.DEV || manual) window.monsoon = game;
 
-  const resize = (): void => game.pipeline.resize(innerWidth, innerHeight, devicePixelRatio);
-  addEventListener('resize', resize);
+  // Measured from the canvas itself. On a phone the window says one thing while the browser's bars slide away or the
+  // phone turns, and the page does another: a picture made for the wrong one is stretched, and its middle is off centre.
+  let size = '';
+  const resize = (): void => {
+    const width = canvas.clientWidth, height = canvas.clientHeight, now = `${width} ${height} ${devicePixelRatio}`;
+    if (width === 0 || height === 0 || now === size) return;
+    size = now;
+    game.pipeline.resize(width, height, devicePixelRatio);
+  };
+  new ResizeObserver(resize).observe(canvas);
+  for (const change of ['resize', 'orientationchange', 'fullscreenchange'] as const) addEventListener(change, resize);
+  visualViewport?.addEventListener('resize', resize);
   resize();
   game.input.attach(window, canvas);
   // Browsers allow no sound before the player has touched something.
@@ -100,6 +127,9 @@ async function start(): Promise<void> {
   // With ?test the script drives frames itself, so every run is repeatable.
   if (!manual) requestAnimationFrame(tick);
 }
+
+// Keeps a copy of the whole game, so that it opens without the internet.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined));
 
 start().catch((error: unknown) => {
   console.error(error);

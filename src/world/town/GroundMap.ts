@@ -14,6 +14,9 @@ export class GroundMap {
   private readonly land: Uint8Array;
   private readonly surface: Uint8Array;
 
+  /** Places people come to look at. Nothing tall is built where it would hide them. */
+  readonly sights: Rect[] = [];
+
   constructor(readonly bounds: Rect) {
     this.width = bounds.max[0] - bounds.min[0];
     this.depth = bounds.max[1] - bounds.min[1];

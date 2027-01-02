@@ -20,6 +20,10 @@
     { "tool": "flare", "rounds": 4, "price": 30 }, { "tool": "smoke", "rounds": 2, "price": 45 }, { "tool": "pistol", "rounds": 16, "price": 40, "first": 220 },
     { "tool": "shotgun", "rounds": 8, "price": 55, "first": 480 }, { "tool": "rifle", "rounds": 24, "price": 80, "first": 900 }
   ],
+  "showroom": [
+    { "model": "cyclerickshaw", "price": 150, "note": "No petrol. You are the petrol." }, { "model": "scooter", "price": 380, "note": "Goes between anything." }, { "model": "erickshaw", "price": 420, "note": "Silent, apart from the passengers." },
+    { "model": "rickshaw", "price": 520, "note": "The meter is for show." }, { "model": "hatch", "price": 1100, "note": "Small outside. Also small inside." }, { "model": "saloon", "price": 1500, "note": "Smells of somebody's important uncle." }, { "model": "coupe", "price": 2900, "note": "Quick, low, and terrified of speed breakers." }
+  ],
   "rest": { "hours": 8 },
   "list": [
     { "id": "terminal-garage", "kind": "garage", "name": "Ghat Motors", "at": [-236, 320] },

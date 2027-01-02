@@ -17,13 +17,15 @@ import type { Light } from './Signals';
 import type { StreetLife } from './StreetLife';
 import type { Visitor } from './Visitors';
 
-const PERSON_IDS = 60000, GUEST_IDS = 60900, RIDER_IDS = 60500, EMOTE_IDS = 61000, FOLK_IDS = 61200, VISITOR_IDS = 61300;
+const PERSON_IDS = 60000, GUEST_IDS = 60900, RIDER_IDS = 60500, EMOTE_IDS = 61000, FOLK_IDS = 61200, VISITOR_IDS = 61300, ACTOR_IDS = 62400;
 const MOST_LAYERS = 5;
 const MOST_EMOTES = 64;
 const MOST_GUESTS = 8;
 /** People at the stalls in view at once. */
 const MOST_FOLK = 70;
 const MOST_VISITORS = 260;
+/** Everyone in the parade and a wedding besides. */
+const MOST_ACTORS = 120;
 /** Further than this from the middle of the view is off screen. */
 const REACH = 42;
 const LIGHTS: Record<Light, { color: string; lamp: number }> = { red: { color: '#ff5a4a', lamp: 0 }, amber: { color: '#ffb84a', lamp: 1 }, green: { color: '#5af0a0', lamp: 2 } };
@@ -52,7 +54,7 @@ export class StreetView {
     const { people } = life.people, { shared, scene, instancedSurface } = pipeline, seats = life.traffic.cars.length + life.police.units.length;
     this.directions = people.map(() => 0);
     this.folk = life.streets.plan.folk.map((f) => ({ ...f, wears: outfitNamed(f.outfit) }));
-    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK + MOST_VISITORS) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
+    this.crowd = new SpriteBatch((people.length + seats + MOST_GUESTS * 2 + MOST_FOLK + MOST_VISITORS + MOST_ACTORS) * MOST_LAYERS, this.art.atlas, outfitPalette(), shared, 0.55, false);
     this.emotes = new SpriteBatch(MOST_EMOTES, this.bubbles.atlas, [EMOTE_COLORS], shared, 3, false);
     this.addSprites(scene, this.crowd, true);
     this.addSprites(scene, this.emotes, false);
@@ -89,6 +91,11 @@ export class StreetView {
       if (!seen(v.x, v.z)) continue;
       const { clip, index } = visitorPose(v, time);
       this.person({ x: lerp(v.px, v.x, alpha), y: lerp(v.py, v.y, alpha), z: lerp(v.pz, v.z, alpha) }, v.outfit, clip, index, facing(0, v.heading), !v.indoors && this.life.people.rain > 0.1 + v.phase * 0.08, VISITOR_IDS + visiting++);
+    }
+    let playing = 0;
+    for (const a of this.life.bustle?.actors ?? []) {
+      if (playing >= MOST_ACTORS || a.hollow || !seen(a.x, a.z)) continue;
+      this.person({ x: lerp(a.px, a.x, alpha), y: lerp(a.py, a.y, alpha) + a.up, z: lerp(a.pz, a.z, alpha) }, a.outfit, a.clip, Math.floor((a.beat - Math.floor(a.beat)) * PEOPLE_CLIPS[a.clip]), facing(0, a.heading), raining && !a.holds, ACTOR_IDS + playing++);
     }
     for (const view of this.views) {
       const car = this.life.traffic.carOf(view.vehicle), { seat } = view.vehicle.spec;

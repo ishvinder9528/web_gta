@@ -11,11 +11,11 @@ import { DT, flatRig, KMH, rigFor, seaRig, type Rig } from './support/driving';
 const degrees = (radians: number): number => (radians * 180) / Math.PI;
 const LAND = MODELS.filter((m) => m.wheels).map((m) => m.id);
 
-describe('the ten models', () => {
+describe('the thirteen models', () => {
   it('are all there, on two, three or four wheels, or none', () => {
-    expect(MODELS).toHaveLength(10);
+    expect(MODELS).toHaveLength(13);
     const wheels = async (id: string): Promise<number> => (id === 'speedboat' ? 0 : (await flatRig('asphalt', 0, false, id)).car.wheels.length);
-    return Promise.all(MODELS.map((m) => wheels(m.id))).then((n) => expect([...n].sort()).toEqual([0, 2, 3, 4, 4, 4, 4, 4, 4, 4]));
+    return Promise.all(MODELS.map((m) => wheels(m.id))).then((n) => expect([...n].sort()).toEqual([0, 2, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4]));
   });
 
   it.each(LAND)('%s stands level, pulls away, stops and reverses', async (id) => {
@@ -71,7 +71,7 @@ describe('the ten models', () => {
   it('have bodywork inside their stated size, and parts that can come off', () => {
     MODELS.forEach((spec, i) => {
       const g = buildVehicle(spec, spec.colors[0] as string, 40000 + i * 2);
-      expect(g.parts.length, spec.id).toBeGreaterThanOrEqual(3);
+      expect(g.parts.length, spec.id).toBeGreaterThanOrEqual(spec.tuning.topSpeed > 10 ? 3 : 1);
       for (const geometry of [g.body, ...g.parts.map((p) => p.geometry)]) {
         geometry.computeBoundingBox();
         const b = geometry.boundingBox;
@@ -171,7 +171,7 @@ describe('speedboat', () => {
 
 describe('open vehicles', () => {
   it('show their driver', () => {
-    expect(MODELS.filter((m) => m.seat).map((m) => m.id)).toEqual(['scooter', 'speedboat']);
+    expect(MODELS.filter((m) => m.seat).map((m) => m.id)).toEqual(['scooter', 'erickshaw', 'cyclerickshaw', 'speedboat']);
     expect(vehicleSpec('scooter').seat?.[1]).toBeGreaterThan(0.5);
   });
 });

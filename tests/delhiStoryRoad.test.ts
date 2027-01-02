@@ -144,7 +144,7 @@ describe('No Parking', () => {
     bot.wait(40, () => { game.talk.skip(); return game.missions.running === null; });
     expect(game.missions.done.has('no-parking')).toBe(true);
     expect(live.zoya.cash).toBe(before + 1200);
-    expect(game.missions.open).toEqual([]);
+    expect(game.missions.open.map((m) => m.id)).toEqual(['quick-hands', 'before-the-flood', 'missing-groom']);
   });
 
   it('is lost when the car gets away', () => {

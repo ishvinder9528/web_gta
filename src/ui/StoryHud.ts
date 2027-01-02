@@ -1,5 +1,6 @@
 import type { Input } from '../core/Input';
 import type { Vec3 } from '../core/math';
+import { write } from '../core/Tongue';
 import type { Adventure } from '../missions/Adventure';
 import { LESSONS } from '../missions/Lessons';
 import { MARK_COLORS, type MarkColors } from '../missions/MarkColors';
@@ -12,7 +13,6 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string):
   e.className = className;
   return e;
 };
-const write = (e: HTMLElement, text: string): void => { if (e.textContent !== text) e.textContent = text; };
 /** Room kept between the arrow and the edge of the page. */
 const EDGE = { side: 70, top: 120, bottom: 170 };
 /** In the middle it also has to stay clear of the objective and of whoever is talking. */
@@ -106,7 +106,7 @@ export class StoryHud {
   /** An arrow at the edge of the page, once the place itself is out of sight. */
   private aim(from: Vec3): void {
     const mark = this.adventure.marks.find((m) => m.main), at = mark && this.pipeline.over({ x: mark.x, y: mark.y + 1.5, z: mark.z });
-    const w = innerWidth, h = innerHeight, seen = at && at.x > 0 && at.x < w && at.y > 0 && at.y < h;
+    const { width: w, height: h } = this.pipeline.size, seen = at && at.x > 0 && at.x < w && at.y > 0 && at.y < h;
     this.arrow.hidden = !mark || !at || seen === true;
     if (!mark || !at || seen) return;
     const dx = at.x - w / 2, dy = at.y - h / 2;

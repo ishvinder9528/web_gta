@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Input } from '../src/core/Input';
 import { LESSONS } from '../src/missions/Lessons';
-import { read } from '../src/save/Save';
+import { read, VERSION } from '../src/save/Save';
 import { plainRatio } from '../src/render/PixelPipeline';
 import { Playground } from './support/story';
 
@@ -100,7 +100,7 @@ describe('Lessons', () => {
   it('are spared to anyone whose game is older than they are', () => {
     const { taught, pin, ...rest } = play.open().game.snapshot();
     expect([taught, pin]).toEqual([[], null]);
-    expect(read({ ...rest, version: 1 })).toMatchObject({ version: 2, pin: null, taught: LESSONS.map((l) => l.id) });
+    expect(read({ ...rest, version: 1 })).toMatchObject({ version: VERSION, pin: null, taught: LESSONS.map((l) => l.id) });
   });
 });
 

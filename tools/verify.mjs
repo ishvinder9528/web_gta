@@ -1165,10 +1165,13 @@ try {
       g.input.pollGamepad([{ ...at([]), axes: [0, 0, 0, 0] }]);
       g.frame(1 / 60);
     }, [down, axes]);
+    // Backwards past the first line comes to the last, which is the language. The settings are above it.
+    await pad([], [0, 1, 0, 0]);
     await pad([], [0, 1, 0, 0]);
     await pad([0]);
     check('A gamepad moves through the menus', (await text('.menu h2')) === 'Settings');
     await pad([1]);
+    await pad([12]);
     await pad([12]);
     await pad([0]);
     check('And starts the game, naming its own buttons', !(await seen('.menu')) && /Y\s+Get in a vehicle/.test(await text('.controls')));

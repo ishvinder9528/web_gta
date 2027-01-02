@@ -78,6 +78,19 @@ export function heightLimit(map: GroundMap, r: Rect): number {
   return least;
 }
 
+/** The same for the sights: a neighbour may come up to the foot of one, and a little over the wall of its court, but not in front of it. */
+export function sightLimit(map: GroundMap, { min: [x0, z0], max: [x1, z1] }: Rect): number {
+  let least = Infinity;
+  for (const { min: [a0, c0], max: [a1, c1] } of map.sights) {
+    // Seen along the diagonal: walk back from the near corner until the two overlap.
+    const back = Math.max(x0 - a1, z0 - c1);
+    if (back > LOOK || x1 - Math.max(0, back) < a0 || z1 - Math.max(0, back) < c0) continue;
+    least = Math.min(least, (Math.max(0, back) + SIGHT_ALLOWANCE) * RISE_PER_METRE);
+  }
+  return least;
+}
+const SIGHT_ALLOWANCE = 3;
+
 /** Second and third steps of the layout: buildings along the roads, then behind them, then trees. */
 export function planTown(roads: RoadGraph, map: GroundMap, districtAt: (x: number, z: number) => string, rng: Rng, area: Rect): TownPlan {
   const plan: TownPlan = { plots: [], walls: [], trees: [], clutter: [], stalls: [], folk: [] };
@@ -92,7 +105,7 @@ export function planTown(roads: RoadGraph, map: GroundMap, districtAt: (x: numbe
 
   let lastColor = '';
   const build = (r: Rect, recipe: Recipe, shopfront: boolean): boolean => {
-    const room = heightLimit(map, r) - recipe.rise * (recipe.roof === 'gable' ? 0.6 : 1);
+    const room = Math.min(heightLimit(map, r), sightLimit(map, r)) - recipe.rise * (recipe.roof === 'gable' ? 0.6 : 1);
     const [low, high] = recipe.storeys as [number, number];
     const storeys = Math.min(rng.int(low, high), Math.floor(room / recipe.floor));
     if (storeys < (recipe.least ?? 1)) return false;
@@ -187,7 +200,7 @@ export function planTown(roads: RoadGraph, map: GroundMap, districtAt: (x: numbe
     const shallows = kind === 'mangrove' && !map.isLand(x, z) && ([[-3, 0], [3, 0], [0, -3], [0, 3]] as const).some(([a, b]) => map.isLand(x + a, z + b));
     if (shallows ? !map.every(here, 1, (u) => u === USE.water || u === USE.open) : !map.every(here, 1.2, open)) continue;
     // Tall trees keep off the near side of roads, for the same reason as buildings.
-    if (kind !== 'shrub' && heightLimit(map, { min: [x - 1.5, z - 1.5], max: [x + 1.5, z + 1.5] }) < 5) kind = 'shrub';
+    if (kind !== 'shrub' && Math.min(heightLimit(map, { min: [x - 1.5, z - 1.5], max: [x + 1.5, z + 1.5] }), sightLimit(map, { min: [x, z], max: [x, z] })) < 5) kind = 'shrub';
     if (kind === 'shrub' && !map.isLand(x, z)) continue;
     plan.trees.push({ at: [x, z], kind, wet: shallows });
     map.mark({ min: [x - 0.5, z - 0.5], max: [x + 0.5, z + 0.5] }, USE.built);

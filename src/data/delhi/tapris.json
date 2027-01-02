@@ -138,5 +138,71 @@
     "lines": [
       "One wish. You spend it on parking."
     ]
+  },
+  "momo": {
+    "text": "Steamed momos",
+    "price": 60,
+    "mend": 30,
+    "lines": [
+      "The red sauce is not a sauce. It is a dare.",
+      "Eight pieces. You promised to share. You did not.",
+      "Delhi runs on petrol and these."
+    ]
+  },
+  "kulfi": {
+    "text": "Malai kulfi",
+    "price": 30,
+    "mend": 25,
+    "lines": [
+      "It melts faster than you can think. Good.",
+      "Pistachio, cardamom, and one second of silence."
+    ]
+  },
+  "press": {
+    "text": "Get your coat pressed",
+    "price": 15,
+    "mend": 5,
+    "lines": [
+      "Ekdum crease. You could cut a mango with it.",
+      "He asks where the scorch marks came from. You say work."
+    ]
+  },
+  "mochi": {
+    "text": "Get your shoes mended",
+    "price": 20,
+    "mend": 10,
+    "lines": [
+      "New soles. He shakes his head at the old ones.",
+      "He has added a nail. It will last longer than the shoe."
+    ]
+  },
+  "std": {
+    "text": "Make a call",
+    "price": 5,
+    "mend": 0,
+    "lines": [
+      "Nobody picks up. They think you are a bank.",
+      "Your mother asks if you have eaten. You have now.",
+      "The line crackles. Somebody says hello for three minutes."
+    ]
+  },
+  "doodh": {
+    "text": "Cold flavoured milk",
+    "price": 25,
+    "mend": 30,
+    "lines": [
+      "Elaichi. In a glass bottle you must give back.",
+      "He counts the bottles twice. He remembers last time."
+    ]
+  },
+  "posters": {
+    "text": "Read the posters",
+    "price": 0,
+    "mend": 0,
+    "lines": [
+      "Superhit! Third week! The first week was Friday.",
+      "Somebody has drawn a moustache on the heroine. It suits her.",
+      "It says stick no bills. It says so under nine bills."
+    ]
   }
 }

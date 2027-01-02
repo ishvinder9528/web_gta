@@ -1,0 +1,12 @@
+{
+  "every": [3.5, 8],
+  "lasts": 2.6,
+  "near": 11,
+  "passing": ["Kya scene hai?", "Arre yaar!", "Chal na, late ho gaye.", "Bhai, sun na.", "Full bindaas.", "Ekdum mast!", "Scene set hai.", "Kya baat hai!", "Chill maar, yaar.", "Aaj toh garmi hai, boss.", "Metro mein milte hain.", "Panga mat le.", "Jugaad ho jayega.", "Timepass kar rahe hain.", "Kitna bhaav khata hai!", "Momo khaayega?", "Baap re baap!", "Dilli hai, boss."],
+  "road": ["Dekh ke chala!", "Abe, signal hai!", "Hero ban raha hai?", "Race lagani hai kya?", "Side de, bhai!"],
+  "horn": ["Arre, chal na!", "So gaya kya?", "Horn mat baja, yaar!", "Jaldi kar, boss!"],
+  "hit": ["Oye!", "Andha hai kya?", "Pagal hai kya?", "Hadd hai, yaar!", "Arre, dekh ke!"],
+  "fear": ["Bhaago!", "Hawa tight ho gayi!", "Nikal le, bhai!", "Panga ho gaya!"],
+  "stall": ["Garam chai!", "Aao ji, aao!", "Le lo, le lo!", "Sasta aur tikau!", "Bhaiya, chhutta do.", "Ek plate aur?"],
+  "queue": ["House full hai kya?", "Picture superhit hai!", "First day, first show!", "Hero ki entry dekhna!"]
+}

@@ -1,6 +1,7 @@
 import type { Rng } from '../../core/Rng';
 import type { FaceStyle } from '../../render/MeshBuilder';
 import type { Kit, Pair } from '../Kit';
+import { FILMS, paintPoster } from './Posters';
 import { pixels, widthOf } from './Signs';
 import { Spot, type Facing } from './Spot';
 
@@ -464,6 +465,119 @@ export const STALLS = {
       s.box(2.35, 1, 2.47, 1.12, 0, 2.2, { color: STEEL, id: sign });
       s.board('M', 2.41, 1.06, 2, '#c9302c', WHITE, 0.1);
       folk(2.5, 0.2, 'College girl', 0.4);
+    },
+  },
+
+  /** A wall that says no bills may be stuck on it. */
+  posters: {
+    size: [6, 0.8], high: 2.9,
+    draw(s, rng) {
+      const id = s.kit.newId(), way = s.seen ? 1 : -1, first = rng.int(0, FILMS.length - 1), a = s.p(0, 0, 0), b = s.p(way, 0, 0), right = { x: Math.round(b.x - a.x), y: 0, z: Math.round(b.z - a.z) };
+      s.box(-2.9, -0.14, 2.9, 0.14, 0, 2.65, { color: rng.pick(['#c9b48a', '#a8c0b0', '#c99a7a']), surface: 'brick', id, outline: true, grounding: 0.5 });
+      s.box(-3, -0.2, 3, 0.2, 2.65, 0.16, { color: '#e6dcc0', id, outline: true });
+      s.solid(-2.9, -0.14, 2.9, 0.14, 0, 2.8);
+      for (let i = 0; i < 3; i++) {
+        const film = FILMS[(first + i) % FILMS.length];
+        if (film) paintPoster(s.kit, film, { middle: s.p((i - 1) * 1.85 * way, way * 0.16, 1.36 + rng.range(-0.05, 0.05)), right }, 2.2, { id });
+      }
+    },
+  },
+
+  /** Steamers in a tower, and a red sauce that has ended careers. */
+  momo: {
+    size: [2.6, 2], high: 2.6,
+    draw(s, _, folk) {
+      const top = barrow(s, 1.9, 0.9, '#c9302c');
+      for (const u of [-0.5, 0.1]) for (let i = 0; i < 3; i++) s.drum(u, 0, top + i * 0.2, 0.26, 0.26, 0.17, { color: i % 2 ? '#dfe5e4' : STEEL, id: s.kit.newId(), outline: true }, 10);
+      for (const u of [0.55, 0.78]) s.drum(u, 0.15, top, 0.09, 0.08, 0.24, { color: u > 0.6 ? '#f4efe0' : '#c9302c', id: s.kit.newId(), outline: true }, 7);
+      poles(s, 0.9, 0.4, top, 2.5, 2.3);
+      s.sheet(-1.1, -0.6, 1.1, 0.7, 2.55, 2.3, { color: '#f2c22e', id: s.kit.newId(), outline: true });
+      s.board('MOMO', 0, 0.72, 1.85, '#c9302c', WHITE, 0.07);
+      bulb(s, 0, 0.3, 2.05);
+      folk(0, -0.8, 'Vendor', 0);
+      folk(0.5, 0.95, 'College girl', Math.PI, 'talk');
+    },
+  },
+
+  /** Kulfi out of an earthen pot, tied up in red cloth. */
+  kulfi: {
+    size: [2.2, 1.8], high: 2.3,
+    draw(s, _, folk) {
+      const top = barrow(s, 1.5, 0.8, '#3f8fa0'), id = s.kit.newId();
+      s.drum(-0.15, 0, top, 0.3, 0.42, 0.34, { color: '#b5603e', id, outline: true }, 10);
+      s.drum(-0.15, 0, top + 0.34, 0.42, 0.28, 0.26, { color: '#c9302c', id, outline: true }, 10);
+      for (let i = 0; i < 4; i++) s.box(0.32 + i * 0.11, 0.1, 0.38 + i * 0.11, 0.16, top, 0.26, { color: i % 2 ? '#f2dca0' : '#cfe0a8', id: s.kit.newId() });
+      s.board('kulfi', 0, 0.46, 0.2, '#f4efe0', '#c9302c', 0.05);
+      s.box(0.68, -0.03, 0.74, 0.03, top, 1.3, { color: WOOD });
+      s.drum(0.3, 0, top + 1.3, 1, 0.05, 0.35, { color: '#e86a8a', id: s.kit.newId(), outline: true }, 9);
+      folk(-0.1, -0.75, 'Dhoti', 0);
+    },
+  },
+
+  /** The press wala: a coal iron, a blanket, and everybody's shirts. */
+  press: {
+    size: [3, 2], high: 2.4,
+    draw(s, rng, folk) {
+      const id = s.kit.newId();
+      s.box(-1.1, -0.4, 1.1, 0.4, 0, 0.82, { ...wood, id });
+      s.box(-1.15, -0.45, 1.15, 0.45, 0.82, 0.08, { color: '#7a8fb0', id, outline: true });
+      s.solid(-1.15, -0.45, 1.15, 0.45, 0, 0.9);
+      const iron = s.kit.newId();
+      s.box(-0.1, -0.12, 0.26, 0.12, 0.9, 0.16, { color: DARK, id: iron, outline: true });
+      s.box(-0.04, -0.03, 0.2, 0.03, 1.1, 0.06, { color: WOOD, id: iron });
+      for (let i = 0; i < 5; i++) s.box(0.5, -0.3, 1, 0.28, 0.9 + i * 0.07, 0.065, { color: rng.pick(['#f4efe0', '#8fb0d0', '#e8a0a8', '#f2dca0']), id: s.kit.newId(), outline: true });
+      poles(s, 1.25, 0.6, 0, 2.3, 2);
+      s.sheet(-1.4, -0.75, 1.4, 0.8, 2.35, 2.05, { color: '#5f7fa8', id: s.kit.newId(), outline: true });
+      for (let u = -1; u < 0.6; u += 0.45) s.box(u, -0.62, u + 0.36, -0.58, 1.25, 0.75, { color: rng.pick(['#f4efe0', '#c9302c', '#3f8fa0', '#f2c23c']), id: s.kit.newId(), outline: true });
+      folk(0, -0.75, 'Uncle', 0);
+    },
+  },
+
+  /** A cobbler under a black umbrella. He can mend anything but the road. */
+  mochi: {
+    size: [2, 1.6], high: 2.1,
+    draw(s, _, folk) {
+      s.box(-0.9, -0.5, 0.9, 0.5, 0.01, 0.05, { color: '#8f6f4a', id: s.kit.newId(), outline: true });
+      const box = s.kit.newId();
+      s.box(-0.8, 0.05, -0.25, 0.42, 0.06, 0.34, { ...wood, id: box });
+      for (let i = 0; i < 4; i++) s.box(0 + i * 0.22, 0.14, 0.13 + i * 0.22, 0.42, 0.06, 0.12, { color: [DARK, '#7a4a30', '#c9302c', '#4f4a5a'][i] as string, id: s.kit.newId(), outline: true });
+      s.box(-0.03, -0.42, 0.03, -0.36, 0, 1.75, { color: DARK });
+      s.drum(0, -0.39, 1.7, 1.05, 0.05, 0.34, { color: '#2c2c36', id: s.kit.newId(), outline: true }, 8);
+      folk(0.3, -0.15, 'Dhoti', 0);
+    },
+  },
+
+  /** One of the last yellow telephone booths. It sells recharges now. */
+  std: {
+    size: [1.8, 1.8], high: 2.8,
+    draw(s, _, folk) {
+      const id = s.kit.newId(), y: FaceStyle = { color: '#f2c22e', id, outline: true };
+      s.box(-0.7, -0.7, 0.7, 0.5, 0, 0.95, { ...y, grounding: 0.4 });
+      s.box(-0.7, -0.7, 0.7, 0.5, 0.95, 1.1, { color: '#4f7f8f', surface: 'glass', id, outline: true });
+      for (const [u, v] of [[-0.66, 0.46], [0.66, 0.46], [-0.66, -0.66], [0.66, -0.66]] as const) s.box(u - 0.05, v - 0.05, u + 0.05, v + 0.05, 0.95, 1.1, y);
+      s.box(-0.8, -0.8, 0.8, 0.6, 2.05, 0.14, { ...y, top: { color: '#d8a820' } });
+      s.solid(-0.7, -0.7, 0.7, 0.5, 0, 2.2);
+      s.board('STD PCO', 0, 0.62, 2.18, '#c9302c', WHITE, 0.045);
+      s.box(-0.2, 0.5, 0.2, 0.62, 1, 0.4, { color: '#c9302c', id: s.kit.newId(), outline: true });
+      folk(0.2, 0.8, 'Student', Math.PI, 'talk');
+    },
+  },
+
+  /** The milk booth, open before anybody and shut before you get there. */
+  doodh: {
+    size: [3, 2.4], high: 3.1,
+    draw(s, _, folk) {
+      const id = s.kit.newId(), blue: FaceStyle = { color: '#2f6fb0', id, outline: true };
+      s.box(-1.3, -1, 1.3, 0.5, 0, 2.3, { color: WHITE, id, outline: true, grounding: 0.4, top: { color: '#d5d0c2' } });
+      s.solid(-1.3, -1, 1.3, 0.5, 0, 2.3);
+      s.box(-1.32, -1.02, 1.32, 0.52, 0.55, 0.22, blue);
+      s.box(-0.9, 0.5, 0.9, 0.56, 1, 0.9, { color: '#3b3450', id });
+      s.box(-1, 0.5, 1, 0.85, 0.9, 0.09, { ...wood, id });
+      s.sheet(-1.4, 0.4, 1.4, 1.25, 2.25, 1.95, { color: '#2f6fb0', id: s.kit.newId(), outline: true });
+      s.board('DOODH', 0, 0.3, 2.35, '#2f6fb0', WHITE, 0.085);
+      for (const u of [-1, -0.62]) s.box(u, 0.75, u + 0.34, 1.05, 0, 0.3, { color: '#c9302c', id: s.kit.newId(), outline: true });
+      bulb(s, 0.5, 0.7, 1.75, true);
+      folk(0.3, 1.1, 'Saree', Math.PI);
     },
   },
 } satisfies Record<string, Design>;

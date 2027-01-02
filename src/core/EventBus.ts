@@ -1,4 +1,5 @@
 import type { WeatherId } from '../world/Sky';
+import type { SoundName } from '../audio/Mixer';
 import type { ToolId } from '../combat/Arsenal';
 
 export type DamageStage = 'sound' | 'loose' | 'smoking' | 'burning' | 'wreck';
@@ -54,6 +55,11 @@ export interface GameEvents {
   'race:count': { left: number };
   /** Good news or bad in one line. */
   'news': { text: string };
+  /** Something in the street makes itself heard. */
+  'place:noise': { name: SoundName; x: number; z: number };
+  'photo:taken': { name: string };
+  /** A bus has opened its doors at a stop. */
+  'bus:stopped': { x: number; z: number };
   'line:spoken': { who: string; text: string };
   'shot:fired': { x: number; y: number; z: number; by: 'zoya' | 'police'; kind: 'bullet' | 'flare' };
   'shot:landed': { x: number; y: number; z: number; on: 'wall' | 'vehicle' | 'player' | 'person'; by: 'zoya' | 'police' };

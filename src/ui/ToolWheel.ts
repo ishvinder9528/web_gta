@@ -1,3 +1,5 @@
+import { write } from '../core/Tongue';
+
 /** Page pixels from the middle of the wheel to the middle of each tool on it. */
 const RADIUS = 84;
 /** Nearer the middle than this points at nothing, and so does further out than this. */
@@ -71,7 +73,7 @@ export class ToolWheel {
       if (item.count.textContent !== (slot?.count ?? '')) item.count.textContent = slot?.count ?? '';
     });
     const text = this.items[this.at ?? this.held]?.name ?? '';
-    if (this.title.textContent !== text) this.title.textContent = text;
+    write(this.title, text);
   }
 
   /** Lights up whatever is under a finger. */

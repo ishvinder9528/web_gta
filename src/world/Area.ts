@@ -1,3 +1,4 @@
+import type { Ground } from '../ai/Gatherings';
 import type { Vec3 } from '../core/math';
 import { Rng } from '../core/Rng';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -6,7 +7,11 @@ import type { Lamp } from '../render/PixelPipeline';
 import type { Surface } from '../render/shaders/common';
 import type { FloraKind } from './FloraArt';
 import { inside, Kit, type Building, type Halo, type Pair, type Rect, type Stall, type Triple } from './Kit';
+import type { BusStop } from './town/BusStops';
 import type { GroundMap } from './town/GroundMap';
+import type { Theatre } from './town/Cinema';
+import type { FootBridge } from './town/FootBridge';
+import type { Station } from './town/Metro';
 import type { TownPlan } from './town/PlotPlanner';
 import type { Sight } from '../ai/Visitors';
 import type { Holy } from './town/Holy';
@@ -77,6 +82,14 @@ export interface Streets {
   holy: Holy[];
   /** Where crowds gather. */
   sights: Sight[];
+  /** The name of the style of building at a place. */
+  styleAt?(x: number, z: number): string;
+  /** Only where there are any: ways onto a train, bus shelters, and bare ground for cricket. */
+  stations?: Station[];
+  footBridges?: readonly FootBridge[];
+  theatres?: readonly Theatre[];
+  busStops?: BusStop[];
+  grounds?: Ground[];
 }
 
 

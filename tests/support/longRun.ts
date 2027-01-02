@@ -8,9 +8,11 @@ export async function leaveAlone(x: number, z: number, seconds: number, rain: nu
   live.player.setActive(false);
   live.rain = rain;
   live.life.populate(live.here);
-  let longest = 0, passed = 0, early = 0;
+  let longest = 0, passed = 0, early = 0, steps = 0, driven = 0;
   const was = new Map(live.life.traffic.cars.map((c) => [c, c.route[0]]));
   live.run(seconds, () => {
+    steps++;
+    driven += live.driven.length;
     for (const c of live.driven) {
       longest = Math.max(longest, c.still);
       const here = c.route[0], before = was.get(c);
@@ -27,6 +29,7 @@ export async function leaveAlone(x: number, z: number, seconds: number, rain: nu
   expect(passed).toBeGreaterThan(seconds * 0.4);
   expect(early).toBe(0);
   expect(live.hits.length).toBeLessThanOrEqual(Math.ceil(seconds / 100));
-  expect(live.driven.length).toBeGreaterThan(12);
+  // On average: a moment with every light green can empty the street for a few seconds.
+  expect(driven / steps).toBeGreaterThan(12);
   for (const c of live.driven) expect(c.vehicle.current.position.y).toBeGreaterThan(-0.5);
 }

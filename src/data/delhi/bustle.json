@@ -1,0 +1,21 @@
+{
+  "animals": {
+    "cow": { "most": 4, "walk": 0.55, "hurry": 1.5, "rest": [8, 26], "size": 0.62 },
+    "dog": { "most": 5, "walk": 1.3, "hurry": 4.2, "rest": [3, 14], "size": 0.3 },
+    "monkey": { "most": 4, "walk": 1.5, "hurry": 5, "rest": [2, 9], "size": 0.25 }
+  },
+  "near": 62, "gone": 80, "unseen": 40,
+  "monkeys": ["ridge", "lawn", "lutyens"],
+  "wedding": { "every": [70, 170], "pace": 0.75, "from": 15, "to": 23.5, "near": 75 },
+  "cricket": { "near": 60, "rainMost": 0.6, "from": 6, "to": 19.2 },
+  "kites": { "most": 7, "rainMost": 0.35 },
+  "bus": { "queue": 3, "again": 45 },
+  "festivals": {
+    "cycle": ["none", "diwali", "none", "holi", "none", "republic"],
+    "diwali": { "name": "Diwali", "news": "It is Diwali. Every roof has its lights out.", "from": 17.5, "to": 5.5 },
+    "holi": { "name": "Holi", "news": "It is Holi. Nobody is the colour they started.", "from": 7, "to": 17.5 },
+    "republic": { "name": "Republic Day", "news": "It is Republic Day. There is a parade on Kartavya Path.", "from": 7, "to": 17.5 }
+  },
+  "grounds": [[-30, -118], [-150, -62], [120, -330], [-480, -560], [450, -410], [460, -250], [-100, 190], [60, 200], [60, 330], [-550, 400], [-180, 560], [470, 110], [-430, -330], [30, 500]],
+  "parade": { "from": [-112, -82], "to": [-203, -82], "apart": 1.9, "pace": 1.15 }
+}

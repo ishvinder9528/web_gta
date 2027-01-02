@@ -1,6 +1,7 @@
 import type { Rng } from '../../core/Rng';
 import type { BoxStyle, FaceStyle } from '../../render/MeshBuilder';
 import type { Building, Kit } from '../Kit';
+import { FILMS, paintPoster } from './Posters';
 import { pixels, widthOf, writeOn } from './Signs';
 
 const SHOPS = ['mithai', 'kapda', 'dawai', 'mobile', 'saree', 'biryani', 'juice', 'kulfi', 'chaat', 'bijli', 'darzi', 'ghadi', 'chashma', 'joota', 'bartan', 'masala', 'patang', 'kitab', 'paratha', 'lassi', 'jalebi', 'samosa'];
@@ -43,7 +44,14 @@ export function dressBuilding(kit: Kit, b: Building, id: number, room: number, r
   }
   // A wall that faces the street sideways is a wall for hire.
   const side = z1 - z0;
-  if (storeys > 1 && (b.sign || b.awning) && chance(0.4)) {
+  if (storeys > 1 && (b.sign || b.awning) && side > 4.5 && chance(0.22)) {
+    // This Friday's film, and the one it replaces.
+    const high = Math.min(3, floor * 0.95), y = floor * 1.5, n = Math.min(3, Math.floor((side - 1) / (high * 0.7 + 0.25))), first = rng.int(0, FILMS.length - 1);
+    for (let i = 0; i < n; i++) {
+      const film = FILMS[(first + i) % FILMS.length];
+      if (film) paintPoster(kit, film, { middle: { x: x1 + 0.05, y, z: (z0 + z1) / 2 - (i - (n - 1) / 2) * (high * 0.7 + 0.25) }, right: { x: 0, y: 0, z: -1 } }, high, { id });
+    }
+  } else if (storeys > 1 && (b.sign || b.awning) && chance(0.4)) {
     const word = rng.pick(POSTERS), [color, ink] = rng.pick(BOARDS), rows = pixels(word), size = Math.min(0.1, (side - 1.6) / widthOf(rows)), y = floor * (storeys - 1) + floor * 0.5, h = rows.length * size + 0.5, half = widthOf(rows) * size / 2 + 0.35, z = (z0 + z1) / 2;
     if (size > 0.055) {
       kit.boxAt(x1, z - half, x1 + 0.1, z + half, y - h / 2, h, part({ color }));

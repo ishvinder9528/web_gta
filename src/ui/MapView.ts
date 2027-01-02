@@ -1,16 +1,18 @@
 import type { Input } from '../core/Input';
 import { clamp } from '../core/math';
+import { label, tr } from '../core/Tongue';
 import { MARK_COLORS, type MarkColors } from '../missions/MarkColors';
 import type { MarkKind } from '../missions/Stage';
 import type { Streets } from '../world/Area';
 import type { Pair } from '../world/Kit';
+import { landmarkArea } from '../world/town/Landmarks';
 import { TOWN } from '../world/town/Town';
 import { CITY } from '../data/city';
 import { drawHero, drawLantern, drawMark, drawPolice, drawRoute, drawSearches, EDGE, HOLY, INK, paintTown, spanOf } from './MapArt';
 import type { MapState } from './MiniMap';
 
 const KINDS: Partial<Record<MarkKind, string>> = {
-  story: 'Someone with work', goal: 'Where to go now', item: 'Something to collect', pin: 'Your mark', shop: 'Shop', house: 'Safe house', race: 'Race or rival', fare: 'Fare',
+  story: 'Someone with work', goal: 'Where to go now', item: 'Something to collect', pin: 'Your mark', shop: 'Shop', house: 'Safe house', race: 'Race or rival', fare: 'Fare', metro: 'Metro', food: 'Lunch kitchen', cinema: 'Cinema',
 };
 const FONT = 'ui-monospace, Menlo, Consolas, monospace';
 /** Page pixels for each metre, at the closest. */
@@ -19,6 +21,8 @@ const CLOSEST = 7;
 const STILL = 7;
 /** A press this close to a mark means the mark, in page pixels. */
 const SNAP = 17;
+/** Metres a second through town, lights and cows included. */
+const USUAL_SPEED = 11;
 /** Page pixels a second for the cursor, and zoom steps a second. */
 const CURSOR_SPEED = 520, ZOOM_SPEED = 1.6;
 
@@ -55,6 +59,12 @@ export class Frame {
     Object.assign(this, { width, height });
     this.scale = this.least;
     this.settle();
+  }
+
+  /** Changes the size of the sheet, and looks at the same place from as near as before. */
+  resize(width: number, height: number): void {
+    Object.assign(this, { width, height });
+    this.zoom(1);
   }
 
   at(x: number, z: number): Pair {
@@ -114,6 +124,7 @@ export class MapView {
   private state: MapState | null = null;
   /** For keys and gamepads: a place on the sheet, once it has been moved. */
   private cursor: Pair | null = null;
+  private usual = '';
   private readonly fingers = new Map<number, Pair>();
   private strayed = 0;
   private stale = false;
@@ -126,12 +137,12 @@ export class MapView {
     this.root.setAttribute('role', 'dialog');
     this.root.setAttribute('aria-label', `Map of ${CITY.name}`);
     const title = document.createElement('h2'), foot = document.createElement('footer'), buttons = document.createElement('div');
-    title.textContent = CITY.name;
+    label(title, CITY.name);
     this.tally.className = 'tally';
     const button = (text: string, name: string, act: () => void): HTMLButtonElement => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = text;
+      label(b, text);
       b.setAttribute('aria-label', name);
       // Kept out of reach of the keyboard, which has its own keys here: Space would press it as well as mark a place.
       b.tabIndex = -1;
@@ -150,6 +161,13 @@ export class MapView {
     this.listen();
     parent.append(this.root);
     addEventListener('resize', () => { if (this.open) this.measure(); });
+    // The words below take more or less room as the mark comes and goes.
+    new ResizeObserver(() => {
+      const { width, height } = this.canvas.getBoundingClientRect();
+      if (!this.open || height < 1 || (width === this.frame.width && height === this.frame.height)) return;
+      this.frame.resize(width, height);
+      this.draw();
+    }).observe(this.canvas);
   }
 
   show(state: MapState, help: string): void {
@@ -158,7 +176,7 @@ export class MapView {
     this.cursor = null;
     this.fingers.clear();
     this.root.hidden = false;
-    this.help.textContent = help;
+    this.usual = help;
     this.refresh(state);
     this.measure();
   }
@@ -168,7 +186,26 @@ export class MapView {
     this.state = state;
     this.clear.hidden = !state.marks.some((m) => m.kind === 'pin');
     this.list(state);
+    this.tell(state);
     this.stale = true;
+  }
+
+  /** Where the mark is, how far that is by road, and how long it takes. Otherwise, how the map works. */
+  private tell({ marks, route, here }: MapState): void {
+    const pin = marks.find((m) => m.kind === 'pin');
+    this.help.classList.toggle('way', pin !== undefined);
+    if (!pin) {
+      this.help.textContent = tr(this.usual);
+      return;
+    }
+    let long = 0, [x, z] = [here.x, here.z];
+    for (const [nx, nz] of route.length > 0 ? route : [[pin.x, pin.z] as const]) {
+      long += Math.hypot(nx - x, nz - z);
+      [x, z] = [nx, nz];
+    }
+    const sight = TOWN.landmarks.find((l) => l.name && Math.hypot(l.at[0] - pin.x, l.at[1] - pin.z) < 1)?.name, other = marks.find((m) => m !== pin && m.name && Math.hypot(m.x - pin.x, m.z - pin.z) < 1)?.name;
+    const far = long < 950 ? `${Math.round(long / 10) * 10} m` : `${(long / 1000).toFixed(1)} km`;
+    this.help.textContent = tr(`Way to ${sight ?? other ?? 'your mark'}: ${far}, about ${Math.max(1, Math.round(long / USUAL_SPEED / 60))} min by car`);
   }
 
   /** True once, when it was closed from the page. */
@@ -218,8 +255,15 @@ export class MapView {
       return { m, d: Math.hypot(x - px, y - py) };
     }).filter(({ d }) => d < SNAP).sort((a, b) => a.d - b.d)[0]?.m;
     const span = spanOf(), [x, z] = this.frame.under(px, py);
+    // Her own mark on a sight is taken away by another press, like any other.
+    const sight = TOWN.landmarks.find((l) => {
+      if (!l.name) return false;
+      const { min, max } = landmarkArea(l);
+      return x > min[0] && x < max[0] && z > min[1] && z < max[1];
+    });
     if (near?.kind === 'pin') this.pin(null);
     else if (near) this.pin([near.x, near.z]);
+    else if (sight) this.pin(sight.at);
     else if (x >= span.x && z >= span.z && x <= span.x + span.width && z <= span.z + span.depth) this.pin([x, z]);
   }
 
@@ -288,7 +332,7 @@ export class MapView {
         c.setTransform(ratio, 0, 0, ratio, (size / 2) * ratio, (size / 2) * ratio);
         draw(c);
       }
-      li.append(icon, name);
+      li.append(icon, tr(name));
       return li;
     };
     this.legend.replaceChildren(
@@ -358,20 +402,20 @@ export class MapView {
     c.font = `700 ${names}px ${FONT}`;
     for (const { m, p: [x, y] } of [...spots].sort((a, b) => Number(b.m.main) - Number(a.m.main))) {
       if (!m.name || m.kind === 'item') continue;
-      const fit = fitLabel(x, y, c.measureText(m.name).width, names + 4, m.main ? 15 : 12, taken, page);
+      const name = tr(m.name), fit = fitLabel(x, y, c.measureText(name).width, names + 4, m.main ? 15 : 12, taken, page);
       if (!fit) continue;
       taken.push(fit);
-      write(c, m.name, fit.x, fit.y + fit.h / 2, names, INK);
+      write(c, name, fit.x, fit.y + fit.h / 2, names, INK);
     }
     // Sights stand out without a mark, so their names are enough.
     const small = 11 * this.textScale;
     c.font = `700 ${small}px ${FONT}`;
     for (const l of TOWN.landmarks) {
       if (!l.name || scale < 0.75 || TOWN.districts.some((d) => d.name === l.name)) continue;
-      const [x, y] = frame.at(...l.at), w = c.measureText(l.name).width, box: Box = { x: x - w / 2, y: y - small / 2, w, h: small };
+      const [x, y] = frame.at(...l.at), name = tr(l.name), w = c.measureText(name).width, box: Box = { x: x - w / 2, y: y - small / 2, w, h: small };
       if (box.x < page.x || box.x + w > page.x + page.w || taken.some((t) => over(t, box))) continue;
       taken.push(box);
-      write(c, l.name, box.x, y, small, '#bfeee0', 4);
+      write(c, name, box.x, y, small, '#bfeee0', 4);
     }
     // Districts are written large and faint across whatever room is left near their middle.
     const large = Math.max(16, Math.min(26, width / 60)) * this.textScale;
@@ -379,11 +423,11 @@ export class MapView {
       const area = d.areas[0];
       if (!area) continue;
       c.font = `700 ${large}px ${FONT}`;
-      const w = c.measureText(d.name).width, [mx, my] = frame.at((Math.max(area.min[0], span.x) + Math.min(area.max[0], span.x + span.width)) / 2, (Math.max(area.min[1], span.z) + Math.min(area.max[1], span.z + span.depth)) / 2);
+      const w = c.measureText(tr(d.name)).width, [mx, my] = frame.at((Math.max(area.min[0], span.x) + Math.min(area.max[0], span.x + span.width)) / 2, (Math.max(area.min[1], span.z) + Math.min(area.max[1], span.z + span.depth)) / 2);
       const spot = [0, -40, 40, -80, 80, -120, 120].map((dy): Box => ({ x: mx - w / 2, y: my + dy - large / 2, w, h: large })).find((b) => !taken.some((t) => over(t, b)));
       if (!spot) continue;
       taken.push(spot);
-      write(c, d.name, spot.x, spot.y + large / 2, large, '#ffd98a');
+      write(c, tr(d.name), spot.x, spot.y + large / 2, large, '#ffd98a');
     }
     this.streetNames(c, page, taken);
     if (this.cursor) this.cross(c, ...frame.at(...this.cursor));

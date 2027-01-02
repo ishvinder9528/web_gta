@@ -2,6 +2,7 @@ import { COMMON_COATS } from '../../characters/Zoya';
 import COATS from '../../data/coats.json';
 import type { FaceStyle } from '../../render/MeshBuilder';
 import type { Kit, Pair, Rect } from '../Kit';
+import { CAPITAL } from './Capital';
 import { MONUMENTS } from './Monuments';
 import { SHRINES } from './Shrines';
 
@@ -31,6 +32,7 @@ const DECK = '#a37f5a', TIMBER = '#5b4438', CREAM = '#e6d5b8';
 /** One-off structures. Each is placed by a line of data in town.json. */
 const LANDMARKS: Record<string, Landmark> = {
   ...MONUMENTS,
+  ...CAPITAL,
   ...SHRINES,
   crane: {
     size: [8, 8],

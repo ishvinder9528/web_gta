@@ -4,13 +4,15 @@ import { NO_FIGHT, type FightIntent } from '../combat/Combat';
 import { CombatView } from '../combat/CombatView';
 import { StreetLife } from '../ai/StreetLife';
 import { StreetView } from '../ai/StreetView';
+import { BustleView } from '../world/BustleView';
+import { MetroView } from '../world/MetroView';
 import { patrolPool, trafficPool } from '../ai/TrafficPool';
 import { PlayerController, type PlayerIntent } from '../characters/PlayerController';
 import { PlayerAnimator } from '../characters/PlayerSprite';
 import { drawZoya, type ActorArt } from '../characters/ZoyaArt';
 import { Zoya } from '../characters/Zoya';
 import { CITY, travel } from '../data/city';
-import COATS from '../data/coats.json';
+import { COATS } from '../data/wardrobe';
 import palette from '../data/palette.json';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { PoliceView } from '../police/PoliceView';
@@ -50,10 +52,14 @@ import { Saves, type SaveData, type Shelf } from '../save/Save';
 import { markColors } from '../missions/MarkColors';
 import type { Menu } from '../missions/Menu';
 import { STATIONS } from '../audio/Radio';
+import type { PlaceKind, Source } from '../audio/Places';
+import { speak } from './Tongue';
+import { EARSHOT } from '../audio/Mixer';
 import { Soundscape } from '../audio/Soundscape';
 import { Settings, TEXT_SIZES, type SettingsData } from '../save/Settings';
 import { drawTown } from '../ui/MapArt';
 import { MapView } from '../ui/MapView';
+import { Banter } from '../ui/Banter';
 import { MenuView } from '../ui/MenuView';
 import { MiniMap, type MapState } from '../ui/MiniMap';
 import { Screens } from '../ui/Screens';
@@ -73,8 +79,11 @@ const SIMULATED_RANGE = 90;
 const DRAWN_RANGE = 48;
 /** How fast time goes while the tool wheel is open. */
 const CHOOSING = 0.25;
-/** How far towards the edges of a phone the view may let its subject drift, as a share of the way there. */
-const CLEAR = { x: 0.38, y: 0.36 };
+/** How far from the middle of a phone the view may let its subject drift, as a share of the way to the edge. Small, as the eye expects it in the middle. */
+const CLEAR = { x: 0.14, y: 0.16 };
+/** Each of her clothes twice: as it is, and with a scarf over her hair for holy places. */
+const CLOTHES = COATS.map(({ primary, secondary, legs, accent }) => ({ primary, secondary, ...(legs && { legs }), ...(accent && { accent }) }));
+const WORN = [...CLOTHES, ...CLOTHES.map((c) => ({ ...c, hair: '#f08a2a' }))];
 const FOAM = '#cfeee6', DUST = '#b9b39a';
 /** From the soles to the seat of a sitting figure. */
 const HIP_HEIGHT = 0.64;
@@ -138,10 +147,16 @@ export class Game {
   private readonly vehicleFx: VehicleFx;
   private readonly damageView: DamageView;
   private readonly streetView: StreetView | null = null;
+  private readonly bustleView: BustleView | null = null;
+  /** Set by the page, which is told by the browser whether the game can be installed. */
+  installer: () => { ask: (() => void) | null } | null = () => null;
+  private standing: Source[] | null = null;
+  private readonly metroView: MetroView | null = null;
   private readonly policeView: PoliceView | null = null;
   private readonly combatView: CombatView | null = null;
   private readonly adventureView: AdventureView | null = null;
   private readonly storyHud: StoryHud | null = null;
+  private readonly banter: Banter | null = null;
   private readonly menuView: MenuView;
   private readonly saves: Saves | null;
   private near: Vehicle[] = [];
@@ -170,7 +185,7 @@ export class Game {
     }
     this.addTrees();
 
-    this.playerSprite = new SpriteBatch(1, this.art.atlas, COATS.map(({ primary, secondary }) => ({ ...palette.actors.zoya, primary, secondary })), this.pipeline.shared, 0.55, false, 0.75);
+    this.playerSprite = new SpriteBatch(1, this.art.atlas, WORN.map((w) => ({ ...palette.actors.zoya, ...w })), this.pipeline.shared, 0.55, false, 0.75);
     this.playerSprite.mesh.layers.set(LAYER.hero);
     this.playerSprite.shadow.layers.set(LAYER.spriteShadow);
     scene.add(this.playerSprite.mesh, this.playerSprite.shadow);
@@ -254,6 +269,8 @@ export class Game {
     if (this.area.streets) {
       this.street = new StreetLife(this.area.streets, physics, this.events, this.damage, pool, patrol, this.zoya, this.area.waterSurfaceAt, data.seed);
       this.streetView = new StreetView(this.street, this.views, this.pipeline, this.events);
+      if (this.street.bustle) this.bustleView = new BustleView(this.street, this.pipeline, this.events);
+      if (this.area.streets.stations) this.metroView = new MetroView(this.pipeline);
       this.policeView = new PoliceView(this.street, this.views, this.pipeline);
       this.combatView = new CombatView(this.street, this.pipeline, this.events);
       const { art } = this.combatView;
@@ -266,6 +283,7 @@ export class Game {
       }, (s) => this.keep(s));
       this.adventureView = new AdventureView(this.adventure, this.views, this.pipeline, this.events);
       this.storyHud = new StoryHud(ui, this.adventure, this.pipeline, this.input);
+      if (CITY.look) this.banter = new Banter(ui, this.street, this.pipeline, this.events);
       if (saved) this.adventure.restore(saved, (house) => kept.get(house) ?? null);
       const sheet = drawTown(this.area.streets);
       this.miniMap = new MiniMap(sheet);
@@ -296,6 +314,7 @@ export class Game {
         this.saveNow();
         travel();
       },
+      install: () => this.installer(),
       sample: (channel) => this.sound.sample(channel),
     });
     this.settings.watch((data) => this.apply(data, ui));
@@ -462,10 +481,13 @@ export class Game {
     this.rig.steady = !data.shake;
     pipeline.options.flashes = data.flashes;
     pipeline.setDetail(data.graphics === 'light' || (data.graphics === 'auto' && data.slow));
+    speak(data.language);
+    if (this.street?.bustle) this.street.bustle.choice = data.festivals;
     hud.hints = data.hints;
     hud.textScale = TEXT_SIZES[data.text];
     this.helpAim();
     if (storyHud) Object.assign(storyHud, { colors, subtitles: data.subtitles });
+    if (this.banter) this.banter.shown = data.subtitles;
     this.adventureView?.recolor(data.safeColors);
     if (miniMap) Object.assign(miniMap, { colors, safe: data.safeColors });
     if (mapView) Object.assign(mapView, { colors, safe: data.safeColors, textScale: TEXT_SIZES[data.text] });
@@ -495,8 +517,30 @@ export class Game {
       dt, here: (vehicle?.current ?? this.player).position, driven: vehicle, throttle: input.value('accelerate'), handbrake: vehicle !== null && input.held('handbrake'),
       others: near.filter((v) => v !== vehicle && (street?.traffic.carOf(v)?.state === 'driven' || street?.police.manned(v) || this.adventure?.driverOf(v) != null)),
       sirens: street ? near.filter((v) => v !== vehicle && street.police.beaconOf(v)) : [],
+      places: this.audible(), hour: sky.hour,
       rain: sky.rain, wind: sky.wind, wet: sky.wet, tool: street?.combat.arsenal.current ?? null, sick: vehicle ? 1 - vehicle.power : 0,
     });
+  }
+
+  /** Places that make themselves heard. The ones that stay put are listed once. */
+  private audible(): Source[] {
+    const { street, adventure } = this, bustle = street?.bustle;
+    if (!street || !adventure || !bustle) return [];
+    const { streets } = street, { x, z } = this.zoya.here, hour = this.sky.hour;
+    this.standing ??= [
+      ...adventure.devotions.places.flatMap(({ kind, min, max }): Source[] => {
+        const as = ({ gurdwara: 'gurdwara', mandir: 'mandir', masjid: 'masjid', dargah: 'masjid', church: 'church' } as Record<string, PlaceKind>)[kind];
+        return as ? [{ kind: as, x: (min[0] + max[0]) / 2, z: (min[1] + max[1]) / 2 }] : [];
+      }),
+      ...(streets.stations ?? []).map(({ at }): Source => ({ kind: 'station', x: at[0], z: at[1] })),
+      ...streets.plan.stalls.filter((_, i) => i % 3 === 0).map(({ at }): Source => ({ kind: 'hawker', x: at[0], z: at[1] })),
+    ];
+    const found = this.standing.filter((s) => Math.abs(s.x - x) < EARSHOT && Math.abs(s.z - z) < EARSHOT && (s.kind !== 'hawker' || (hour > 8 && hour < 21.5)));
+    for (const [kind, column] of [['wedding', bustle.wedding], ['parade', bustle.parade]] as const) {
+      const lead = column?.members[Math.floor(column.members.length / 3)]?.actor;
+      if (lead) found.push({ kind, x: lead.x, z: lead.z });
+    }
+    return found;
   }
 
   private useRadio(): void {
@@ -542,6 +586,7 @@ export class Game {
     }
     else this.player.step(this.zoya.fate ? STILL : this.readIntent(), step);
     const near = this.near = this.vehicles.filter((v) => v.wake(v === driven || this.isNear(v)));
+    if (this.street) this.street.clock = { hour: this.sky.hour, day: this.sky.day };
     this.street?.step(step, this.rig.focus, near, driven, this.sky.conditions);
     for (const v of near) v.step(v === driven ? (this.adventure?.held ? PARKED : this.readControls()) : this.street?.controlsFor(v) ?? PARKED, step);
     this.physics.step();
@@ -599,13 +644,15 @@ export class Game {
       const at = ridden.point(seat[0], seat[1] - HIP_HEIGHT, seat[2]);
       this.animator.ride(driven.heading);
       const { clip, index, direction } = this.animator;
-      this.playerSprite.set(0, at.x, at.y, at.z, this.art.frame(clip, index, direction), this.zoya.coat, PLAYER_ID);
+      this.playerSprite.set(0, at.x, at.y, at.z, this.art.frame(clip, index, direction), this.worn, PLAYER_ID);
     } else if (!driven) {
       this.animator.update(this.player, shownTime, this.zoya.fate === 'arrested' ? 'caught' : this.zoya.fate, this.street?.combat ?? null);
       const { clip, index, direction } = this.animator;
-      this.playerSprite.set(0, this.shown.x, this.shown.y, this.shown.z, this.art.frame(clip, index, direction), this.zoya.coat, PLAYER_ID);
+      this.playerSprite.set(0, this.shown.x, this.shown.y, this.shown.z, this.art.frame(clip, index, direction), this.worn, PLAYER_ID);
     }
     this.streetView?.update(alpha, dt, this.rig.focus, shownTime, this.pipeline.fx);
+    this.metroView?.update(this.rig.focus, shownTime);
+    this.bustleView?.update(alpha, dt, this.rig.focus, subject, shownTime, this.darkness, this.sky.wind, this.pipeline.fx);
     if (this.policeView) {
       this.policeView.update(this.rig.focus, shownTime, this.pipeline.fx);
       this.combatView?.update(driven ? null : this.shown, dt, this.rig.focus, shownTime, this.pipeline.fx);
@@ -617,6 +664,7 @@ export class Game {
 
     this.thumbs(driven);
     this.storyHud?.update(subject);
+    this.banter?.update(dt, subject, driven?.speed ?? 0, driven !== null, this.adventure?.menu !== null || this.screen !== null || this.adventure.talk.current !== null);
     const map = this.miniMap && this.mapState();
     if (map) this.miniMap?.update(map, dt);
     this.hud.update({
@@ -637,12 +685,17 @@ export class Game {
     });
   }
 
+  private get worn(): number {
+    return this.zoya.coat + (this.adventure?.devotions.covered ? CLOTHES.length : 0);
+  }
+
   /** Hour, weather and every light that moves. */
   private shine(driven: Vehicle | null): void {
     const { pipeline, sky, street } = this, { options } = pipeline, light = sky.light(options.flashes);
     options.rain = sky.rain;
     options.wetness = sky.wet;
     options.mist = sky.mist;
+    this.darkness = light.dark;
     pipeline.light(light);
     if (!street) pipeline.fx.glints.length = 0;
     this.headlights.update(light, driven, (v) => street !== null && (street.traffic.carOf(v)?.state === 'driven' || street.police.manned(v)), pipeline.fx);
@@ -650,6 +703,8 @@ export class Game {
     const { x, y, z } = this.shown, dim = (light.dark - 0.55) * 0.75, own = driven || dim <= 0 ? [] : [{ position: { x: x + 0.6, y: y + 1.5, z: z + 0.6 }, radius: 3.4, color: grey(dim) }];
     pipeline.glows = [...own, ...this.headlights.lights, ...this.damageView.lights, ...(this.policeView?.lights ?? []), ...(this.combatView?.lights ?? [])];
   }
+
+  private darkness = 0;
 
   private beltState(): HudState['belt'] {
     const arsenal = this.street?.combat.arsenal;
@@ -824,7 +879,7 @@ export class Game {
     this.events.on('person:struck', ({ out }) => this.hud.hit(out));
     this.events.on('weapon:fired', ({ shake }) => this.rig.shake(shake));
     this.events.on('blow:landed', ({ heavy }) => this.rig.shake(heavy ? 0.3 : 0.14));
-    this.events.on('player:coat', ({ coat }) => this.hud.say(`Now wearing ${COATS[coat]?.name}`));
+    this.events.on('player:coat', ({ coat }) => this.hud.say(`Now wearing ${COATS[coat]?.worn}`));
     this.events.on('player:pulled', () => this.hud.say('Dragged out. Roll to get loose'));
     this.events.on('news', ({ text }) => this.hud.say(text));
     this.events.on('cash:earned', ({ amount, what }) => this.hud.earn(amount, what));

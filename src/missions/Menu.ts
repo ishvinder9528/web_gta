@@ -1,3 +1,14 @@
+import type { Trip } from './MetroMap';
+
+export interface TicketBoard {
+  /** The station she is standing in. */
+  from: string;
+  /** Chosen, with a token still to be bought. Null while looking round. */
+  to: string | null;
+  /** What a ride would be like. Null for anything that is not a station to go to. */
+  trip(to: string): Trip | null;
+}
+
 export interface MenuItem {
   label: string;
   /** A second line, smaller. */
@@ -21,6 +32,8 @@ export interface Menu {
   title: string;
   text: string;
   items: MenuItem[];
+  /** Drawn as the map on a Metro station wall. Items named after a station stand where it is. */
+  board?: TicketBoard;
   /** Rows in small print, for long lists. */
   dense?: boolean;
   /** What backing out does. Without it, the menu has to be answered. */

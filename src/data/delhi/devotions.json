@@ -1,0 +1,33 @@
+{
+  "reach": 17, "again": 90, "ease": 9,
+  "as": { "lotus": "quiet", "akshardham": "mandir", "rajGhat": "memorial", "nizamuddin": "dargah", "lalMandir": "jain" },
+  "deeds": {
+    "gurdwara": [
+      { "text": "Cover your head and bow", "lines": ["You tie on a scarf from the basket, bow, and the noise of the road stops."], "cover": true, "mend": 10 },
+      { "text": "Sit for langar", "lines": ["Dal, roti and a place on the floor beside everybody else. You wash your plate.", "A man your grandfather's age serves you twice and will not hear thank you."], "mend": 100, "cover": true },
+      { "text": "Help wash the dishes", "lines": ["Forty steel plates later, you feel better than forty steel plates should make you feel."], "mend": 10, "cover": true }
+    ],
+    "mandir": [
+      { "text": "Ring the temple bell", "lines": ["The bell goes on for longer than you expect. So does the quiet after it."], "sound": "bell", "mend": 10 },
+      { "text": "Offer flowers", "price": 10, "lines": ["Marigolds. You are given back a sweet, and a red thread for your wrist."], "sound": "bell", "mend": 45, "cover": true }
+    ],
+    "jain": [
+      { "text": "Take off your shoes and bow", "lines": ["You leave your shoes and walk in softly. Even the pigeons are careful here."], "mend": 15 },
+      { "text": "Give to the bird hospital", "price": 20, "lines": ["The birds upstairs are looked after for nothing. A parrot examines your money."], "mend": 30 }
+    ],
+    "masjid": [
+      { "text": "Take off your shoes and cover your head", "lines": ["The stone is cool and wet. Somebody moves over to give you a dry bit."], "cover": true, "mend": 15 },
+      { "text": "Sit quietly in the courtyard", "lines": ["Pigeons, rain, and a whole city being quiet at once. You stay a while."], "cover": true, "mend": 40 }
+    ],
+    "dargah": [
+      { "text": "Cover your head", "lines": ["You cover your head. The lane behind you smells of roses and kebabs."], "cover": true, "mend": 10 },
+      { "text": "Offer rose petals", "price": 15, "lines": ["You lay down the petals. Someone begins to sing, and nobody looks at a clock."], "cover": true, "mend": 45 }
+    ],
+    "church": [
+      { "text": "Light a candle", "price": 5, "lines": ["One small flame among forty. You could not say which is yours, and that is nice."], "mend": 30 },
+      { "text": "Sit in the back pew", "lines": ["The organist is practising. He is not good yet. It is lovely."], "sound": "bell", "mend": 25 }
+    ],
+    "quiet": [{ "text": "Sit in silence", "lines": ["No talking, no music, no phones. Ten minutes. It takes you nine to notice."], "mend": 60 }],
+    "memorial": [{ "text": "Lay flowers", "price": 10, "lines": ["You lay marigolds on the black marble. Nobody here speaks above a whisper."], "mend": 40 }]
+  }
+}

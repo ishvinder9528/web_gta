@@ -1,16 +1,17 @@
 import { CITY } from '../data/city';
-import COATS from '../data/coats.json';
+import { COATS } from '../data/wardrobe';
 import { TOOLS } from '../combat/Arsenal';
 import { FLEET, MISSIONS } from '../missions/MissionData';
 import type { Checkpoint } from '../missions/Missions';
 import { RACES } from '../missions/Races';
 import { LANTERNS } from '../missions/Lanterns';
 import { LESSONS } from '../missions/Lessons';
+import { RELIC_IDS } from '../missions/Relics';
 import { SHOPS, type Kept } from '../missions/Shops';
 import { vehicleSpec } from '../vehicles/VehicleData';
 import { WEATHERS, type WeatherId } from '../world/Sky';
 
-export const VERSION = 2;
+export const VERSION = 3;
 /** One saved game for each city. The first one keeps the name it always had. */
 const KEY = CITY.id === 'kesar' ? 'monsoon-mile.save' : `monsoon-mile.save.${CITY.id}`;
 
@@ -37,6 +38,13 @@ export interface SaveData {
   pin: [number, number] | null;
   /** Lessons she has had. */
   taught: string[];
+  /** Days gone by, which decides the festivals. */
+  day: number;
+  /** Keepsakes found, sights photographed and holy places visited, by name, and lunches delivered. */
+  relics: string[];
+  photos: string[];
+  visited: string[];
+  lunches: number;
 }
 
 export type Raw = Record<string, unknown>;
@@ -46,6 +54,7 @@ export type Migrations = Record<number, (old: Raw) => Raw>;
 const MIGRATIONS: Migrations = {
   // Whoever played before there were lessons does not need them.
   1: (old) => ({ ...old, pin: null, taught: LESSONS.map((l) => l.id) }),
+  2: (old) => ({ ...old, day: 0, relics: [], photos: [], visited: [], lunches: 0 }),
 };
 
 /** Brings an older save up to date, one version at a time. */
@@ -145,6 +154,11 @@ export function read(raw: unknown): SaveData {
     fares: Math.max(0, number(s['fares'], 0)),
     pin: numbers(s['pin'], 2) as [number, number] | null,
     taught: list(s['taught']).filter((id): id is string => LESSONS.some((l) => l.id === id)),
+    day: Math.max(0, Math.floor(number(s['day'], 0))),
+    relics: list(s['relics']).filter((id): id is string => RELIC_IDS.some((r) => r === id)),
+    photos: names(s['photos']),
+    visited: names(s['visited']),
+    lunches: Math.max(0, number(s['lunches'], 0)),
   };
 }
 
@@ -162,6 +176,8 @@ function checkpoint(raw: unknown): Checkpoint | null {
   };
 }
 
+/** Names of places. One that is no longer there does no harm. */
+const names = (v: unknown): string[] => [...new Set(list(v).filter((n): n is string => typeof n === 'string' && n.length < 80))];
 const known = (model: string): boolean => {
   try {
     return vehicleSpec(model) !== undefined;

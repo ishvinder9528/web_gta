@@ -70,6 +70,9 @@ export interface Car {
   /** It stands outside a house of hers, and stays there for good. */
   stored: boolean;
   alone: number;
+  /** The last stop a bus called at, and seconds spent with its doors open. */
+  called: string;
+  doors: number;
 }
 
 const HOLD: VehicleControls = { throttle: 0, brake: 0, steer: 0, handbrake: true };
@@ -80,6 +83,8 @@ export class Traffic {
   private readonly byVehicle = new Map<object, Car>();
   private readonly byId = new Map<number, Car>();
   private readonly claims = new Map<Junction, Car[]>();
+  /** Where buses call, along each lane. */
+  private readonly calls = new Map<Lane, number[]>();
   private readonly look = {
     n: 0, x: new Float32Array(MOST_SAMPLES), z: new Float32Array(MOST_SAMPLES), tx: new Float32Array(MOST_SAMPLES), tz: new Float32Array(MOST_SAMPLES),
   };
@@ -101,7 +106,7 @@ export class Traffic {
   ) {
     this.cars = pool.map((vehicle) => ({
       vehicle, state: 'free', outfit: 0, route: [], s: 0, target: 0, shift: 0, shiftGoal: 0, granted: null, asking: null,
-      waiting: 0, still: 0, stuck: 0, idle: 0, reversing: 0, pushing: 0, nudging: 0, panic: 0, honkIn: 0, blocker: null, controls: HOLD, kept: false, stored: false, alone: 0,
+      waiting: 0, still: 0, stuck: 0, idle: 0, reversing: 0, pushing: 0, nudging: 0, panic: 0, honkIn: 0, blocker: null, controls: HOLD, kept: false, stored: false, alone: 0, called: '', doors: 0,
     }));
     for (const car of this.cars) {
       this.byVehicle.set(car.vehicle, car);
@@ -127,6 +132,26 @@ export class Traffic {
       const car = this.byId.get(id);
       if (car?.state === 'driven' && force > 5) car.panic = Math.max(car.panic, 4);
     });
+  }
+
+  /** Buses stop here for whoever is waiting. */
+  callAt(lane: Lane, s: number): void {
+    this.calls.set(lane, [...(this.calls.get(lane) ?? []), s]);
+  }
+
+  /** The most a bus may do on its way to the next stop. Nobody else cares about those. */
+  private forStop(car: Car, lane: Lane | null, braking: number, dt: number): number {
+    if (!lane || car.panic > 0 || car.vehicle.spec.id !== 'bus') return Infinity;
+    const stop = this.calls.get(lane)?.find((s) => s > car.s - 2.5), name = `${lane.id}:${stop}`;
+    if (stop === undefined || car.called === name) return Infinity;
+    const left = stop - car.s;
+    if (left > 1.3 || car.vehicle.speed > 0.7) return Math.sqrt(2 * braking * Math.max(0, left - 0.4));
+    if (car.doors === 0) this.events.emit('bus:stopped', { x: car.vehicle.current.position.x, z: car.vehicle.current.position.z });
+    car.doors += dt;
+    if (car.doors < D.busSeconds) return 0;
+    car.doors = 0;
+    car.called = name;
+    return Infinity;
   }
 
   get active(): number {
@@ -180,6 +205,18 @@ export class Traffic {
     if (car && car.state !== 'free') this.free(car);
   }
 
+  /** Stands a vehicle of some model outside a house, for good. Null when every one of them is out. */
+  hire(model: string, [x, z]: readonly [number, number], heading: number): Vehicle | null {
+    const of = this.cars.filter((c) => c.vehicle.spec.id === model && !c.kept && !c.stored), car = of.find((c) => c.state === 'free') ?? of.find((c) => c.state === 'left');
+    if (!car) return null;
+    this.leave(car);
+    car.stored = true;
+    this.damage.mend(car.vehicle);
+    car.vehicle.renew();
+    car.vehicle.place({ x, y: 0, z }, heading);
+    return car.vehicle;
+  }
+
   // Coming and going
 
   private wanted(here: Vec3): number {
@@ -220,7 +257,7 @@ export class Traffic {
       car.vehicle.shove({ x: p.tx * speed, y: 0, z: p.tz * speed }, { x: 0, y: 0, z: 0 });
       Object.assign(car, {
         state: 'driven', outfit: this.rng.int(0, this.outfits - 1), route: [lane], s, target: speed, shift: 0, shiftGoal: 0, granted: null, asking: null,
-        waiting: 0, still: 0, stuck: 0, idle: 0, reversing: 0, pushing: 0, nudging: 0, panic: 0, honkIn: 0, blocker: null, kept: false, alone: 0,
+        waiting: 0, still: 0, stuck: 0, idle: 0, reversing: 0, pushing: 0, nudging: 0, panic: 0, honkIn: 0, blocker: null, kept: false, alone: 0, called: '', doors: 0,
       } satisfies Partial<Car>);
       this.extend(car);
       return;
@@ -321,6 +358,8 @@ export class Traffic {
       } else car.asking = null;
     } else car.asking = null;
     car.waiting = car.asking && car.granted !== car.asking && speed < 1.5 ? car.waiting + dt : 0;
+
+    target = Math.min(target, this.forStop(car, lane, braking, dt));
 
     // Whatever is on the road.
     this.lookAhead(car, clamp((speed * speed) / (2 * braking) + 12, 14, 50));
@@ -613,7 +652,7 @@ function followSpeed({ gap, speed, disc }: Sight, braking: number, headway: numb
 /** Gap to leave when stopped. Anything that may need driving round gets enough to swing out. */
 const standoff = (d: Disc | null): number => (d?.kind === 'vehicle' ? D.roomToPass : d?.kind === 'player' ? D.roomToPass * 0.7 : D.standoff);
 
-const fits = (car: Car, lane: Lane): boolean => !lane.rule.narrow || NARROW_MODELS.has(car.vehicle.spec.id);
+const fits = (car: Car, lane: Lane): boolean => !lane.tight || NARROW_MODELS.has(car.vehicle.spec.id);
 
 const a = spot(), b = spot();
 /** How far a turn swings round, positive to the left. */

@@ -13,8 +13,10 @@ import data from '../data/police.json';
 import type { Damage } from '../vehicles/Damage';
 import type { Vehicle, VehicleControls } from '../vehicles/Vehicle';
 import type { Streets } from '../world/Area';
+import { CITY } from '../data/city';
 import { holyAt } from '../world/town/Holy';
 import type { Conditions } from '../world/Sky';
+import { Bustle } from './Bustle';
 import { LaneGraph } from './LaneGraph';
 import { addPerson, addVehicle, type Disc } from './Obstacles';
 import { PavementGraph } from './PavementGraph';
@@ -44,6 +46,10 @@ export class StreetLife {
   readonly combat: Combat;
   readonly pickups: Pickups;
   readonly visitors: Visitors;
+  /** Cows, weddings, cricket and festivals, in a city that has them. */
+  readonly bustle: Bustle | null = null;
+  /** The hour and the day, told by whoever keeps the clock. */
+  clock = { hour: 12, day: 0 };
   guests: Guests | null = null;
   readonly lanes: LaneGraph;
   readonly pavements: PavementGraph;
@@ -54,7 +60,7 @@ export class StreetLife {
     pool: readonly Vehicle[], patrol: readonly Vehicle[], private readonly suspect: Suspect,
     waterAt: (x: number, z: number) => number | null, seed: number,
   ) {
-    const { roads, map, plan } = streets, { player } = suspect, lanes = new LaneGraph(roads), pavements = new PavementGraph(roads, map, plan);
+    const { roads, map, plan } = streets, { player } = suspect, lanes = new LaneGraph(roads), pavements = new PavementGraph(roads, map, plan, streets.footBridges);
     this.lanes = lanes;
     this.pavements = pavements;
     this.signals = new Signals(roads);
@@ -72,6 +78,7 @@ export class StreetLife {
     this.pickups = new Pickups(events, this.combat.arsenal, (x, z) => pavements.heightAt(x, z, 0));
     this.police = new Police({ streets, lanes, pavements, people: this.people, traffic: this.traffic, physics, events, damage, shots: this.shots, smoke: this.smoke, rng: new Rng(seed + 13), waterAt }, patrol, suspect);
     this.visitors = new Visitors(streets.sights, physics, map, new Rng(seed + 16), (v) => this.people.join(v, player.position));
+    if (CITY.look) this.bustle = new Bustle(streets, physics, lanes, pavements, this.traffic, events, new Rng(seed + 17), (at) => this.people.join(at, { x: at.x - 2, z: at.z - 2 }));
     for (const bad of ['shot:fired', 'vehicle:exploded', 'crime:committed'] as const) events.on(bad, ({ x, z }) => this.visitors.scare(x, z));
     events.on('driver:out', ({ x, z, why }) => {
       if (why === 'robbed') events.emit('crime:committed', { kind: 'carTheft', x, z });
@@ -87,6 +94,7 @@ export class StreetLife {
     this.traffic.clear();
     this.people.clear();
     this.visitors.clear();
+    this.bustle?.clear();
     this.populate(here);
   }
 
@@ -123,6 +131,7 @@ export class StreetLife {
     for (const v of near) addVehicle(discs, v, v === driven ? 'player' : this.traffic.carOf(v)?.state === 'driven' || police.controlsFor(v) || this.guests?.controlsFor(v) ? 'traffic' : 'vehicle');
     this.people.addTo(discs);
     this.guests?.addTo(discs);
+    this.bustle?.addTo(discs);
     if (!driven) addPerson(discs, player, player.position, player.velocity.x, player.velocity.z, 0.35, 'player');
     police.wary = this.combat.threatening;
     police.step(dt, here, eye, near, driven, discs);
@@ -131,6 +140,7 @@ export class StreetLife {
     const { velocity } = driven ?? player;
     this.people.step(dt, here, eye, { x: here.x, y: here.y, z: here.z, vx: velocity.x, vz: velocity.z, onFoot: driven === null && player.state !== 'swim', vehicle: driven }, near);
     this.visitors.step(dt, { here, onFoot: driven === null, menacing: this.combat.arsenal.current !== null, crowd, rain, vehicles: near });
+    this.bustle?.step(dt, { here, eye, onFoot: driven === null, near, rain, ...this.clock });
     this.shots.step(dt, driven, near);
     this.smoke.step(dt);
     this.pickups.step(dt, driven ? null : player.position);

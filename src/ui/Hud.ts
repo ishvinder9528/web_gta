@@ -1,6 +1,7 @@
 import type { Stamina } from '../characters/Stamina';
 import type { Fate } from '../characters/Zoya';
 import type { Action } from '../core/Bindings';
+import { label, speaking, tr, write } from '../core/Tongue';
 import data from '../data/police.json';
 import type { LapTimer } from '../world/LapTimer';
 
@@ -18,6 +19,12 @@ const DRIVING: Hint[] = [
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
   e.className = className;
+  if (text) label(e, text);
+  return e;
+};
+
+const row = (tag: 'dt' | 'dd', text: string): HTMLElement => {
+  const e = document.createElement(tag);
   e.textContent = text;
   return e;
 };
@@ -241,16 +248,12 @@ export class Hud {
       if (actions.length > 1 && this.stick()) return ['Left stick', what] as const;
       const keys = actions.map(this.label);
       return [keys.join(keys.every((k) => k.length === 1) && keys.length > 2 ? '' : ' '), what] as const;
-    }), listed = `${innerWidth} ${innerHeight} ${this.textScale} ${lines.join('|')}`;
+    }), listed = `${innerWidth} ${innerHeight} ${this.textScale} ${speaking()} ${lines.join('|')}`;
     if (listed === this.listed) return;
     this.listed = listed;
-    this.controls.replaceChildren(...lines.flatMap(([key, what]) => [element('dt', '', key), element('dd', '', what)]));
+    this.controls.replaceChildren(...lines.flatMap(([key, what]) => [row('dt', key), row('dd', tr(what))]));
     // Large text in a small window leaves no room for it. The pause menu has the same list.
     this.controls.hidden = false;
     this.controls.hidden = this.controls.getBoundingClientRect().top < this.heat.getBoundingClientRect().bottom + 8;
   }
-}
-
-function write(e: HTMLElement, text: string): void {
-  if (e.textContent !== text) e.textContent = text;
 }

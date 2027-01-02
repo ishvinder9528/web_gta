@@ -1,4 +1,5 @@
 import type { Rng } from '../core/Rng';
+import { CITY } from '../data/city';
 import data from '../data/vehicles.json';
 import type { Surface } from '../render/shaders/common';
 
@@ -57,9 +58,9 @@ export const fitsBay = ({ size }: VehicleSpec, [width, length]: readonly [number
 
 /** Random model, rarer ones less often. */
 export function chooseModel(rng: Rng, allowed: (spec: VehicleSpec) => boolean): VehicleSpec {
-  const list = MODELS.filter((m) => m.weight > 0 && allowed(m));
-  let left = rng.next() * list.reduce((sum, m) => sum + m.weight, 0);
-  const found = list.find((m) => (left -= m.weight) < 0) ?? list[list.length - 1];
+  const often = (m: VehicleSpec): number => CITY.look?.traffic[m.id] ?? m.weight, list = MODELS.filter((m) => often(m) > 0 && allowed(m));
+  let left = rng.next() * list.reduce((sum, m) => sum + often(m), 0);
+  const found = list.find((m) => (left -= often(m)) < 0) ?? list[list.length - 1];
   if (!found) throw new Error('No vehicle model fits');
   return found;
 }

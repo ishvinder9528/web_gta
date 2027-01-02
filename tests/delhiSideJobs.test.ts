@@ -23,12 +23,17 @@ const race = (r: RaceSpec, style: { top: number; bold: number }): Bot => {
     // Straight at each gate, as the rivals drive it. Aiming for the one after would cut corners over the pavement.
     const [x, z] = r.gates[i] as [number, number];
     bot.steer(() => {
+      const at = (races.running?.rivals ?? []).filter((q) => !q.finished && bot.game.fleet.awake(q.id)).map((q) => bot.game.fleet.get(q.id).vehicle.current.position);
+      at.forEach((p, a) => at.slice(a + 1).forEach((q) => { nearest = Math.min(nearest, Math.hypot(p.x - q.x, p.z - q.z)); }));
       const { x: px, z: pz } = bot.live.here, d = Math.hypot(x - px, z - pz) || 1;
       return { x, z, vx: ((x - px) / d) * style.top, vz: ((z - pz) / d) * style.top };
     }, null, { ...style, hold: 0, limit: 90, until: () => races.running?.gate !== i });
   }
   return bot;
 };
+
+/** How near two rivals ever came, middle to middle. */
+let nearest = Infinity;
 
 describe('side jobs in Delhi', () => {
   it.each(RACES.map((r) => [r.name, r] as const))('%s can be won in a fast car', (_, r) => {
@@ -43,7 +48,10 @@ describe('side jobs in Delhi', () => {
   });
 
   it.each(RACES.map((r) => [r.name, r] as const))('%s is lost by someone who dawdles', (_, r) => {
+    nearest = Infinity;
     expect(race(r, { top: 9, bold: 0.6 }).game.races.best[r.id]?.place).toBeGreaterThan(2);
+    // Never one inside the other.
+    expect(nearest).toBeGreaterThan(1);
   });
 
   it('has lanterns that can all be picked up', () => {

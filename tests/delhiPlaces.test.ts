@@ -27,7 +27,8 @@ afterEach(() => play.close());
 describe('the script', () => {
   it('is set in Delhi, with everyone in it heard, seen and dressed', () => {
     expect(CITY.name).toBe('Delhi');
-    for (const c of CAST) {
+    // Those whose id begins with an x are only dressed up. They have no lines.
+    for (const c of CAST.filter(({ id }) => !id.startsWith('x'))) {
       expect(spoken.some((l) => l.who === c.id), c.name).toBe(true);
       expect(Object.keys(sounds.speech)).toContain(c.id);
     }
@@ -45,11 +46,11 @@ describe('the script', () => {
     expect(new Set(spoken.map((l) => l.text)).size).toBe(spoken.length);
   });
 
-  it('opens all six missions in turn, starting from none', () => {
+  it('opens all nine missions in turn, starting from none', () => {
     const done = new Set<string>();
     for (const _ of MISSIONS) done.add(MISSIONS.find((m) => !done.has(m.id) && m.needs.every((n) => done.has(n)))?.id ?? 'none');
     expect(done).toEqual(new Set(MISSIONS.map((m) => m.id)));
-    expect(done.size).toBe(6);
+    expect(done.size).toBe(9);
   });
 });
 
@@ -94,7 +95,7 @@ describe('the places', () => {
 describe('car parks', () => {
   it('have vehicles of every kind in the city, each where it fits', () => {
     const { live: { town, physics } } = play.open(), vehicles = town.data.vehicles ?? [], wrong: string[] = [];
-    expect(new Set(vehicles.map((v) => v.model)).size).toBe(10);
+    expect(new Set(vehicles.map((v) => v.model)).size).toBe(12);
     for (const { model, at: [x, z], heading } of vehicles) {
       const spec = vehicleSpec(model), { width, length } = spec.size;
       for (const d of [-1, 0, 1]) if ((town.waterSurfaceAt(x + Math.sin(heading) * d * length * 0.5, z + Math.cos(heading) * d * length * 0.5) === null) !== Boolean(spec.wheels)) wrong.push(`${model} at ${x}, ${z}: water`);

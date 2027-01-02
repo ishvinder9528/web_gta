@@ -10,7 +10,7 @@ import uniforms from '../data/uniforms.json';
 import { REST, Skeleton, stride, type Pose } from './Pose';
 
 /** Frames per clip. */
-export const PEOPLE_CLIPS = { idle: 2, walk: 6, run: 6, talk: 2, phone: 1, shove: 1, ride: 1, tumble: 2, down: 1, aim: 1, grab: 1, crouch: 1, reel: 1, pray: 1, sit: 2 } as const;
+export const PEOPLE_CLIPS = { idle: 2, walk: 6, run: 6, talk: 2, phone: 1, shove: 1, ride: 1, tumble: 2, down: 1, aim: 1, grab: 1, crouch: 1, reel: 1, pray: 1, sit: 2, dance: 4, bat: 1, throw: 1 } as const;
 export type PeopleClip = keyof typeof PEOPLE_CLIPS;
 
 const BODIES = ['slim', 'broad', 'draped'] as const;
@@ -183,6 +183,10 @@ const STANCES: Record<PeopleClip, (t: number) => Stance> = {
   pray: () => ({ pose: { ...REST, arms: [0.7, 0.7], elbows: [1.5, 1.5], armSpread: -0.11, lean: 0.1 } }),
   // Cross-legged on the floor, hands in the lap.
   sit: (t) => ({ pose: { ...REST, sink: t < 0.5 ? 0.54 : 0.55, hips: [1.45, 1.45], knees: [2.85, 2.85], arms: [0.35, 0.35], elbows: [0.95, 0.95], armSpread: -0.05 } }),
+  // Both arms up, one knee after the other.
+  dance: (t) => ({ pose: { ...REST, sink: t % 0.5 < 0.25 ? 0 : 0.05, arms: t % 0.5 < 0.25 ? [2.5, 2.2] : [2.1, 2.6], elbows: [0.5, 0.5], armSpread: 0.14, hips: t < 0.5 ? [0.7, -0.05] : [-0.05, 0.7], knees: t < 0.5 ? [1, 0.05] : [0.05, 1], lean: 0.02 } }),
+  bat: () => ({ pose: { ...REST, arms: [1.7, 1.5], elbows: [0.3, 0.5], armSpread: -0.05, lean: 0.12, hips: [0.45, -0.3], knees: [0.5, 0.1] } }),
+  throw: () => ({ pose: { ...REST, arms: [0.3, 2.9], elbows: [0.5, 0.1], armSpread: 0.05, lean: 0.14, hips: [0.6, -0.5], knees: [0.3, 0.2] } }),
   ride: () => ({ pose: { ...REST, hips: [1.3, 1.3], knees: [1.35, 1.35], arms: [1.05, 1.05], elbows: [0.25, 0.25], armSpread: 0.03, lean: 0.12 } }),
   tumble: (t) => ({ pose: { ...REST, hips: [0.9, 0.3], knees: [1, 0.6], arms: [2, -1.2], elbows: [0.5, 0.5], armSpread: 0.16 }, pitch: t < 0.5 ? -0.7 : -1.9, pivotY: 0.7, offset: { x: 0, y: -0.15, z: 0 } }),
   down: () => ({ pose: { ...REST, hips: [0.25, -0.05], knees: [0.5, 0.1], arms: [0.5, -0.3], armSpread: 0.2 }, pitch: -Math.PI / 2, pivotY: 0.75, offset: { x: 0, y: -0.58, z: 0.3 } }),

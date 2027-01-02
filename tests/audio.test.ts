@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENGINES, Revs } from '../src/audio/Engine';
-import { EARSHOT, heard, SOUNDS } from '../src/audio/Mixer';
+import { EARSHOT, heard, Mixer, SOUNDS } from '../src/audio/Mixer';
+import { Places, praying, PRAYERS, type PlaceKind, type Source } from '../src/audio/Places';
 import { arrange, pitch, STATIONS } from '../src/audio/Radio';
 import { Soundscape, type Scene } from '../src/audio/Soundscape';
 import { EventBus } from '../src/core/EventBus';
@@ -105,6 +106,36 @@ describe('Radio', () => {
   it('plays three songs that are not the same song', () => {
     const tunes = STATIONS.map((s) => arrange(s).notes.filter((n) => n.voice === 'lead').slice(0, 12).map((n) => Math.round(12 * Math.log2(n.hz[0] as number))).join());
     expect(new Set(tunes).size).toBe(3);
+  });
+});
+
+describe('Places', () => {
+  const ALL: PlaceKind[] = ['gurdwara', 'mandir', 'masjid', 'church', 'station', 'hawker', 'wedding', 'parade'];
+  const listen = (sources: Source[], hour: number, seconds = 20) => {
+    const fake = fakeSound(), places = new Places(new Mixer(fake.ctx)), before = fake.made();
+    for (let t = 0; t < seconds; t += 0.1) { places.update(sources, hour, false); fake.pass(0.1); }
+    return { fake, places, notes: fake.made() - before };
+  };
+  it.each(ALL)('%s is heard nearby, stays within bounds, and falls silent once it is far off', (kind) => {
+    const hour = kind === 'masjid' ? 12.65 : 12, { fake, places, notes } = listen([{ kind, x: 5, z: 5 }], hour);
+    expect(places.playing).toEqual([kind]);
+    expect(notes).toBeGreaterThan(8);
+    expect(fake.most()).toBeLessThan(70);
+    expect(listen([{ kind, x: 500, z: 5 }], hour).notes).toBe(0);
+    places.update([], hour, false);
+    expect(places.playing).toEqual([]);
+    fake.pass(10);
+    expect(fake.sounding()).toBe(0);
+  });
+  it('has the call to prayer five times a day, and never in between', () => {
+    expect(PRAYERS).toHaveLength(5);
+    const hours = Array.from({ length: 240 }, (_, i) => praying(i / 10) ? 1 : 0), starts = hours.filter((on, i) => on && !hours[i - 1]).length;
+    expect(starts).toBe(5);
+    expect(listen([{ kind: 'masjid', x: 5, z: 5 }], 10).notes).toBe(0);
+  });
+  it('plays two places at most, and one of each kind', () => {
+    expect(listen(ALL.flatMap((kind, i) => [{ kind, x: i, z: 2 }, { kind, x: 9, z: i }]), 12.65, 3).places.playing).toHaveLength(2);
+    expect(listen([{ kind: 'mandir', x: 3, z: 2 }, { kind: 'mandir', x: 9, z: 3 }], 12, 3).places.playing).toEqual(['mandir']);
   });
 });
 

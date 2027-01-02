@@ -1,0 +1,22 @@
+{
+  "films": [
+    { "id": "meter", "name": "Dil Ka Meter Down", "title": ["DIL KA", "METER DOWN"], "colors": ["#f2b52c", "#c9302c", "#fff2cf"], "lead": "hero", "motif": "auto", "review": "He drives an auto. She has change for five hundred. You cried twice." },
+    { "id": "chai", "name": "Chai Pe Pyaar", "title": ["CHAI PE", "PYAAR"], "colors": ["#e86a8a", "#7a2f6f", "#fff2cf"], "lead": "duo", "motif": "chai", "review": "Two people, one cup, eleven songs. The cup deserved the award." },
+    { "id": "jugaad", "name": "Jugaadu No 1", "title": ["JUGAADU", "NO 1"], "colors": ["#3fa0a8", "#f2c22e", "#1c1628"], "lead": "hero", "motif": "gear", "review": "He mends a helicopter with a chappal. The hall stood up." },
+    { "id": "don", "name": "Karol Bagh Ka Don", "title": ["KAROL BAGH", "KA DON"], "colors": ["#3a2a3a", "#c9302c", "#f2c22e"], "lead": "villain", "motif": "star", "review": "He runs the whole market but is scared of his mother. Accurate." },
+    { "id": "patang", "name": "Patang Ka Badla", "title": ["PATANG KA", "BADLA"], "colors": ["#5f9fd0", "#e8702a", "#fff2cf"], "lead": "hero", "motif": "kite", "review": "Somebody cut his kite in the first scene. Nobody is safe after that." },
+    { "id": "sherni", "name": "Sherni Express", "title": ["SHERNI", "EXPRESS"], "colors": ["#2f7f5a", "#f2b52c", "#fff2cf"], "lead": "heroine", "motif": "train", "review": "She stops a train with one look. You have tried it since." },
+    { "id": "saas", "name": "Saas Bahu Aur Bhoot", "title": ["SAAS BAHU", "AUR BHOOT"], "colors": ["#2c2650", "#6f5fb0", "#9fe0c8"], "lead": "heroine", "motif": "moon", "review": "The ghost asked for a transfer by the interval." }
+  ],
+  "theatres": [
+    { "name": "Dilkhush Talkies", "sign": "DILKHUSH", "near": [-60, -412], "color": "#d9a06a", "trim": "#b8302f" },
+    { "name": "Sitara Palace", "sign": "SITARA", "near": [-40, -165], "color": "#e6dcc0", "trim": "#1f5f9f" },
+    { "name": "Badshah Cinema", "sign": "BADSHAH", "near": [-445, -405], "color": "#c98a8a", "trim": "#7a2f6f" },
+    { "name": "Gulmohar Talkies", "sign": "GULMOHAR", "near": [90, 340], "color": "#8fb89a", "trim": "#c9502c" },
+    { "name": "Monsoon Cineplex", "sign": "MONSOON", "near": [-130, 610], "color": "#b8c4cc", "trim": "#e0408a" },
+    { "name": "Yamuna Talkies", "sign": "YAMUNA", "near": [540, -310], "color": "#e0b85a", "trim": "#1f7f4a" }
+  ],
+  "price": 90,
+  "hours": 2.75,
+  "mend": 60
+}

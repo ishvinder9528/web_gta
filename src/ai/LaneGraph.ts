@@ -30,6 +30,8 @@ export interface Lane {
   junction: Junction;
   arm: number;
   exits: Connector[];
+  /** No place for long vehicles: too tight itself, or every way on from it is. */
+  tight: boolean;
 }
 
 /** A turn through a junction, joining the end of one lane to the start of another. */
@@ -71,6 +73,10 @@ export class LaneGraph {
     for (const from of this.lanes) {
       const ways = (leaving.get(from.junction) ?? []).filter((to) => to.edge !== from.edge);
       from.exits = ways.map((to) => this.connect(from, to));
+    }
+    for (let more = true; more;) {
+      more = false;
+      for (const lane of this.lanes) if (!lane.tight && lane.exits.length > 0 && lane.exits.every((e) => e.to.tight)) lane.tight = more = true;
     }
     for (const j of roads.junctions) {
       const here = this.connectors.filter((c) => c.junction === j);
@@ -142,6 +148,7 @@ export class LaneGraph {
       clear: hasCrossing(this.roads, start, edge) ? CROSSING_STOP : 0,
       arm: junction.arms.findIndex((a) => a.edge === edge && a.atStart !== forward),
       exits: [],
+      tight: rule.narrow,
     });
   }
 

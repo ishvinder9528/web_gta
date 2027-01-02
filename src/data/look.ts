@@ -9,6 +9,8 @@ export interface Look {
   tank: readonly [string, string];
   /** Canopies of the three-wheelers. */
   hood: string;
+  /** How common some models are, in place of the usual. */
+  traffic: Record<string, number>;
   /** Colours for some models, in place of the usual ones. */
   paint: Record<string, readonly string[]>;
   /** By style of district. */

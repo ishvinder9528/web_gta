@@ -277,6 +277,78 @@ const MODELS: Record<ModelId, (k: BodyKit) => void> = {
     garland(k, W - 0.25, 1.16, L + 0.03, 0.14);
   },
 
+  bus(k) {
+    const { L, W, H, paint, shade } = k, pale = '#f4efe0', steel: FaceStyle = { color: LEAD, id: k.id };
+    k.loft([{ z: -L + 0.06, low: 0.34, high: 0.56, wide: W - 0.08, narrow: W - 0.03 }, { z: L - 0.06, low: 0.34, high: 0.56, wide: W - 0.08, narrow: W - 0.03 }], shade);
+    k.loft([{ z: -L, low: 0.56, high: 1.36, wide: W - 0.02, narrow: W - 0.04 }, { z: L - 0.1, low: 0.56, high: 1.36, wide: W, narrow: W - 0.04 }, { z: L, low: 0.56, high: 1.2, wide: W - 0.05, narrow: W - 0.07 }], paint);
+    k.cabin({ rear: -L + 0.02, front: L - 0.02, roofRear: -L + 0.08, roofFront: L - 0.26, base: 1.34, top: H - 0.1, belt: W - 0.05, roof: W - 0.1, windows: [[0.03, 0.15], [0.17, 0.29], [0.31, 0.43], [0.45, 0.57], [0.59, 0.71], [0.85, 0.97]], roofStyle: { color: pale, id: k.id, outline: true } });
+    k.pair(W + 0.005, 0.98, 0, 0.02, 0.16, L * 1.92, { color: pale, id: k.id });
+    // Two doors on the kerb side, which here is the left.
+    for (const z of [1.95, -0.9]) k.loose(22, () => {
+      k.box(W + 0.01, 1.36, z, 0.05, 1.54, 0.86, { color: '#e9e4d4', id: k.id, outline: true });
+      for (const d of [-0.21, 0.21]) k.box(W + 0.04, 1.56, z + d, 0.03, 0.86, 0.3, k.glass);
+    });
+    // Two boxes of cold air on the roof, and a hatch that leaks.
+    for (const z of [-1.9, 0.7]) k.loose(20, () => k.box(0, H + 0.04, z, W * 1.2, 0.24, 1.3, { color: '#dfe3df', id: k.id, outline: true }));
+    k.box(0, H - 0.06, -0.55, 0.6, 0.08, 0.6, steel);
+    bumpers(k, 0.48, DARK, 0.22);
+    k.headlamps(W - 0.3, 0.8, L - 0.01, 0.34, 0.2);
+    k.box(0, 0.8, L, W * 0.9, 0.16, 0.06, { color: DARK, id: k.id });
+    k.brake(W - 0.14, 0.94, -L - 0.01, 0.16, 0.42);
+    k.box(0, 1.0, -L - 0.02, W * 1.1, 0.5, 0.05, k.dull);
+    mirrors(k, W + 0.12, 1.9, L - 0.06, shade);
+    k.arches(W, 0.6);
+    plate(k, 0.5, L + 0.1);
+    k.box(0, H - 0.28, L - 0.12, W * 1.5, 0.34, 0.1, { color: '#1c1a26', id: k.id, outline: true });
+    k.word(['saket', 'okhla', 'rajghat', 'dilli'][k.id % 4] as string, H - 0.28, L - 0.05, 0.045, '#ffb43c', 0.9);
+  },
+
+  erickshaw(k) {
+    const { L, W, H, paint, shade } = k, steel: FaceStyle = { color: CHROME, id: k.id };
+    k.loft([{ z: -L + 0.04, low: 0.24, high: 0.4, wide: W - 0.04, narrow: W - 0.02 }, { z: 0.5, low: 0.24, high: 0.4, wide: W - 0.04, narrow: W - 0.02 }, { z: L - 0.2, low: 0.28, high: 0.4, wide: 0.24, narrow: 0.24 }], shade);
+    // Two benches that face each other, over the batteries.
+    k.box(0, 0.58, -L + 0.34, W * 1.8, 0.34, 0.42, { color: SEAT, id: k.id, outline: true });
+    k.box(0, 0.92, -L + 0.12, W * 1.8, 0.4, 0.1, { color: SEAT, id: k.id });
+    k.box(0, 0.58, -0.1, W * 1.8, 0.34, 0.34, { color: SEAT, id: k.id, outline: true });
+    k.pair(W - 0.01, 0.58, -0.56, 0.04, 0.3, 1.3, paint);
+    k.loft([{ z: 0.62, low: 0.4, high: 1.0, wide: W - 0.1, narrow: W - 0.14 }, { z: L - 0.16, low: 0.42, high: 0.92, wide: 0.3, narrow: 0.24 }], paint);
+    for (const z of [-L + 0.1, -0.02, 0.66]) k.pair(W - 0.05, 1.12, z, 0.05, H - 0.72, 0.05, steel);
+    k.loose(9, () => {
+      k.loft([{ z: -L + 0.02, low: H - 0.14, high: H - 0.04, wide: W, narrow: W - 0.08 }, { z: 0, low: H - 0.12, high: H, wide: W + 0.02, narrow: W - 0.06 }, { z: 0.86, low: H - 0.14, high: H - 0.05, wide: W - 0.02, narrow: W - 0.1 }], paint);
+      k.pair(W + 0.02, H - 0.2, -0.3, 0.02, 0.1, 1.9, { color: YELLOW, id: k.id });
+    });
+    k.box(0, 1.04, 0.84, 0.62, 0.05, 0.06, shade);
+    k.loose(4, () => k.box(0, 0.68, L - 0.14, 0.24, 0.2, 0.1, { color: '#fff0b8', id: k.id, emissive: 0.8, outline: true }));
+    k.brake(W - 0.14, 0.5, -L + 0.02, 0.14, 0.12);
+    k.box(0, 0.62, -L - 0.01, W * 1.4, 0.16, 0.04, { color: YELLOW, id: k.id });
+    plate(k, 0.44, -L);
+    garland(k, W - 0.18, H - 0.2, 0.84, 0.08);
+  },
+
+  cyclerickshaw(k) {
+    const { L, W, H, paint } = k, steel: FaceStyle = { color: CHROME, id: k.id }, dark: FaceStyle = { color: DARK, id: k.id, outline: true };
+    // A bicycle in front.
+    k.box(0, 0.62, 0.5, 0.06, 0.06, 0.72, paint, 0);
+    k.box(0, 0.5, 0.34, 0.05, 0.34, 0.05, paint, 0.3);
+    k.box(0, 0.66, 0.84, 0.06, 0.62, 0.06, paint, 0.16);
+    k.box(0, 0.99, 0.74, 0.56, 0.05, 0.06, steel);
+    k.box(0, 0.84, 0.2, 0.2, 0.08, 0.26, { color: SEAT, id: k.id, outline: true });
+    k.box(0, 0.36, 0.3, 0.3, 0.06, 0.06, dark);
+    // The bench behind, painted like a wedding invitation.
+    k.box(0, 0.46, -0.5, W * 1.7, 0.08, 0.86, dark);
+    k.box(0, 0.66, -0.74, W * 1.72, 0.3, 0.46, paint);
+    k.box(0, 0.84, -0.7, W * 1.6, 0.1, 0.5, { color: '#c9405a', id: k.id, outline: true });
+    k.box(0, 1.08, -0.96, W * 1.6, 0.44, 0.1, { color: '#c9405a', id: k.id, outline: true });
+    k.pair(W - 0.06, 0.94, -0.72, 0.05, 0.26, 0.5, paint);
+    for (let i = 0; i < 5; i++) k.box((i - 2) * 0.16, 0.66, -0.5, 0.08, 0.14, 0.03, { color: PAINTED[i] as string, id: k.id });
+    k.loose(5, () => {
+      k.loft([{ z: -L + 0.1, low: 1.16, high: 1.3, wide: W - 0.04, narrow: W - 0.08 }, { z: -L + 0.3, low: H - 0.2, high: H - 0.02, wide: W - 0.02, narrow: W - 0.12 }, { z: -0.44, low: H - 0.16, high: H, wide: W - 0.02, narrow: W - 0.1 }], { color: HOOD, id: k.id, outline: true });
+    });
+    k.pair(W - 0.08, 1.18, -0.5, 0.04, 0.6, 0.04, steel);
+    k.brake(0, 0.5, -L + 0.14, 0.3, 0.08);
+    k.pair(0.2, 1.08, 0.72, 0.06, 0.06, 0.06, steel);
+  },
+
   coupe(k) {
     const { L, W, H, paint, shade } = k;
     k.loft([{ z: -L + 0.06, low: 0.18, high: 0.34, wide: W - 0.06, narrow: W - 0.02 }, { z: L - 0.04, low: 0.16, high: 0.32, wide: W - 0.1, narrow: W - 0.05 }], shade);
